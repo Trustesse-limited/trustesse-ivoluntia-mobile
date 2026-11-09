@@ -85,28 +85,31 @@ Each semantic colour has a full 10–100% tint ramp in the style guide (`#D9EDFD
 
 ## Typography
 
-**Font family:** **Open Sans** (Regular 400, SemiBold 600, Bold 700, plus Light 300 and Italic for a few strings).
-- Loaded with `@expo-google-fonts/open-sans`.
-- ⚠ The Choose-role screen uses **Clash Display** and a few layers use Inter/Poppins. I recommend normalising to Open Sans (see SCREENS.md, open question 1).
+**Font family: Inter** (Regular 400, Medium 500, SemiBold 600, Bold 700, Light 300, Italic).
+- **Decision 2026-11-09:** the product owner chose **Inter** over Figma's Open Sans after reviewing it on device (Open Sans felt off and too heavy/light). This intentionally departs from Figma.
+- Loaded with `@expo-google-fonts/inter`.
+- Sizes and line heights still follow the Figma text styles. **Weights and letter-spacing are re-balanced for Inter** (Medium for labels, tighter tracking), as in the table.
 - SF Pro appears only in the fake iOS status bar. Ignored, since the real OS status bar is used.
 
 ### Type scale (Figma text styles → theme names)
-| Theme token | Figma style | Weight | Size / Line height | Letter spacing | Used for |
+| Theme token | Figma style | Weight (Inter) | Size / Line height | Letter spacing | Used for |
 |---|---|---|---|---|---|
-| `headline` | Headline Emphasized/30 | 700 | 24 / 32 | 0 | Large numbers, rare headings |
-| `titleLarge` | Title Emphasized/Title/10 | 600 | 20 / 28 | 0 | Auth titles ("Login"), stat values |
-| `titleModal` | — | 600 | 18 / 24 | 0.5 | Modal titles ("Join Program?") |
-| `title` | Title Emphasized/Title/20 | 600 | 16 / 24 | 0.15 | Screen header titles, card titles, section headings |
-| `button` | Body Large Emphasis/10 | 600 | 16 / 24 | 0.5 | Modal & auth buttons |
-| `buttonCompact` | Label Emphasis/10 | 700 | 14 / 20 | 0.1 | In-app primary buttons ("Join Now") |
-| `bodyLarge` | Bodycopy/10 | 400 | 16 / 24 | 0.5 | |
-| `body` | Bodycopy/20 | 400 | 14 / 20 | 0.25 | Card meta, list rows, descriptions (24 lh in long text) |
-| `bodyStrong` | Body Large Emphasis/20 | 600 | 14 / 20 | 0.25 | Form labels (auth uses 0.44 tracking) |
-| `label` | Label/10 | 600 | 14 / 16 | 0.4 | Chips, "View details", "Search", Donate |
-| `labelSmall` | Label/20 | 600 | 12 / 16 | 0.5 | Tab labels, status pills, skill chips |
-| `caption` | Bodycopy/30 | 400 | 12 / 16 | 0.4 | Placeholders, helper text, "10+ already joined" |
-| `captionLight` | — | 300 | 12 / normal | 0 | "Forgot password?", "Don't have an account?" |
-| `overline` | Label/30 | 400 | 11 / 16 | 0.5 | Tiny meta |
+| `headline` | Headline Emphasized/30 | 700 | 24 / 32 | -0.3 | Large numbers, rare headings |
+| `titleLarge` | Title Emphasized/Title/10 | 600 | 20 / 28 | -0.2 | Auth titles ("Login"), stat values |
+| `titleModal` | — | 600 | 18 / 24 | -0.1 | Modal titles ("Join Program?") |
+| `title` | Title Emphasized/Title/20 | 600 | 16 / 24 | -0.1 | Screen header titles, card titles, section headings |
+| `button` | Body Large Emphasis/10 | 600 | 16 / 24 | 0 | Modal & auth buttons |
+| `buttonCompact` | Label Emphasis/10 | 600 | 14 / 20 | 0 | In-app primary buttons ("Join Now") |
+| `bodyLarge` | Bodycopy/10 | 400 | 16 / 24 | 0 | |
+| `body` | Bodycopy/20 | 400 | 14 / 20 | 0 | Card meta, list rows, descriptions |
+| `bodyLong` | — | 400 | 14 / 22 | 0 | Multi-line paragraphs |
+| `bodyStrong` | Body Large Emphasis/20 | 500 | 14 / 20 | 0 | Emphasised body text |
+| `inputLabel` | — | 500 | 14 / 20 | 0 | Form field labels |
+| `label` | Label/10 | 500 | 14 / 18 | 0 | Chips, "View details", "Search", Donate |
+| `labelSmall` | Label/20 | 500 | 12 / 16 | 0.1 | Tab labels, status pills, skill chips |
+| `caption` | Bodycopy/30 | 400 | 12 / 16 | 0.1 | Placeholders, helper text, "10+ already joined" |
+| `captionLight` | — | 400 | 12 / 16 | 0.1 | "Forgot password?", "Don't have an account?" |
+| `overline` | Label/30 | 400 | 11 / 16 | 0.2 | Tiny meta |
 
 Sizes in use: **11, 12, 13, 14, 16, 18, 20, 24**.
 

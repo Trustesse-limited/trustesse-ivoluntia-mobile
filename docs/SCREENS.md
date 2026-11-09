@@ -212,7 +212,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 
 | # | Decision |
 |---|---|
-| 1 | **Open Sans everywhere** (Clash Display/Inter replaced) |
+| 1 | **Inter everywhere.** Initially Open Sans; switched to Inter after the on-device review (replaces Open Sans, Clash Display and Poppins from Figma) |
 | 2 | Primary colour **`#0E68DC`** |
 | 3 | "Organization" option stays; selecting it shows a "Organizations use the iVoluntia web dashboard" info message |
 | 4 | Completed program: CTA **disabled**, label **"Program ended"** |

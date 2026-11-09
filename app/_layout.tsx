@@ -9,12 +9,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { OpenSans_300Light } from '@expo-google-fonts/open-sans/300Light';
-import { OpenSans_400Regular } from '@expo-google-fonts/open-sans/400Regular';
-import { OpenSans_400Regular_Italic } from '@expo-google-fonts/open-sans/400Regular_Italic';
-import { OpenSans_600SemiBold } from '@expo-google-fonts/open-sans/600SemiBold';
-import { OpenSans_600SemiBold_Italic } from '@expo-google-fonts/open-sans/600SemiBold_Italic';
-import { OpenSans_700Bold } from '@expo-google-fonts/open-sans/700Bold';
+import { Inter_300Light } from '@expo-google-fonts/inter/300Light';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_400Regular_Italic } from '@expo-google-fonts/inter/400Regular_Italic';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_600SemiBold_Italic } from '@expo-google-fonts/inter/600SemiBold_Italic';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { queryClient } from '@/services';
 import { colors } from '@/theme';
 
@@ -24,12 +25,13 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   // Keys must match `fonts` in src/theme/typography.ts.
   const [fontsLoaded, fontError] = useFonts({
-    OpenSans_300Light,
-    OpenSans_400Regular,
-    OpenSans_400Regular_Italic,
-    OpenSans_600SemiBold,
-    OpenSans_600SemiBold_Italic,
-    OpenSans_700Bold,
+    Inter_300Light,
+    Inter_400Regular,
+    Inter_400Regular_Italic,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_600SemiBold_Italic,
+    Inter_700Bold,
   });
 
   useEffect(() => {
