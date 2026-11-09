@@ -187,6 +187,9 @@ You said I can improvise these. Each one will match the existing style (same hea
 | ☐ | **Report a problem** | Row in Support & Legal | Category radio list + description + optional screenshot |
 | ☐ | **Terms / Privacy policy** | Legal links, plus the Sign-up terms checkbox | Scrollable text screen |
 | ☐ | **Account deleted / goodbye** | What happens after "Delete account" is confirmed | Success-style modal → back to Login |
+| ☐ | **Qualifications (BRD, not in Figma)** | More → Profile → Qualifications (Flow 9) | List of uploaded items (type, file name, date) with view / replace / delete; "Add qualification" sheet: type select + file upload |
+| ☐ | **Join: provide qualifications (BRD)** | Join flow for programs with `requiredQualifications` (Flow 4) | Step before confirm: one row per required type → pick a saved file or upload a new one (also saved to profile); Join disabled until all are provided |
+| ☐ | **Meet-up status (BRD)** | Program details / Activity details for programs with `requiresMeeting` (Flow 4 + 8) | Details shows "Includes a meeting with the organizer". On the request: "Meeting being scheduled" → date, time and **Join meeting** link once the web sets it |
 | ✖ | ~~**Account under review banner**~~ | Dropped: no account approval (decision 7) | |
 | ☐ | **Session expired** | Needed once JWT refresh fails | Modal "Please log in again" → Login |
 
@@ -219,6 +222,8 @@ You said I can improvise these. Each one will match the existing style (same hea
 | 5 | Payments & Google/Apple sign-in **mocked** until the API integration phase |
 | 6 | Chat with organizers opens **WhatsApp** (`https://wa.me/<org phone>`) for v1 |
 | 7 | **No account approval** after sign-up: volunteers are active once onboarding is done. Approval only happens when **joining a program** |
+| 8 | **Qualifications (BRD, not in Figma).** Volunteers add qualifications (type + file) under Profile, and can upload on the spot when joining a program that requires them (saved to the profile too). Types: CV / Resume, Certification, Degree / Transcript, Professional licence, ID document, Other (named), from a lookup endpoint (mocked). Allowed file types and max size also come from the backend (mock: PDF, JPG, PNG, 5 MB). Uses `expo-document-picker` |
+| 9 | **Meet-ups are scheduled off the app.** Some programs require a meeting; the admin offers times and schedules it (Google-synced) on the web, and the volunteer picks a slot **by email / on the web**. The app only shows the status: "Meeting being scheduled" → date, time and meeting link once set |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
