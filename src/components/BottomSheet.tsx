@@ -14,16 +14,18 @@ export interface BottomSheetProps {
   footer?: ReactNode;
   /** Max height as a fraction of the screen (default 0.8). */
   maxHeight?: `${number}%`;
+  /** iOS: called once the sheet has fully slid away (safe to open another modal/picker). */
+  onDismiss?: () => void;
 }
 
 /**
  * Sheet that slides up from the bottom. Used by SelectField, DateField (iOS), the photo
  * picker and, in Flow 3, the Home filters. Built on RN's <Modal>, so no extra library.
  */
-export function BottomSheet({ visible, onClose, title, children, footer, maxHeight = '80%' }: BottomSheetProps) {
+export function BottomSheet({ visible, onClose, title, children, footer, maxHeight = '80%', onDismiss }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent>
       <View style={styles.root}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

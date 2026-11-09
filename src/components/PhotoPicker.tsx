@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { colors, radii, spacing } from '@/theme';
@@ -23,18 +23,31 @@ const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
  */
 export function PhotoPicker({ uri, onChange, size = 120 }: { uri?: string; onChange: (uri?: string) => void; size?: number }) {
   const [open, setOpen] = useState(false);
+  // iOS can't present the picker while the sheet is still sliding away (it fails
+  // silently), so we remember the chosen action and run it once the sheet is gone.
+  const pendingAction = useRef<(() => void) | null>(null);
+
+  const closeThen = (action: () => void) => {
+    setOpen(false);
+    if (Platform.OS === 'ios') pendingAction.current = action;
+    else action();
+  };
+
+  const onSheetDismissed = () => {
+    const action = pendingAction.current;
+    pendingAction.current = null;
+    action?.();
+  };
 
   const handleResult = (result: ImagePicker.ImagePickerResult) => {
     if (!result.canceled && result.assets[0]) onChange(result.assets[0].uri);
   };
 
   const fromLibrary = async () => {
-    setOpen(false);
     handleResult(await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS));
   };
 
   const fromCamera = async () => {
-    setOpen(false);
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
       Alert.alert('Camera access needed', 'Allow camera access in Settings to take a profile photo.', [
@@ -74,21 +87,11 @@ export function PhotoPicker({ uri, onChange, size = 120 }: { uri?: string; onCha
         </View>
       </Pressable>
 
-      <BottomSheet visible={open} onClose={() => setOpen(false)} title="Profile photo">
+      <BottomSheet visible={open} onClose={() => setOpen(false)} onDismiss={onSheetDismissed} title="Profile photo">
         <View style={styles.sheetRows}>
-          <MenuRow icon="camera" label="Take photo" onPress={fromCamera} />
-          <MenuRow icon="photo" label="Choose from library" onPress={fromLibrary} />
-          {uri && (
-            <MenuRow
-              icon="trash"
-              label="Remove photo"
-              color="error"
-              onPress={() => {
-                setOpen(false);
-                onChange(undefined);
-              }}
-            />
-          )}
+          <MenuRow icon="camera" label="Take photo" onPress={() => closeThen(fromCamera)} />
+          <MenuRow icon="photo" label="Choose from library" onPress={() => closeThen(fromLibrary)} />
+          {uri && <MenuRow icon="trash" label="Remove photo" color="error" onPress={() => closeThen(() => onChange(undefined))} />}
         </View>
       </BottomSheet>
     </View>
