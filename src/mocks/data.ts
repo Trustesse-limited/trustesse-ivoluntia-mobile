@@ -1,4 +1,4 @@
-import type { Interest, Organization, Program, Skill, User } from '@/types';
+import type { Interest, Organization, Program, Qualification, QualificationType, Skill, UploadRules, User, Volunteer } from '@/types';
 import { mockImageUri as img } from './images';
 
 // Taken from the Figma interests/skills dropdowns (2619:17452, 2619:17475).
@@ -17,6 +17,37 @@ export const mockSkills: Skill[] = [
 ].map((name, i) => ({ id: `skill-${i + 1}`, name }));
 
 const tag = <T extends { name: string }>(list: T[], name: string) => list.find((t) => t.name === name)!;
+
+// BRD qualifications (not in Figma). Comes from GET /api/lookups/qualification-types later.
+export const mockQualificationTypes: QualificationType[] = [
+  { id: 'qt-cv', name: 'CV / Resume' },
+  { id: 'qt-cert', name: 'Certification' },
+  { id: 'qt-degree', name: 'Degree / Transcript' },
+  { id: 'qt-licence', name: 'Professional licence' },
+  { id: 'qt-id', name: 'ID document' },
+  { id: 'qt-other', name: 'Other', requiresTitle: true },
+];
+const qType = (id: string) => {
+  const t = mockQualificationTypes.find((x) => x.id === id)!;
+  return { id: t.id, name: t.name };
+};
+
+/** Backend-defined upload rules (GET /api/lookups/upload-rules later). */
+export const mockUploadRules: UploadRules = {
+  allowedMimeTypes: ['application/pdf', 'image/jpeg', 'image/png'],
+  allowedLabels: ['PDF', 'JPG', 'PNG'],
+  maxSizeBytes: 5 * 1024 * 1024,
+};
+
+/** The logged-in volunteer already has a CV on file (so the join flow shows "pick a saved file"). */
+export const mockQualifications: Qualification[] = [
+  {
+    id: 'qual-cv-1',
+    type: qType('qt-cv'),
+    file: { name: 'Abideen_Ajayi_CV.pdf', url: 'https://files.ivoluntia.com/mock/cv.pdf', mimeType: 'application/pdf', sizeBytes: 182_000 },
+    uploadedAt: '2026-10-02T10:00:00Z',
+  },
+];
 
 export const mockOrganizations: Organization[] = [
   {
@@ -97,6 +128,8 @@ export const mockPrograms: Program[] = [
     participantsCount: 12,
     participantAvatars: avatars,
     averageRating: 3,
+    requiredQualifications: [qType('qt-cv'), qType('qt-cert')],
+    requiresMeeting: true,
     isFavourite: true,
   },
   {
@@ -117,6 +150,8 @@ export const mockPrograms: Program[] = [
     interests: [tag(mockInterests, 'Community Development')],
     participantsCount: 10,
     participantAvatars: avatars,
+    requiredQualifications: [],
+    requiresMeeting: false,
     averageRating: 4,
     donationGoal: { amount: 2_000_000, currency: 'NGN' },
     donationRaised: { amount: 1_250_000, currency: 'NGN' },
@@ -141,6 +176,8 @@ export const mockPrograms: Program[] = [
     interests: [tag(mockInterests, 'Environment'), tag(mockInterests, 'Climate Change')],
     participantsCount: 34,
     participantAvatars: avatars,
+    requiredQualifications: [],
+    requiresMeeting: false,
     averageRating: 5,
     isFavourite: false,
   },
@@ -162,6 +199,8 @@ export const mockPrograms: Program[] = [
     interests: [tag(mockInterests, 'Education')],
     participantsCount: 22,
     participantAvatars: avatars,
+    requiredQualifications: [],
+    requiresMeeting: false,
     averageRating: 4,
     isFavourite: false,
   },
@@ -202,15 +241,19 @@ const EXTRA: {
   days: [number, number];
   kind?: Program['kind'];
   remote?: boolean;
+  /** Joining needs organizer approval (default: open). */
+  approval?: boolean;
+  quals?: string[];
+  meeting?: boolean;
 }[] = [
   { title: 'Community Health Outreach – Ibadan', org: 'org-gates', image: 'programHealth', state: 'Oyo', city: 'Ibadan', interests: ['Health & Wellness'], days: [0, 0] },
   { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [1, 5] },
   { title: 'Beach Clean-up: Elegushi to Lekki', org: 'org-greenearth', image: 'programTrees', state: 'Lagos', city: 'Lekki', interests: ['Environment', 'Climate Change'], days: [3, 3] },
   { title: 'Food Bank Packing Day', org: 'org-hopespring', image: 'programWater', state: 'FCT - Abuja', city: 'Abuja', interests: ['Food', 'Community Development'], days: [5, 5] },
-  { title: 'Girls in STEM Mentorship', org: 'org-gates', image: 'programBooks', state: 'Lagos', city: 'Ikeja', interests: ['Equal STEM', 'Women & Girls', 'Education'], days: [9, 60], remote: true },
+  { title: 'Girls in STEM Mentorship', org: 'org-gates', image: 'programBooks', state: 'Lagos', city: 'Ikeja', interests: ['Equal STEM', 'Women & Girls', 'Education'], days: [9, 60], remote: true, approval: true, quals: ['qt-cv'] },
   { title: 'Flood Relief Supplies Drive', org: 'org-hopespring', image: 'programWater', state: 'Kogi', city: 'Lokoja', interests: ['Disaster Relief'], days: [-3, 20], kind: 'donation' },
-  { title: 'Elderly Care Home Visits', org: 'org-hopespring', image: 'programHealth', state: 'Rivers', city: 'Port Harcourt', interests: ['Elderly Care'], days: [14, 14] },
-  { title: 'Mental Health Awareness Walk', org: 'org-gates', image: 'programTrees', state: 'Kano', city: 'Kano', interests: ['Mental Health', 'Health & Wellness'], days: [25, 25] },
+  { title: 'Elderly Care Home Visits', org: 'org-hopespring', image: 'programHealth', state: 'Rivers', city: 'Port Harcourt', interests: ['Elderly Care'], days: [14, 14], approval: true, meeting: true },
+  { title: 'Mental Health Awareness Walk', org: 'org-gates', image: 'programTrees', state: 'Kano', city: 'Kano', interests: ['Mental Health', 'Health & Wellness'], days: [25, 25], approval: true, quals: ['qt-cert', 'qt-id'] },
 ];
 
 EXTRA.forEach((x, i) => {
@@ -227,6 +270,9 @@ EXTRA.forEach((x, i) => {
     status: statusFor(s, e),
     location: { country: 'Nigeria', countryCode: 'NG', state: x.state, city: x.city },
     isRemote: !!x.remote,
+    joinPolicy: x.approval ? 'approval_required' : 'open',
+    requiredQualifications: (x.quals ?? []).map(qType),
+    requiresMeeting: !!x.meeting,
     interests: x.interests.map((n) => tag(mockInterests, n)),
     participantsCount: 5 + i * 3,
     isFavourite: false,
@@ -234,6 +280,34 @@ EXTRA.forEach((x, i) => {
     donationRaised: x.kind === 'donation' ? { amount: 420_000, currency: 'NGN' } : undefined,
   });
 });
+
+// ---------- Starting participations (so every details state can be tried) ----------
+// Youth Digital Skills Bootcamp: already a participant.
+// Elderly Care Home Visits: request pending, meeting already scheduled on the web.
+const participate = (id: string, p: NonNullable<Program['myParticipation']>) => {
+  mockPrograms.find((x) => x.id === id)!.myParticipation = p;
+};
+participate('prg-extra-2', { id: 'part-1', status: 'approved' });
+participate('prg-extra-7', {
+  id: 'part-2',
+  status: 'pending',
+  meeting: { status: 'scheduled', scheduledAt: at(3, 11), durationMinutes: 30, joinUrl: 'https://meet.google.com/abc-defg-hij' },
+});
+
+// ---------- Joined volunteers (Program details → "10+ already joined") ----------
+const NAMES = [
+  'Amaka Obi', 'Tunde Bakare', 'Zainab Bello', 'Chinedu Eze', 'Fatima Sani', 'Emeka Nwosu', 'Kemi Adeyemi',
+  'Ibrahim Musa', 'Ngozi Okafor', 'Segun Ajayi', 'Halima Yusuf', 'Uche Nnaji', 'Bisi Coker', 'Yemi Alade',
+  'Aisha Lawal', 'Femi Ogun', 'Ada Igwe', 'Musa Danjuma', 'Tolu Ade', 'Chioma Uzor', 'Kunle Afolabi', 'Rukayat Bello',
+];
+const CITIES = ['Ikeja, Lagos', 'Yaba, Lagos', 'Ibadan, Oyo', 'Wuse, Abuja', 'Port Harcourt, Rivers', 'Lekki, Lagos'];
+const AVATARS = [img('avatar1'), img('avatar2'), img('avatar3'), undefined];
+export const mockVolunteers: Volunteer[] = NAMES.map((name, i) => ({
+  id: `vol-${i + 1}`,
+  name,
+  avatarUrl: AVATARS[i % AVATARS.length],
+  location: CITIES[i % CITIES.length],
+}));
 
 export const mockUser: User = {
   id: 'usr-abideen',

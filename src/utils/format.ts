@@ -39,3 +39,22 @@ export const formatDateRange = (startIso: string, endIso: string) => {
 /** "Lagos, Nigeria" */
 export const formatLocation = (l: { city?: string; state?: string; country?: string }) =>
   [l.city ?? l.state, l.country].filter(Boolean).join(', ');
+
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** "11:00 AM" */
+export const formatTime = (iso: string) => {
+  const d = parse(iso);
+  const h = d.getHours() % 12 || 12;
+  return `${h}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
+};
+
+/** "Thu, Nov 12 · 11:00 AM" (meetings) */
+export const formatDateTime = (iso: string) => {
+  const d = parse(iso);
+  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()} · ${formatTime(iso)}`;
+};
+
+/** "182 KB", "4.2 MB" */
+export const formatFileSize = (bytes: number) =>
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;

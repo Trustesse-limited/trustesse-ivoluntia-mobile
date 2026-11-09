@@ -6,20 +6,10 @@
  *   DELETE /api/me/favourites/{programId}
  *   GET    /api/organizations?minimal=true     (for the Foundation filter)
  */
-import { mockOrganizations, mockPrograms } from '@/mocks/data';
-import {
-  ApiError,
-  type ID,
-  type Organization,
-  type Paginated,
-  type PageParams,
-  type Program,
-  type ProgramFilters,
-} from '@/types';
-import { clone, mockRequest } from './client';
-
-// In-memory copy so favourites/joins persist for the session.
-const db = { programs: clone(mockPrograms) };
+import { mockOrganizations } from '@/mocks/data';
+import type { ID, Organization, Paginated, PageParams, Program, ProgramFilters } from '@/types';
+import { mockRequest } from './client';
+import { db, findProgram } from './mockDb';
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -72,18 +62,12 @@ export function getPrograms(filters: ProgramFilters = {}, { page = 1, pageSize =
 }
 
 export function getProgram(id: ID): Promise<Program> {
-  return mockRequest(() => {
-    const p = db.programs.find((x) => x.id === id);
-    if (!p) throw new ApiError('Program not found', 404, 'not_found');
-    return p;
-  });
+  return mockRequest(() => findProgram(id));
 }
 
 export function setFavourite(id: ID, favourite: boolean): Promise<void> {
   return mockRequest(() => {
-    const p = db.programs.find((x) => x.id === id);
-    if (!p) throw new ApiError('Program not found', 404, 'not_found');
-    p.isFavourite = favourite;
+    findProgram(id).isFavourite = favourite;
   });
 }
 

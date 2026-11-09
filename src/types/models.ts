@@ -118,9 +118,13 @@ export interface Program {
   /** Only for donation programs. */
   donationGoal?: Money;
   donationRaised?: Money;
+  /** BRD: documents the volunteer must provide when joining (empty = none). */
+  requiredQualifications: QualificationTypeRef[];
+  /** BRD: a meeting with the organizer is part of the process (scheduled on the web). */
+  requiresMeeting: boolean;
   /** Per-user fields, resolved for the logged-in volunteer. */
   isFavourite: boolean;
-  myParticipation?: Pick<Participation, 'id' | 'status'>;
+  myParticipation?: Pick<Participation, 'id' | 'status' | 'meeting'>;
 }
 
 /** Alias so the brief's naming ("Opportunity") also works. */
@@ -143,12 +147,27 @@ export interface ProgramFilters {
 
 export type ParticipationStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn' | 'completed';
 
+/**
+ * Meet-up for programs with `requiresMeeting`. Scheduled on the web (Google Calendar);
+ * the app only displays it.
+ */
+export interface Meeting {
+  status: 'awaiting_schedule' | 'scheduled' | 'completed';
+  scheduledAt?: ISODate;
+  durationMinutes?: number;
+  /** Google Meet (or similar) link, set once scheduled. */
+  joinUrl?: string;
+}
+
 export interface Participation {
   id: ID;
   program: ProgramSummary;
   status: ParticipationStatus;
   role: string; // e.g. "Volunteer"
   joinedAt: ISODate;
+  /** Qualifications shared with the organizer for this request. */
+  qualificationIds: ID[];
+  meeting?: Meeting;
   withdrawnAt?: ISODate;
   withdrawReason?: string;
   impactSummary?: string; // e.g. "Delivered 200 doses of vaccine"
@@ -162,6 +181,43 @@ export interface Volunteer {
   name: string;
   avatarUrl?: string;
   location: string;
+}
+
+export type WithdrawReason = 'schedule_conflict' | 'personal' | 'location' | 'found_other' | 'other';
+
+// ---------- Qualifications (BRD, not in Figma) ----------
+
+/** Lookup item, e.g. "CV / Resume". `requiresTitle` = ask for a name ("Other"). */
+export interface QualificationType {
+  id: ID;
+  name: string;
+  requiresTitle?: boolean;
+}
+export type QualificationTypeRef = Pick<QualificationType, 'id' | 'name'>;
+
+/** A file stored by the API (multipart upload → URL). */
+export interface UploadedFile {
+  name: string;
+  url: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+export interface Qualification {
+  id: ID;
+  type: QualificationTypeRef;
+  /** Optional name, e.g. "First Aid (Red Cross)"; required for "Other". */
+  title?: string;
+  file: UploadedFile;
+  uploadedAt: ISODate;
+}
+
+/** Allowed uploads, decided by the backend. */
+export interface UploadRules {
+  allowedMimeTypes: string[];
+  /** For display, e.g. ["PDF", "JPG", "PNG"]. */
+  allowedLabels: string[];
+  maxSizeBytes: number;
 }
 
 export interface ProgramRating {

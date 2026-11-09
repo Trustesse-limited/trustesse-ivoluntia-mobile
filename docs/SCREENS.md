@@ -188,7 +188,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | ☐ | **Terms / Privacy policy** | Legal links, plus the Sign-up terms checkbox | Scrollable text screen |
 | ☐ | **Account deleted / goodbye** | What happens after "Delete account" is confirmed | Success-style modal → back to Login |
 | ☐ | **Qualifications (BRD, not in Figma)** | More → Profile → Qualifications (Flow 9) | List of uploaded items (type, file name, date) with view / replace / delete; "Add qualification" sheet: type select + file upload |
-| ☐ | **Join: provide qualifications (BRD)** | Join flow for programs with `requiredQualifications` (Flow 4) | Step before confirm: one row per required type → pick a saved file or upload a new one (also saved to profile); Join disabled until all are provided |
+| ✔ | **Join: provide qualifications (BRD)** | Join flow for programs with `requiredQualifications` (Flow 4) | Step before confirm: one row per required type → pick a saved file or upload a new one (also saved to profile); Join disabled until all are provided |
 | ☐ | **Meet-up status (BRD)** | Program details / Activity details for programs with `requiresMeeting` (Flow 4 + 8) | Details shows "Includes a meeting with the organizer". On the request: "Meeting being scheduled" → date, time and **Join meeting** link once the web sets it |
 | ✖ | ~~**Account under review banner**~~ | Dropped: no account approval (decision 7) | |
 | ☐ | **Session expired** | Needed once JWT refresh fails | Modal "Please log in again" → Login |
@@ -264,8 +264,13 @@ You said I can improvise these. Each one will match the existing style (same hea
 - Routes: `app/(app)/(tabs)/{home,activity,more}.tsx`; placeholders for `programs/[id]`, `notifications`, `donate`, Activity and More until their flows
 - Changes vs Figma: filters open as bottom sheets (not small dropdowns) for easier tapping; search results reuse the feed with a "N programs for …  · Clear all" row; tab icon for More uses the hamburger (as on Home/Activity)
 
-### Flow 4 — Program details
-- [ ] 4.1–4.4 Details (all states) · [ ] 4.5 Joined volunteers · [ ] 4.6–4.8 Join modals · [ ] 4.9–4.11 Withdraw flow
+### Flow 4 — Program details ✅ built (awaiting device review)
+- [x] 4.1–4.4 Details (open / pending / participant / completed) · [x] 4.5 Joined volunteers · [x] 4.6–4.8 Join modals · [x] 4.9–4.11 Withdraw flow
+- [x] Join: provide documents* (BRD) · [x] "What you’ll need" section* (BRD) · [x] Meeting status card* (BRD) · [x] Cancel pending request*
+- Routes: `app/(app)/programs/[id]/{index,join,withdraw,volunteers}.tsx`
+- Services: `participationService` (joinProgram, withdraw, getProgramVolunteers), `qualificationService` (types, upload rules, my qualifications, upload, delete); shared in-memory mock DB in `src/services/mockDb.ts`
+- Mock data to try: **Vaccine Equity** (approval + CV & Certification + meeting; a CV is already saved) · **Girls in STEM** (approval + CV) · **Mental Health Walk** (approval + Certification & ID, nothing saved) · **Tree Planting** (open → joined instantly) · **Youth Digital Skills** (already a participant) · **Elderly Care** (pending, meeting scheduled) · **Books for Change** (completed) · donation programs show "Donate"
+- Changes vs Figma: CTA pinned at the bottom of the screen (always reachable on long pages); favourite heart added to the header; "Request Pending Approval" shows a success tick and mentions the meeting when relevant; "Already joined" second button reads "View Activity" (fits the 2-button modal); leaving success shows "Ok" only: "Rate your experience" comes with the Rate screen in Flow 8
 
 ### Flow 5 — Organization
 - [ ] 5.1 Org details · [ ] 5.2–5.3 Report · [ ] 5.4 Submitted

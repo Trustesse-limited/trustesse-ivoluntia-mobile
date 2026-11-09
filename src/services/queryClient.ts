@@ -18,6 +18,10 @@ export const queryClient = new QueryClient({
 export const queryKeys = {
   programs: (filters?: object) => ['programs', filters ?? {}] as const,
   program: (id: string) => ['program', id] as const,
+  programVolunteers: (id: string, search: string) => ['program', id, 'volunteers', search] as const,
+  myQualifications: ['me', 'qualifications'] as const,
+  qualificationTypes: ['lookups', 'qualification-types'] as const,
+  uploadRules: ['lookups', 'upload-rules'] as const,
   me: ['me'] as const,
   organizations: ['organizations'] as const,
   programLocations: ['programs', 'locations'] as const,

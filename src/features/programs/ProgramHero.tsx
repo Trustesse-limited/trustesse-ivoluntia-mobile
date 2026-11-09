@@ -1,0 +1,85 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { AvatarStack, Divider, Icon, Pill, RatingStars, Text, type PillTone } from '@/components';
+import { colors, radii, sizes, spacing } from '@/theme';
+import type { Program } from '@/types';
+import { formatDateRange, formatLocation } from '@/utils/format';
+import { imageSource } from '@/utils/imageSource';
+
+const STATUS: Record<Program['status'], { label: string; tone: PillTone }> = {
+  active: { label: 'Active', tone: 'primary' },
+  upcoming: { label: 'Upcoming', tone: 'primary' },
+  completed: { label: 'Completed', tone: 'neutral' },
+  cancelled: { label: 'Cancelled', tone: 'error' },
+};
+
+/** "10+ already joined" (Figma rounds down to the nearest 10). */
+const joinedLabel = (n: number) => (n === 0 ? 'Be the first to join' : n < 10 ? `${n} already joined` : `${Math.floor(n / 10) * 10}+ already joined`);
+
+/**
+ * Top of Program details (Figma 3205:8118): cover, title, organization, rating,
+ * dates, location, joined volunteers and status.
+ */
+export function ProgramHero({ program, onPressVolunteers }: { program: Program; onPressVolunteers: () => void }) {
+  const status = STATUS[program.status];
+  return (
+    <View style={styles.wrap}>
+      <Image source={imageSource(program.coverImageUrl)} style={styles.cover} contentFit="cover" transition={200} />
+
+      <View style={styles.titleBlock}>
+        <Text variant="title">{program.title}</Text>
+        <View style={styles.row}>
+          {program.organization.logoUrl && (
+            <Image source={imageSource(program.organization.logoUrl)} style={styles.logo} contentFit="contain" />
+          )}
+          <Text variant="body" color="textSecondary" style={styles.flex} numberOfLines={1}>
+            {program.organization.name}
+          </Text>
+        </View>
+      </View>
+
+      {program.averageRating != null && <RatingStars value={program.averageRating} />}
+
+      <View style={styles.meta}>
+        <View style={styles.row}>
+          <Icon name="calendar" size={sizes.iconSm} color="primary" />
+          <Text variant="body" color="textSecondary">
+            {formatDateRange(program.startDate, program.endDate)}
+            {program.schedule ? ` · ${program.schedule}` : ''}
+          </Text>
+        </View>
+        <View style={styles.row}>
+          <Icon name="map-pin" size={sizes.iconSm} color="primary" />
+          <Text variant="body" color="textSecondary" style={styles.flex}>
+            {program.isRemote ? 'Remote' : formatLocation(program.location)}
+          </Text>
+        </View>
+        <View style={styles.rowBetween}>
+          <Pressable
+            onPress={onPressVolunteers}
+            disabled={program.participantsCount === 0}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`${joinedLabel(program.participantsCount)}. See volunteers`}
+          >
+            <AvatarStack uris={program.participantsCount ? program.participantAvatars : []} label={joinedLabel(program.participantsCount)} />
+          </Pressable>
+          <Pill label={status.label} tone={status.tone} onSurface="grey" />
+        </View>
+      </View>
+
+      <Divider strong />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: spacing.md },
+  cover: { height: sizes.heroImage, width: '100%', borderRadius: radii.sm, backgroundColor: colors.imagePlaceholder },
+  titleBlock: { gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  logo: { width: 40, height: 15 },
+  meta: { gap: spacing.md, marginBottom: spacing.sm },
+  flex: { flexShrink: 1 },
+});

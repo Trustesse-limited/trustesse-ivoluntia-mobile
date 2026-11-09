@@ -1,4 +1,4 @@
-import type { ID, User } from './models';
+import type { ID, User, WithdrawReason } from './models';
 
 /** Standard paginated list envelope (mirrors the planned ASP.NET Core response). */
 export interface Paginated<T> {
@@ -88,4 +88,30 @@ export interface ProfileSetupRequest {
 
 export interface TagSelection {
   ids: ID[];
+}
+
+// ---------- Participation & qualifications ----------
+
+export interface JoinProgramRequest {
+  /** One saved qualification per required type (empty when none are required). */
+  qualificationIds: ID[];
+}
+
+export interface WithdrawRequest {
+  reason: WithdrawReason;
+  details?: string;
+}
+
+/** A file picked on the device, before upload (multipart/form-data on the real API). */
+export interface LocalFile {
+  uri: string;
+  name: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+export interface UploadQualificationRequest {
+  typeId: ID;
+  title?: string;
+  file: LocalFile;
 }

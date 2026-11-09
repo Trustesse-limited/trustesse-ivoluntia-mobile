@@ -3,6 +3,8 @@ export * as authService from './auth';
 export * as profileService from './profile';
 export * as lookupService from './lookups';
 export * as notificationService from './notifications';
+export * as participationService from './participation';
+export * as qualificationService from './qualifications';
 export type { Country } from './lookups';
 export { MOCK_OTP, OTP_LENGTH, type OtpPurpose } from './auth';
 export { setMockFailureRate } from './client';
