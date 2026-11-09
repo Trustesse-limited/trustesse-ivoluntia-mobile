@@ -13,7 +13,9 @@ export function PlaceholderScreen({
   heading,
   message,
   children,
+  back,
 }: {
+  back?: boolean;
   title: string;
   icon?: IconName;
   heading: string;
@@ -21,7 +23,7 @@ export function PlaceholderScreen({
   children?: ReactNode;
 }) {
   return (
-    <Screen header={<ScreenHeader title={title} />}>
+    <Screen header={<ScreenHeader title={title} back={back} />}>
       <View style={styles.body}>
         <View style={styles.iconWrap}>
           <Icon name={icon} size={32} color="primary" />

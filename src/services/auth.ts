@@ -90,8 +90,8 @@ export function socialLogin(provider: SocialProvider, intent: 'signup' | 'login'
     const user = newUser(email);
     user.emailVerified = true;
     user.status = 'active';
-    user.firstName = 'Ajayi';
-    user.lastName = 'Abideen';
+    user.firstName = 'Abideen';
+    user.lastName = 'Ajayi';
     return { user, tokens: tokens() };
   });
 }

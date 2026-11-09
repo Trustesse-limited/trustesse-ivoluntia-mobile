@@ -1,31 +1,76 @@
-import { mockPrograms } from '@/mocks/data';
-import { ApiError, type ID, type Paginated, type PageParams, type Program, type ProgramFilters } from '@/types';
+/**
+ * Programs (mocked). Planned endpoints:
+ *   GET    /api/programs?page=&pageSize=&search=&from=&to=&state=&interestIds=&organizationIds=
+ *   GET    /api/programs/{id}
+ *   PUT    /api/me/favourites/{programId}
+ *   DELETE /api/me/favourites/{programId}
+ *   GET    /api/organizations?minimal=true     (for the Foundation filter)
+ */
+import { mockOrganizations, mockPrograms } from '@/mocks/data';
+import {
+  ApiError,
+  type ID,
+  type Organization,
+  type Paginated,
+  type PageParams,
+  type Program,
+  type ProgramFilters,
+} from '@/types';
 import { clone, mockRequest } from './client';
 
 // In-memory copy so favourites/joins persist for the session.
 const db = { programs: clone(mockPrograms) };
 
-/** GET /api/programs?page=&pageSize=&search=&... */
-export function getPrograms(
-  filters: ProgramFilters = {},
-  { page = 1, pageSize = 10 }: PageParams = {},
-): Promise<Paginated<Program>> {
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+/** Turns a date filter into an inclusive [from, to) range. */
+export function dateRangeFor(date: ProgramFilters['date']): { from: Date; to: Date } | null {
+  if (!date || date === 'any') return null;
+  const today = startOfDay(new Date());
+  if (typeof date === 'object') return { from: startOfDay(new Date(date.from)), to: addDays(startOfDay(new Date(date.to)), 1) };
+  switch (date) {
+    case 'today':
+      return { from: today, to: addDays(today, 1) };
+    case 'tomorrow':
+      return { from: addDays(today, 1), to: addDays(today, 2) };
+    case 'this_week':
+      return { from: today, to: addDays(today, 7 - today.getDay() + 1) }; // through Sunday
+    case 'this_month':
+      return { from: today, to: new Date(today.getFullYear(), today.getMonth() + 1, 1) };
+  }
+}
+
+const matches = (p: Program, f: ProgramFilters) => {
+  const q = f.search?.trim().toLowerCase();
+  if (q && !`${p.title} ${p.organization.name} ${p.location.city} ${p.location.state}`.toLowerCase().includes(q)) return false;
+  if (f.location && p.location.state !== f.location && p.location.city !== f.location) return false;
+  if (f.organizationIds?.length && !f.organizationIds.includes(p.organization.id)) return false;
+  if (f.interestIds?.length && !p.interests.some((i) => f.interestIds!.includes(i.id))) return false;
+  const range = dateRangeFor(f.date);
+  if (range) {
+    // A program matches if it runs at any point inside the range.
+    const start = new Date(p.startDate);
+    const end = new Date(p.endDate);
+    if (end < range.from || start >= range.to) return false;
+  }
+  return true;
+};
+
+/** Active and upcoming first (soonest first), completed last. */
+const sortOrder = (a: Program, b: Program) => {
+  const done = (p: Program) => (p.status === 'completed' ? 1 : 0);
+  return done(a) - done(b) || new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+};
+
+export function getPrograms(filters: ProgramFilters = {}, { page = 1, pageSize = 5 }: PageParams = {}): Promise<Paginated<Program>> {
   return mockRequest(() => {
-    const q = filters.search?.trim().toLowerCase();
-    let items = db.programs.filter(
-      (p) =>
-        (!q || p.title.toLowerCase().includes(q) || p.organization.name.toLowerCase().includes(q)) &&
-        (!filters.location || p.location.state === filters.location || p.location.city === filters.location) &&
-        (!filters.organizationIds?.length || filters.organizationIds.includes(p.organization.id)) &&
-        (!filters.interestIds?.length || p.interests.some((i) => filters.interestIds!.includes(i.id))),
-    );
-    const totalCount = items.length;
-    items = items.slice((page - 1) * pageSize, page * pageSize);
-    return { items, page, pageSize, totalCount, hasNextPage: page * pageSize < totalCount };
+    const all = db.programs.filter((p) => matches(p, filters)).sort(sortOrder);
+    const items = all.slice((page - 1) * pageSize, page * pageSize);
+    return { items, page, pageSize, totalCount: all.length, hasNextPage: page * pageSize < all.length };
   });
 }
 
-/** GET /api/programs/{id} */
 export function getProgram(id: ID): Promise<Program> {
   return mockRequest(() => {
     const p = db.programs.find((x) => x.id === id);
@@ -34,10 +79,24 @@ export function getProgram(id: ID): Promise<Program> {
   });
 }
 
-/** PUT|DELETE /api/me/favourites/{programId} */
 export function setFavourite(id: ID, favourite: boolean): Promise<void> {
   return mockRequest(() => {
     const p = db.programs.find((x) => x.id === id);
-    if (p) p.isFavourite = favourite;
+    if (!p) throw new ApiError('Program not found', 404, 'not_found');
+    p.isFavourite = favourite;
+  });
+}
+
+/** Organizations that have programs (Foundation filter). */
+export function getOrganizations(): Promise<Pick<Organization, 'id' | 'name' | 'logoUrl'>[]> {
+  return mockRequest(() => mockOrganizations.map(({ id, name, logoUrl }) => ({ id, name, logoUrl })));
+}
+
+/** States that have programs (Location filter), most programs first. */
+export function getProgramLocations(): Promise<string[]> {
+  return mockRequest(() => {
+    const counts = new Map<string, number>();
+    db.programs.forEach((p) => counts.set(p.location.state, (counts.get(p.location.state) ?? 0) + 1));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([state]) => state);
   });
 }

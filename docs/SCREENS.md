@@ -252,8 +252,11 @@ You said I can improvise these. Each one will match the existing style (same hea
 - Each step saves through `profileService` as you go; locations/interests/skills come from `lookupService` (mocked; API endpoint to replace)
 - Changes vs Figma: interests/skills use a searchable chip cloud instead of a dropdown list; photo/bio step is optional ("Skip for now"); minimum age 13 for date of birth
 
-### Flow 3 — Home
-- [ ] 3.1 Programs list · [ ] 3.2 Date filter · [ ] 3.3 Location filter · [ ] 3.4 Interest filter · [ ] 3.5 Foundation filter · [ ] Search results*
+### Flow 3 — Home ✅ built (awaiting device review)
+- [x] 3.1 Programs list · [x] 3.2 Date filter (+ calendar range) · [x] 3.3 Location filter · [x] 3.4 Interest filter · [x] 3.5 Foundation filter · [x] Search results*
+- [x] Bottom tabs (Home / Activity / More) · [x] Account-under-review banner* · [x] Unread dot on bell
+- Routes: `app/(app)/(tabs)/{home,activity,more}.tsx`; placeholders for `programs/[id]`, `notifications`, `donate`, Activity and More until their flows
+- Changes vs Figma: filters open as bottom sheets (not small dropdowns) for easier tapping; search results reuse the feed with a "N programs for …  · Clear all" row; tab icon for More uses the hamburger (as on Home/Activity)
 
 ### Flow 4 — Program details
 - [ ] 4.1–4.4 Details (all states) · [ ] 4.5 Joined volunteers · [ ] 4.6–4.8 Join modals · [ ] 4.9–4.11 Withdraw flow

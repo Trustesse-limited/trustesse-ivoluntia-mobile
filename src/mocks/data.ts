@@ -167,6 +167,74 @@ export const mockPrograms: Program[] = [
   },
 ];
 
+// ---------- Relative dates ----------
+// Dates are computed from "now" so the Date filter (Today / This week / ...) always has results.
+const DAY = 24 * 60 * 60 * 1000;
+const at = (days: number, hour = 9) => {
+  const d = new Date(Date.now() + days * DAY);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
+};
+const statusFor = (startDays: number, endDays: number): Program['status'] =>
+  endDays < 0 ? 'completed' : startDays > 0 ? 'upcoming' : 'active';
+
+const BASE_DATES: Record<string, [number, number]> = {
+  'prg-vaccine': [-10, 11],
+  'prg-water': [-5, 16],
+  'prg-trees': [2, 2],
+  'prg-books': [-70, -10],
+};
+for (const p of mockPrograms) {
+  const [s, e] = BASE_DATES[p.id];
+  p.startDate = at(s);
+  p.endDate = at(e, 16);
+  p.status = statusFor(s, e);
+}
+
+// ---------- Extra programs (for search, filters and "load more") ----------
+const EXTRA: {
+  title: string;
+  org: string;
+  image: Parameters<typeof img>[0];
+  state: string;
+  city: string;
+  interests: string[];
+  days: [number, number];
+  kind?: Program['kind'];
+  remote?: boolean;
+}[] = [
+  { title: 'Community Health Outreach – Ibadan', org: 'org-gates', image: 'programHealth', state: 'Oyo', city: 'Ibadan', interests: ['Health & Wellness'], days: [0, 0] },
+  { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [1, 5] },
+  { title: 'Beach Clean-up: Elegushi to Lekki', org: 'org-greenearth', image: 'programTrees', state: 'Lagos', city: 'Lekki', interests: ['Environment', 'Climate Change'], days: [3, 3] },
+  { title: 'Food Bank Packing Day', org: 'org-hopespring', image: 'programWater', state: 'FCT - Abuja', city: 'Abuja', interests: ['Food', 'Community Development'], days: [5, 5] },
+  { title: 'Girls in STEM Mentorship', org: 'org-gates', image: 'programBooks', state: 'Lagos', city: 'Ikeja', interests: ['Equal STEM', 'Women & Girls', 'Education'], days: [9, 60], remote: true },
+  { title: 'Flood Relief Supplies Drive', org: 'org-hopespring', image: 'programWater', state: 'Kogi', city: 'Lokoja', interests: ['Disaster Relief'], days: [-3, 20], kind: 'donation' },
+  { title: 'Elderly Care Home Visits', org: 'org-hopespring', image: 'programHealth', state: 'Rivers', city: 'Port Harcourt', interests: ['Elderly Care'], days: [14, 14] },
+  { title: 'Mental Health Awareness Walk', org: 'org-gates', image: 'programTrees', state: 'Kano', city: 'Kano', interests: ['Mental Health', 'Health & Wellness'], days: [25, 25] },
+];
+
+EXTRA.forEach((x, i) => {
+  const [s, e] = x.days;
+  mockPrograms.push({
+    ...mockPrograms[i % 3],
+    id: `prg-extra-${i + 1}`,
+    kind: x.kind ?? 'volunteer',
+    title: x.title,
+    organization: orgRef(x.org),
+    coverImageUrl: img(x.image),
+    startDate: at(s),
+    endDate: at(e, 16),
+    status: statusFor(s, e),
+    location: { country: 'Nigeria', countryCode: 'NG', state: x.state, city: x.city },
+    isRemote: !!x.remote,
+    interests: x.interests.map((n) => tag(mockInterests, n)),
+    participantsCount: 5 + i * 3,
+    isFavourite: false,
+    donationGoal: x.kind === 'donation' ? { amount: 1_500_000, currency: 'NGN' } : undefined,
+    donationRaised: x.kind === 'donation' ? { amount: 420_000, currency: 'NGN' } : undefined,
+  });
+});
+
 export const mockUser: User = {
   id: 'usr-abideen',
   role: 'volunteer',
@@ -175,8 +243,8 @@ export const mockUser: User = {
   emailVerified: true,
   phone: '08098765432',
   phoneVerified: true,
-  firstName: 'Ajayi',
-  lastName: 'Abideen',
+  firstName: 'Abideen',
+  lastName: 'Ajayi',
   gender: 'male',
   avatarUrl: img('avatarUser'),
   bio: 'Lorem ipsum cras egestas condimentum fames diam blandit nulla lacus ac commodo a turpis nunc amet vitae eget morbi est.',
