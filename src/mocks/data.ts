@@ -281,6 +281,9 @@ const participate = (id: string, p: NonNullable<Program['myParticipation']>) => 
   mockPrograms.find((x) => x.id === id)!.myParticipation = p;
 };
 participate('prg-extra-2', { id: 'part-1', status: 'approved' });
+// Beach Clean-up: request not approved (My Programs → Not approved).
+participate('prg-extra-3', { id: 'part-3', status: 'rejected' });
+mockPrograms.find((x) => x.id === 'prg-extra-4')!.isFavourite = true; // Food Bank Packing Day
 participate('prg-extra-7', {
   id: 'part-2',
   status: 'pending',

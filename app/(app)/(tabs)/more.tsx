@@ -11,8 +11,9 @@ export default function MorePlaceholder() {
       title="More"
       icon="settings"
       heading={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim() || 'More'}
-      message={`${user?.email}. Profile, favourites, impact, preferences, security and support are built in Flow 9.`}
+      message={`${user?.email}. Profile, impact, preferences, security and support are built in Flow 9.`}
     >
+      <Button title="My Programs" leftIcon="hand-heart" onPress={() => router.push('/my-programs')} />
       <Button title="Open component gallery" variant="outline" onPress={() => router.push('/dev/gallery')} />
       <Button title="Log out" variant="danger" onPress={signOut} />
     </PlaceholderScreen>

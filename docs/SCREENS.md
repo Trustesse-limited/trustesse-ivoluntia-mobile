@@ -35,7 +35,7 @@ Root (Stack)
     └── More tab (Stack)
         More menu
         ├── Profile & Identity → Edit profile
-        ├── Favourites
+        ├── My Programs [All | Joined | Under review | Favourites | Not approved]
         ├── Impact & Achievements [Achievement | Certification | Activity]
         │   └── Certificates list → Certificate → Certificate preview
         ├── Preferences (theme, notifications, language*)
@@ -144,7 +144,7 @@ Root (Stack)
 | 9.1 | More menu | [2640-929](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2640-929) | Grouped cards, Log Out |
 | 9.2 | Profile & identity | [1249-272](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=1249-272) | Avatar, completeness bar, personal info, skills |
 | 9.3 | Edit profile | [4339-1130](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4339-1130) | Change photo, fields, skills/interests, Save |
-| 9.4 | Favourites | [4582-9168](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4582-9168) | Saved program cards |
+| 9.4 | ~~Favourites~~ → **My Programs** | [4582-9168](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4582-9168) | Merged into My Programs (decision 10): chips All · Joined · Under review · Favourites · Not approved |
 | 9.5 | Preferences | [4610-8279](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4610-8279) | Dark mode, email/push toggles, location preference [4791-1364](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4791-1364) |
 | 9.6 | Security & privacy | [4686-1220](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4686-1220) | Change password, 2FA, profile visibility [4785-1335](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4785-1335), Delete account |
 | 9.7 | Change password | [4761-10162](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4761-10162) | (Duplicate at [4761-9989](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4761-9989)) |
@@ -224,6 +224,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | 7 | **No account approval** after sign-up: volunteers are active once onboarding is done. Approval only happens when **joining a program**: **every** join request is reviewed by the organization's admin (no instant joins), and program cards show a **Joined / Under review / Not approved** badge |
 | 8 | **Qualifications (BRD, not in Figma).** Volunteers add qualifications (type + file) under Profile, and can upload on the spot when joining a program that requires them (saved to the profile too). Types: CV / Resume, Certification, Degree / Transcript, Professional licence, ID document, Other (named), from a lookup endpoint (mocked). Allowed file types and max size also come from the backend (mock: PDF, JPG, PNG, 5 MB). Uses `expo-document-picker` |
 | 9 | **Meet-ups are scheduled off the app.** Some programs require a meeting; the admin offers times and schedules it (Google-synced) on the web, and the volunteer picks a slot **by email / on the web**. The app only shows the status: "Meeting being scheduled" → date, time and meeting link once set |
+| 10 | **My Programs** (More menu, not in Figma) is the central list of my programs: joined, under review, favourites and not approved, with counts per chip. It **replaces the separate Favourites screen**. Built early (before Flow 9) on request |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -280,6 +281,10 @@ You said I can improvise these. Each one will match the existing style (same hea
 
 ### Flow 7 — Notifications
 - [ ] 7.1 List · [ ] 7.2 Details · [ ] 7.3 Badge modal
+
+### Extra — My Programs (built early)
+- [x] My Programs screen (`app/(app)/my-programs.tsx`), reached from the temporary More screen; Flow 9 puts it in the real More menu
+- Mock data: Youth Digital Skills (joined) · Elderly Care (under review) · Beach Clean-up (not approved) · Vaccine Equity + Food Bank (favourites)
 
 ### Flow 8 — Activity
 - [ ] 8.1–8.2 My activity · [ ] 8.3–8.6 Activity details · [ ] 8.7 Rate · [ ] Impact report* · [ ] Directions*

@@ -4,11 +4,19 @@
  *        409 already_joined · 422 qualifications_missing · 409 program_ended
  *   POST /api/participations/{id}/withdraw        { reason, details? }  → Program
  *   GET  /api/programs/{id}/volunteers?search=&page=&pageSize=
+ *   GET  /api/me/programs?filter=all|approved|pending|favourite|rejected&page=&pageSize=
+ *        → { items, …paging, counts: { all, approved, pending, favourite, rejected } }
  *
  * Meetings (requiresMeeting) are created and scheduled by the admin on the web; the API
  * returns them on `myParticipation.meeting`.
  */
-import { ApiError, type ID, type JoinProgramRequest, type Paginated, type PageParams, type Program, type Volunteer, type WithdrawRequest } from '@/types';
+import {
+  ApiError,
+  type ID,
+  type JoinProgramRequest,
+  type MyProgramsFilter,
+  type MyProgramsPage,
+  type Paginated, type PageParams, type Program, type Volunteer, type WithdrawRequest } from '@/types';
 import { mockRequest } from './client';
 import { db, findProgram, newId } from './mockDb';
 
@@ -58,5 +66,30 @@ export function getProgramVolunteers(programId: ID, search = '', { page = 1, pag
       .filter((v) => !q || `${v.name} ${v.location}`.toLowerCase().includes(q));
     const items = all.slice((page - 1) * pageSize, page * pageSize);
     return { items, page, pageSize, totalCount: all.length, hasNextPage: page * pageSize < all.length };
+  });
+}
+
+const inFilter: Record<MyProgramsFilter, (p: Program) => boolean> = {
+  all: (p) => !!p.myParticipation || p.isFavourite,
+  approved: (p) => p.myParticipation?.status === 'approved',
+  pending: (p) => p.myParticipation?.status === 'pending',
+  favourite: (p) => p.isFavourite,
+  rejected: (p) => p.myParticipation?.status === 'rejected',
+};
+
+/** Under review first, then joined, then the rest; soonest first within each. */
+const rank = (p: Program) => ({ pending: 0, approved: 1, rejected: 3 } as Record<string, number>)[p.myParticipation?.status ?? ''] ?? 2;
+
+/** More → My Programs: everything I've joined, asked to join, saved or been turned down for. */
+export function getMyPrograms(filter: MyProgramsFilter, { page = 1, pageSize = 10 }: PageParams = {}): Promise<MyProgramsPage> {
+  return mockRequest(() => {
+    const counts = Object.fromEntries(
+      (Object.keys(inFilter) as MyProgramsFilter[]).map((f) => [f, db.programs.filter(inFilter[f]).length]),
+    ) as MyProgramsPage['counts'];
+    const all = db.programs
+      .filter(inFilter[filter])
+      .sort((a, b) => rank(a) - rank(b) || new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+    const items = all.slice((page - 1) * pageSize, page * pageSize);
+    return { items, page, pageSize, totalCount: all.length, hasNextPage: page * pageSize < all.length, counts };
   });
 }

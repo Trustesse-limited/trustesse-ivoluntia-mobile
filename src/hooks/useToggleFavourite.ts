@@ -30,6 +30,9 @@ export function useToggleFavourite() {
       patchLists(id, !favourite);
       qc.setQueryData<Program>(['program', id], (p) => (p ? { ...p, isFavourite: !favourite } : p));
     },
-    onSettled: (_d, _e, { id }) => qc.invalidateQueries({ queryKey: ['program', id] }),
+    onSettled: (_d, _e, { id }) => {
+      qc.invalidateQueries({ queryKey: ['program', id] });
+      qc.invalidateQueries({ queryKey: ['programs', 'mine'] }); // My Programs → Favourites
+    },
   });
 }
