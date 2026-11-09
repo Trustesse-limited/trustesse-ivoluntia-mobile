@@ -29,3 +29,5 @@ export { InfoBanner } from './InfoBanner';
 export { Calendar, type CalendarProps } from './Calendar';
 export { AuthHeading, TextLink, PromptLink, OrDivider, SocialButton, PagerDots, Logo } from './AuthParts';
 export { RatingStars } from './RatingStars';
+export { ProgressBar } from './ProgressBar';
+export { TabBar, type TabOption } from './TabBar';

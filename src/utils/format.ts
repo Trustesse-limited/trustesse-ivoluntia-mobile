@@ -58,3 +58,28 @@ export const formatDateTime = (iso: string) => {
 /** "182 KB", "4.2 MB" */
 export const formatFileSize = (bytes: number) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+/** "Nov 2" */
+export const formatShortDate = (iso: string) => {
+  const d = parse(iso);
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+};
+
+/** "10:00 AM – 12:00 PM" */
+export const formatTimeRange = (startIso: string, endIso: string) => `${formatTime(startIso)} – ${formatTime(endIso)}`;
+
+/** "Just now", "5m ago", "3h ago", "Yesterday", "4 days ago", then "Nov 2". */
+export const formatRelative = (iso: string, now = Date.now()) => {
+  const minutes = Math.floor((now - parse(iso).getTime()) / 60_000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days} days ago`;
+  return formatShortDate(iso);
+};
+
+/** "1,000" */
+export const formatNumber = (n: number) => n.toLocaleString('en-NG');

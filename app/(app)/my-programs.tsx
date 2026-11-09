@@ -77,6 +77,7 @@ export default function MyPrograms() {
         renderItem={({ item }) => (
           <ProgramCard
             program={item}
+            showParticipationDate
             onPress={() => router.push({ pathname: '/programs/[id]', params: { id: item.id } })}
             onToggleFavourite={() => toggleFavourite.mutate({ id: item.id, favourite: !item.isFavourite })}
           />

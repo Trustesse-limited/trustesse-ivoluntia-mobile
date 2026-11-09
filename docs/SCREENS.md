@@ -225,6 +225,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | 8 | **Qualifications (BRD, not in Figma).** Volunteers add qualifications (type + file) under Profile, and can upload on the spot when joining a program that requires them (saved to the profile too). Types: CV / Resume, Certification, Degree / Transcript, Professional licence, ID document, Other (named), from a lookup endpoint (mocked). Allowed file types and max size also come from the backend (mock: PDF, JPG, PNG, 5 MB). Uses `expo-document-picker` |
 | 9 | **Meet-ups are scheduled off the app.** Some programs require a meeting; the admin offers times and schedules it (Google-synced) on the web, and the volunteer picks a slot **by email / on the web**. The app only shows the status: "Meeting being scheduled" → date, time and meeting link once set |
 | 10 | **My Programs** (More menu, not in Figma) is the central list of my programs: joined, under review, favourites and not approved, with counts per chip. It **replaces the separate Favourites screen**. Built early (before Flow 9) on request |
+| 11 | **Program details has tabs (Flow 4b, not in Figma):** Overview (everyone) · Updates · Events · Resources (**approved participants only**; others see "For participants only"). **Overview:** description first, then goals with status/progress (○ not started · ◐ in progress with a bar when measurable · ✅ achieved + date, "X of Y achieved"), donations progress, needs, skills, meeting card. **Updates:** read-only broadcasts from the organizer (text + at most **one image and one link**), pinned first, unread count on the tab and a "N new" badge on program cards; opening the tab marks them read. **Events:** a plain list (**no RSVP**), Upcoming (next one highlighted) / Past, Join online or Directions. **Resources:** files and links, opened with the phone. **Any program can accept donations** (Donate beside Join). Hero shows **"Joined on …" / "Requested on … · under review"**. **Past meetings** show "Meeting held on … · waiting for the organizer's decision" (no Join button); the meeting card only shows while the request is under review |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -281,6 +282,11 @@ You said I can improvise these. Each one will match the existing style (same hea
 
 ### Flow 7 — Notifications
 - [ ] 7.1 List · [ ] 7.2 Details · [ ] 7.3 Badge modal
+
+### Flow 4b — Program tabs (decision 11)
+- [x] Tabs: Overview · Updates · Events · Resources (`?tab=` opens one directly) · [x] Goals with progress · [x] Donations progress + Donate on volunteer programs · [x] Joined / requested date · [x] Past-meeting state · [x] "N new" badge on cards
+- Links, files, directions and meeting links open with React Native `Linking` (no new library). Later options: `expo-web-browser` (in-app browser), `expo-calendar` (Add to calendar), event reminders with Flow 7 notifications
+- Mock data: **Youth Digital Skills** (joined, 2 unread updates, accepts donations) · **Greening the Future** (Join Now + Donate) · **Girls in STEM** (under review, meeting held yesterday) · **Elderly Care** (under review, meeting upcoming) · **Vaccine Equity** (goals: 1 achieved, 1 in progress, 1 not started)
 
 ### Extra — My Programs (built early)
 - [x] My Programs screen (`app/(app)/my-programs.tsx`), reached from the temporary More screen; Flow 9 puts it in the real More menu

@@ -89,7 +89,19 @@ export interface Organization {
 
 export type ProgramStatus = 'upcoming' | 'active' | 'completed' | 'cancelled';
 export type ProgramKind = 'volunteer' | 'donation';
-/** Whether joining is instant or needs organizer approval (the "Request Pending Approval" modal). */
+
+/** A program goal. The organization's admin updates progress on the web; the app only shows it. */
+export interface ProgramGoal {
+  id: ID;
+  title: string;
+  status: 'not_started' | 'in_progress' | 'achieved';
+  /** Measurable goals only, e.g. target 1000, current 640, unit "vaccines". */
+  target?: number;
+  current?: number;
+  unit?: string;
+  achievedAt?: ISODate;
+}
+
 export interface Program {
   id: ID;
   kind: ProgramKind;
@@ -104,7 +116,7 @@ export interface Program {
   isRemote: boolean;
   status: ProgramStatus;
   description: string;
-  goals: string[];
+  goals: ProgramGoal[];
   skillsRequired: Skill[];
   interests: Interest[];
   directions?: string;
@@ -112,7 +124,8 @@ export interface Program {
   participantsCount: number;
   participantAvatars: string[];
   averageRating?: number; // 0–5
-  /** Only for donation programs. */
+  /** Donate button + progress. Always true for donation programs; volunteer programs may also accept donations. */
+  acceptsDonations: boolean;
   donationGoal?: Money;
   donationRaised?: Money;
   /** BRD: documents the volunteer must provide when joining (empty = none). */
@@ -121,7 +134,9 @@ export interface Program {
   requiresMeeting: boolean;
   /** Per-user fields, resolved for the logged-in volunteer. */
   isFavourite: boolean;
-  myParticipation?: Pick<Participation, 'id' | 'status' | 'meeting'>;
+  myParticipation?: Pick<Participation, 'id' | 'status' | 'meeting' | 'requestedAt' | 'joinedAt'>;
+  /** Organizer updates I haven't read (joined volunteers only). */
+  unreadUpdatesCount: number;
 }
 
 /** Alias so the brief's naming ("Opportunity") also works. */
@@ -129,10 +144,10 @@ export type Opportunity = Program;
 
 export type ProgramSummary = Pick<
   Program,
-  'id' | 'kind' | 'title' | 'organization' | 'coverImageUrl' | 'startDate' | 'endDate' | 'location' | 'status' | 'isFavourite'
+  'id' | 'kind' | 'title' | 'organization' | 'coverImageUrl' | 'startDate' | 'endDate' | 'location' | 'status' | 'isFavourite' | 'unreadUpdatesCount'
 > & {
-  /** Only the status, so lists can show a "Joined" / "Under review" badge. */
-  myParticipation?: Pick<Participation, 'status'>;
+  /** Status and dates, so lists can show a "Joined" / "Under review" badge. */
+  myParticipation?: Pick<Participation, 'status' | 'requestedAt' | 'joinedAt'>;
 };
 
 export interface ProgramFilters {
@@ -164,7 +179,10 @@ export interface Participation {
   program: ProgramSummary;
   status: ParticipationStatus;
   role: string; // e.g. "Volunteer"
-  joinedAt: ISODate;
+  /** When the volunteer sent the request. */
+  requestedAt: ISODate;
+  /** When the admin approved it. */
+  joinedAt?: ISODate;
   /** Qualifications shared with the organizer for this request. */
   qualificationIds: ID[];
   meeting?: Meeting;
@@ -182,6 +200,42 @@ export interface Volunteer {
   avatarUrl?: string;
   location: string;
 }
+
+// ---------- Program content for joined volunteers (Updates / Events / Resources tabs) ----------
+
+/** A broadcast from the organizer to everyone in the program. Text, plus at most one image and one link. */
+export interface ProgramUpdate {
+  id: ID;
+  title: string;
+  body: string;
+  imageUrl?: string;
+  link?: { title: string; url: string };
+  pinned: boolean;
+  postedAt: ISODate;
+  isRead: boolean;
+}
+
+/** A dated activity inside a program (orientation, training day...). Informational only: no RSVP. */
+export interface ProgramEvent {
+  id: ID;
+  title: string;
+  description?: string;
+  startsAt: ISODate;
+  endsAt: ISODate;
+  isOnline: boolean;
+  /** In-person events. Used for the Directions button. */
+  address?: string;
+  /** Online events. */
+  joinUrl?: string;
+}
+
+/** A file or link the organizer shared with participants. */
+export type ProgramResource = {
+  id: ID;
+  title: string;
+  description?: string;
+  addedAt: ISODate;
+} & ({ kind: 'file'; file: UploadedFile } | { kind: 'link'; url: string });
 
 export type WithdrawReason = 'schedule_conflict' | 'personal' | 'location' | 'found_other' | 'other';
 

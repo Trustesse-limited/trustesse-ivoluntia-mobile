@@ -38,6 +38,7 @@ export function joinProgram(programId: ID, { qualificationIds }: JoinProgramRequ
     p.myParticipation = {
       id: newId('part'),
       status: 'pending',
+      requestedAt: new Date().toISOString(),
       meeting: p.requiresMeeting ? { status: 'awaiting_schedule' } : undefined,
     };
     return p;

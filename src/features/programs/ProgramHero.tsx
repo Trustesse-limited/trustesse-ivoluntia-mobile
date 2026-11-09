@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import { AvatarStack, Divider, Icon, Pill, RatingStars, Text, type PillTone } from '@/components';
+import { AvatarStack, Icon, Pill, RatingStars, Text, type PillTone } from '@/components';
 import { colors, radii, sizes, spacing } from '@/theme';
 import type { Program } from '@/types';
-import { formatDateRange, formatLocation } from '@/utils/format';
+import { formatDate, formatDateRange, formatLocation } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
 
 const STATUS: Record<Program['status'], { label: string; tone: PillTone }> = {
@@ -66,11 +66,36 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
           </Pressable>
           <Pill label={status.label} tone={status.tone} onSurface="grey" />
         </View>
+        <ParticipationLine program={program} />
       </View>
 
-      <Divider strong />
     </View>
   );
+}
+
+/** "Joined on Nov 2" / "Requested on Nov 2 · under review". */
+function ParticipationLine({ program }: { program: Program }) {
+  const p = program.myParticipation;
+  if (!p) return null;
+  if ((p.status === 'approved' || p.status === 'completed') && p.joinedAt)
+    return (
+      <View style={styles.row}>
+        <Icon name="check-circle" size={sizes.iconSm} color="success" />
+        <Text variant="bodyStrong" color="textSecondary">
+          Joined on {formatDate(p.joinedAt)}
+        </Text>
+      </View>
+    );
+  if (p.status === 'pending')
+    return (
+      <View style={styles.row}>
+        <Icon name="clock" size={sizes.iconSm} color="warning" />
+        <Text variant="bodyStrong" color="textSecondary" style={styles.flex}>
+          Requested on {formatDate(p.requestedAt)} · under review
+        </Text>
+      </View>
+    );
+  return null;
 }
 
 const styles = StyleSheet.create({

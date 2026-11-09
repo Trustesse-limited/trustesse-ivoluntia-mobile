@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { colors, radii, sizes, spacing } from '@/theme';
 import type { ParticipationStatus, ProgramSummary } from '@/types';
-import { formatDateRange, formatLocation } from '@/utils/format';
+import { formatDateRange, formatLocation, formatShortDate } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
 import { Card } from './Card';
 import { Pill, type PillTone } from './Chip';
@@ -21,22 +21,33 @@ export interface ProgramCardProps {
   program: ProgramSummary;
   onPress: () => void;
   onToggleFavourite?: () => void;
+  /** My Programs: add the date to the badge ("Joined · Nov 2"). */
+  showParticipationDate?: boolean;
 }
 
 /**
  * Figma: Home program card (3205:8176). White, radius 16, 130px cover image,
  * title, organization row + heart, location, date + "View details →".
  */
-export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggleFavourite }: ProgramCardProps) {
-  const badge = program.myParticipation && PARTICIPATION_BADGE[program.myParticipation.status];
+export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggleFavourite, showParticipationDate }: ProgramCardProps) {
+  const mine = program.myParticipation;
+  const badge = mine && PARTICIPATION_BADGE[mine.status];
+  const badgeDate = showParticipationDate && mine ? (mine.status === 'approved' ? mine.joinedAt : mine.requestedAt) : undefined;
+  const unread = program.unreadUpdatesCount;
   return (
-    <Card onPress={onPress} padding={11} accessibilityLabel={`${program.title}, by ${program.organization.name}${badge ? `, ${badge.label}` : ''}`}>
+    <Card onPress={onPress} padding={11} accessibilityLabel={`${program.title}, by ${program.organization.name}${badge ? `, ${badge.label}` : ''}${unread ? `, ${unread} new updates` : ''}`}
+    >
       <View style={styles.content}>
         <View>
           <Image source={imageSource(program.coverImageUrl)} style={styles.cover} contentFit="cover" transition={200} />
           {badge && (
             <View style={styles.badge}>
-              <Pill label={badge.label} tone={badge.tone} />
+              <Pill label={badgeDate ? `${badge.label} · ${formatShortDate(badgeDate)}` : badge.label} tone={badge.tone} />
+            </View>
+          )}
+          {unread > 0 && (
+            <View style={styles.unread}>
+              <Pill label={`${unread} new`} tone="primary" />
             </View>
           )}
         </View>
@@ -94,6 +105,7 @@ const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingTop: 6 },
   cover: { height: sizes.cardImage, width: '100%', borderRadius: 6.5, backgroundColor: colors.imagePlaceholder },
   badge: { position: 'absolute', top: spacing.sm, left: spacing.sm },
+  unread: { position: 'absolute', top: spacing.sm, right: spacing.sm },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   org: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, flex: 1 },
   logo: { width: 30, height: 20, borderRadius: radii.none },

@@ -3,7 +3,7 @@
  * in another (program details, activity, ...). It resets when the app reloads.
  * Deleted when the real API arrives.
  */
-import { mockPrograms, mockQualifications, mockVolunteers } from '@/mocks/data';
+import { mockProgramContent, mockPrograms, mockQualifications, mockVolunteers } from '@/mocks/data';
 import { ApiError, type ID } from '@/types';
 import { clone } from './client';
 
@@ -11,6 +11,8 @@ export const db = {
   programs: clone(mockPrograms),
   qualifications: clone(mockQualifications),
   volunteers: clone(mockVolunteers),
+  /** Updates / events / resources per program id. */
+  content: Object.fromEntries(mockPrograms.map((p) => [p.id, clone(mockProgramContent(p))])),
 };
 
 export function findProgram(id: ID) {

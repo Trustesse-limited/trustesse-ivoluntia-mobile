@@ -20,6 +20,9 @@ export const queryKeys = {
   program: (id: string) => ['program', id] as const,
   /** Under 'programs' so join / withdraw / favourite refreshes it too. */
   myPrograms: (filter: string) => ['programs', 'mine', filter] as const,
+  programUpdates: (id: string) => ['program', id, 'updates'] as const,
+  programEvents: (id: string) => ['program', id, 'events'] as const,
+  programResources: (id: string) => ['program', id, 'resources'] as const,
   programVolunteers: (id: string, search: string) => ['program', id, 'volunteers', search] as const,
   myQualifications: ['me', 'qualifications'] as const,
   qualificationTypes: ['lookups', 'qualification-types'] as const,

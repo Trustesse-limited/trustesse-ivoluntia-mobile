@@ -1,31 +1,40 @@
 /**
- * Program details (Flow 4.1–4.4). Figma: 1867:302 (open), 2040:1709 (pending),
- * 3229:8214 (participant), 5187:1493 (completed).
+ * Program details (Flow 4.1–4.4, tabs from Flow 4b). Figma: 1867:302 (open), 2040:1709
+ * (pending), 3229:8214 (participant), 5187:1493 (completed).
  *
  * `[id]` in the folder name is a route parameter: /programs/prg-vaccine → id = "prg-vaccine".
+ * `?tab=updates` opens a tab directly (used by push notifications later).
+ * Tabs: Overview (everyone) · Updates · Events · Resources (approved participants only).
  * The bottom CTA changes with the participation state (see ParticipationFooter).
  */
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import { Dialog, Icon, InfoBanner, QueryState, Screen, ScreenHeader, Skeleton, Tag } from '@/components';
-import { BulletList, DetailSection } from '@/features/programs/DetailSection';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Dialog, Icon, InfoBanner, QueryState, Screen, ScreenHeader, Skeleton, TabBar, type TabOption } from '@/components';
 import { JoinDialogs, type JoinStep } from '@/features/programs/JoinDialogs';
-import { MeetingCard } from '@/features/programs/MeetingCard';
 import { ParticipationFooter } from '@/features/programs/ParticipationFooter';
 import { ProgramHero } from '@/features/programs/ProgramHero';
-import { ReadMoreText } from '@/features/programs/ReadMoreText';
-import { RequirementsSection } from '@/features/programs/RequirementsSection';
+import { EventsTab } from '@/features/programs/tabs/EventsTab';
+import { OverviewTab } from '@/features/programs/tabs/OverviewTab';
+import { ResourcesTab } from '@/features/programs/tabs/ResourcesTab';
+import { UpdatesTab } from '@/features/programs/tabs/UpdatesTab';
 import { isAlreadyJoined, useJoinProgram, useWithdraw } from '@/features/programs/useParticipation';
 import { useToggleFavourite } from '@/hooks/useToggleFavourite';
 import { getProgram, queryKeys } from '@/services';
 import { radii, sizes, spacing } from '@/theme';
+import type { Program } from '@/types';
+
+type Tab = 'overview' | 'updates' | 'events' | 'resources';
+const TABS: Tab[] = ['overview', 'updates', 'events', 'resources'];
 
 export default function ProgramDetails() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; tab?: string }>();
+  const id = params.id;
+  const qc = useQueryClient();
   const query = useQuery({ queryKey: queryKeys.program(id), queryFn: () => getProgram(id) });
   const program = query.data;
+  const [tab, setTab] = useState<Tab>(TABS.includes(params.tab as Tab) ? (params.tab as Tab) : 'overview');
 
   const toggleFavourite = useToggleFavourite();
   const join = useJoinProgram(id);
@@ -67,14 +76,12 @@ export default function ProgramDetails() {
     </Pressable>
   );
 
-  const meeting = program?.myParticipation?.meeting;
-  const showMeeting = !!meeting && (program?.myParticipation?.status === 'pending' || program?.myParticipation?.status === 'approved');
-
   return (
     <Screen
       header={<ScreenHeader title="Program Details" back right={heart} />}
       refreshing={query.isRefetching}
-      onRefresh={program ? () => void query.refetch() : undefined}
+      // ['program', id] also covers the tabs' queries (updates, events, resources).
+      onRefresh={program ? () => void qc.invalidateQueries({ queryKey: queryKeys.program(id) }) : undefined}
       contentStyle={styles.content}
       footer={
         program && (
@@ -96,26 +103,12 @@ export default function ProgramDetails() {
             {p.myParticipation?.status === 'rejected' && (
               <InfoBanner tone="error" message="Your last request to join wasn’t approved. You can send a new request." />
             )}
-            {showMeeting && <MeetingCard meeting={meeting!} />}
 
-            {p.goals.length > 0 && (
-              <DetailSection title="Program Goals">
-                <BulletList items={p.goals} />
-              </DetailSection>
-            )}
-            <DetailSection title="Description">
-              <ReadMoreText text={p.description} />
-            </DetailSection>
-            <RequirementsSection program={p} />
-            {p.skillsRequired.length > 0 && (
-              <DetailSection title="Skills Required" divider={false}>
-                <View style={styles.tags}>
-                  {p.skillsRequired.map((s) => (
-                    <Tag key={s.id} label={s.name} />
-                  ))}
-                </View>
-              </DetailSection>
-            )}
+            <TabBar options={tabOptions(p)} value={tab} onChange={setTab} />
+            {tab === 'overview' && <OverviewTab program={p} />}
+            {tab === 'updates' && <UpdatesTab program={p} />}
+            {tab === 'events' && <EventsTab program={p} />}
+            {tab === 'resources' && <ResourcesTab program={p} />}
           </View>
         )}
       </QueryState>
@@ -139,6 +132,15 @@ export default function ProgramDetails() {
   );
 }
 
+function tabOptions(p: Program): TabOption<Tab>[] {
+  return [
+    { value: 'overview', label: 'Overview' },
+    { value: 'updates', label: 'Updates', badge: p.unreadUpdatesCount },
+    { value: 'events', label: 'Events' },
+    { value: 'resources', label: 'Resources' },
+  ];
+}
+
 function DetailsSkeleton() {
   return (
     <View style={styles.sections}>
@@ -156,5 +158,4 @@ function DetailsSkeleton() {
 const styles = StyleSheet.create({
   content: { paddingTop: spacing.xl },
   sections: { gap: spacing.lg },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 11 },
 });

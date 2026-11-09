@@ -1,4 +1,17 @@
-import type { Interest, Organization, Program, Qualification, QualificationType, Skill, UploadRules, User, Volunteer } from '@/types';
+import type {
+  Interest,
+  Organization,
+  Program,
+  ProgramEvent,
+  ProgramResource,
+  ProgramUpdate,
+  Qualification,
+  QualificationType,
+  Skill,
+  UploadRules,
+  User,
+  Volunteer,
+} from '@/types';
 import { mockImageUri as img } from './images';
 
 // Taken from the Figma interests/skills dropdowns (2619:17452, 2619:17475).
@@ -115,9 +128,9 @@ export const mockPrograms: Program[] = [
     status: 'active',
     description: lorem,
     goals: [
-      'Provide 1,000 free vaccines to children in rural areas.',
-      'Train 200 community health workers.',
-      'Reduce malaria cases in the region by 30% within a year.',
+      { id: 'g-1', title: 'Provide 1,000 free vaccines to children in rural areas', status: 'in_progress', target: 1000, current: 640, unit: 'vaccines' },
+      { id: 'g-2', title: 'Train 200 community health workers', status: 'achieved', target: 200, current: 200, unit: 'workers', achievedAt: '2026-10-28T12:00:00Z' },
+      { id: 'g-3', title: 'Reduce malaria cases in the region by 30% within a year', status: 'not_started' },
     ],
     skillsRequired: ['Campaign Support', 'Community Development', 'Youth Empowerment', 'Drug Abuse', 'Human Right']
       .map((n) => tag([...mockSkills, ...mockInterests], n)),
@@ -129,6 +142,8 @@ export const mockPrograms: Program[] = [
     averageRating: 3,
     requiredQualifications: [qType('qt-cv'), qType('qt-cert')],
     requiresMeeting: true,
+    acceptsDonations: false,
+    unreadUpdatesCount: 0,
     isFavourite: true,
   },
   {
@@ -143,7 +158,10 @@ export const mockPrograms: Program[] = [
     isRemote: false,
     status: 'active',
     description: lorem,
-    goals: ['Drill 10 boreholes', 'Serve 5,000 residents with clean water'],
+    goals: [
+      { id: 'g-4', title: 'Drill 10 boreholes', status: 'in_progress', target: 10, current: 4, unit: 'boreholes' },
+      { id: 'g-5', title: 'Serve 5,000 residents with clean water', status: 'in_progress', target: 5000, current: 2000, unit: 'residents' },
+    ],
     skillsRequired: [],
     interests: [tag(mockInterests, 'Community Development')],
     participantsCount: 10,
@@ -153,6 +171,8 @@ export const mockPrograms: Program[] = [
     averageRating: 4,
     donationGoal: { amount: 2_000_000, currency: 'NGN' },
     donationRaised: { amount: 1_250_000, currency: 'NGN' },
+    acceptsDonations: true,
+    unreadUpdatesCount: 0,
     isFavourite: false,
   },
   {
@@ -168,7 +188,10 @@ export const mockPrograms: Program[] = [
     isRemote: false,
     status: 'upcoming',
     description: lorem,
-    goals: ['Plant 500 trees', 'Engage 100 local volunteers'],
+    goals: [
+      { id: 'g-6', title: 'Plant 500 trees', status: 'not_started', target: 500, current: 0, unit: 'trees' },
+      { id: 'g-7', title: 'Engage 100 local volunteers', status: 'in_progress', target: 100, current: 34, unit: 'volunteers' },
+    ],
     skillsRequired: [tag(mockSkills, 'Event Planning')],
     interests: [tag(mockInterests, 'Environment'), tag(mockInterests, 'Climate Change')],
     participantsCount: 34,
@@ -176,6 +199,11 @@ export const mockPrograms: Program[] = [
     requiredQualifications: [],
     requiresMeeting: false,
     averageRating: 5,
+    // A volunteer program that also accepts donations: Join Now + Donate.
+    acceptsDonations: true,
+    donationGoal: { amount: 500_000, currency: 'NGN' },
+    donationRaised: { amount: 180_000, currency: 'NGN' },
+    unreadUpdatesCount: 0,
     isFavourite: false,
   },
   {
@@ -190,7 +218,10 @@ export const mockPrograms: Program[] = [
     isRemote: true,
     status: 'completed',
     description: lorem,
-    goals: ['Help 50 students improve their reading'],
+    goals: [
+      { id: 'g-8', title: 'Help 50 students improve their reading', status: 'achieved', target: 50, current: 50, unit: 'students', achievedAt: '2026-06-28T12:00:00Z' },
+      { id: 'g-9', title: 'Donate 1,000 books to school libraries', status: 'achieved', achievedAt: '2026-06-30T12:00:00Z' },
+    ],
     skillsRequired: [tag(mockSkills, 'Teaching'), tag(mockSkills, 'Mentoring')],
     interests: [tag(mockInterests, 'Education')],
     participantsCount: 22,
@@ -198,6 +229,8 @@ export const mockPrograms: Program[] = [
     requiredQualifications: [],
     requiresMeeting: false,
     averageRating: 4,
+    acceptsDonations: false,
+    unreadUpdatesCount: 0,
     isFavourite: false,
   },
 ];
@@ -239,12 +272,14 @@ const EXTRA: {
   remote?: boolean;
   quals?: string[];
   meeting?: boolean;
+  /** A volunteer program that also accepts donations. */
+  donations?: boolean;
 }[] = [
   { title: 'Community Health Outreach – Ibadan', org: 'org-gates', image: 'programHealth', state: 'Oyo', city: 'Ibadan', interests: ['Health & Wellness'], days: [0, 0] },
-  { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [1, 5] },
+  { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [1, 5], donations: true },
   { title: 'Beach Clean-up: Elegushi to Lekki', org: 'org-greenearth', image: 'programTrees', state: 'Lagos', city: 'Lekki', interests: ['Environment', 'Climate Change'], days: [3, 3] },
   { title: 'Food Bank Packing Day', org: 'org-hopespring', image: 'programWater', state: 'FCT - Abuja', city: 'Abuja', interests: ['Food', 'Community Development'], days: [5, 5] },
-  { title: 'Girls in STEM Mentorship', org: 'org-gates', image: 'programBooks', state: 'Lagos', city: 'Ikeja', interests: ['Equal STEM', 'Women & Girls', 'Education'], days: [9, 60], remote: true, quals: ['qt-cv'] },
+  { title: 'Girls in STEM Mentorship', org: 'org-gates', image: 'programBooks', state: 'Lagos', city: 'Ikeja', interests: ['Equal STEM', 'Women & Girls', 'Education'], days: [9, 60], remote: true, quals: ['qt-cv'], meeting: true },
   { title: 'Flood Relief Supplies Drive', org: 'org-hopespring', image: 'programWater', state: 'Kogi', city: 'Lokoja', interests: ['Disaster Relief'], days: [-3, 20], kind: 'donation' },
   { title: 'Elderly Care Home Visits', org: 'org-hopespring', image: 'programHealth', state: 'Rivers', city: 'Port Harcourt', interests: ['Elderly Care'], days: [14, 14], meeting: true },
   { title: 'Mental Health Awareness Walk', org: 'org-gates', image: 'programTrees', state: 'Kano', city: 'Kano', interests: ['Mental Health', 'Health & Wellness'], days: [25, 25], quals: ['qt-cert', 'qt-id'] },
@@ -269,8 +304,10 @@ EXTRA.forEach((x, i) => {
     interests: x.interests.map((n) => tag(mockInterests, n)),
     participantsCount: 5 + i * 3,
     isFavourite: false,
-    donationGoal: x.kind === 'donation' ? { amount: 1_500_000, currency: 'NGN' } : undefined,
-    donationRaised: x.kind === 'donation' ? { amount: 420_000, currency: 'NGN' } : undefined,
+    acceptsDonations: x.kind === 'donation' || !!x.donations,
+    donationGoal: x.kind === 'donation' || x.donations ? { amount: 1_500_000, currency: 'NGN' } : undefined,
+    donationRaised: x.kind === 'donation' || x.donations ? { amount: 420_000, currency: 'NGN' } : undefined,
+    unreadUpdatesCount: 0,
   });
 });
 
@@ -280,15 +317,140 @@ EXTRA.forEach((x, i) => {
 const participate = (id: string, p: NonNullable<Program['myParticipation']>) => {
   mockPrograms.find((x) => x.id === id)!.myParticipation = p;
 };
-participate('prg-extra-2', { id: 'part-1', status: 'approved' });
+participate('prg-extra-2', { id: 'part-1', status: 'approved', requestedAt: at(-12), joinedAt: at(-10) });
 // Beach Clean-up: request not approved (My Programs → Not approved).
-participate('prg-extra-3', { id: 'part-3', status: 'rejected' });
+participate('prg-extra-3', { id: 'part-3', status: 'rejected', requestedAt: at(-6) });
+// Girls in STEM: under review; the meeting with the organizer was yesterday.
+participate('prg-extra-5', {
+  id: 'part-4',
+  status: 'pending',
+  requestedAt: at(-5),
+  meeting: { status: 'scheduled', scheduledAt: at(-1, 10), durationMinutes: 30, joinUrl: 'https://meet.google.com/xyz-abcd-efg' },
+});
 mockPrograms.find((x) => x.id === 'prg-extra-4')!.isFavourite = true; // Food Bank Packing Day
 participate('prg-extra-7', {
   id: 'part-2',
   status: 'pending',
+  requestedAt: at(-2),
   meeting: { status: 'scheduled', scheduledAt: at(3, 11), durationMinutes: 30, joinUrl: 'https://meet.google.com/abc-defg-hij' },
 });
+
+// ---------- Program content: Updates / Events / Resources (joined volunteers only) ----------
+const HOUR = 60 * 60 * 1000;
+const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
+/** A time relative to a program's start date. */
+const fromStart = (p: Program, days: number, hour: number) => {
+  const d = new Date(new Date(p.startDate).getTime() + days * DAY);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
+};
+
+/** The same sample content for every program, adjusted to its title and dates. */
+export function mockProgramContent(p: Program): { updates: ProgramUpdate[]; events: ProgramEvent[]; resources: ProgramResource[] } {
+  const place = p.location.address ?? `${p.location.city}, ${p.location.state}`;
+  // Youth Digital Skills (the joined program) starts with two unread updates.
+  const unread = p.id === 'prg-extra-2' ? 2 : 0;
+  const updates: ProgramUpdate[] = [
+    {
+      id: `${p.id}-u1`,
+      title: 'Bring a valid ID on day one',
+      body: 'Security at the venue will check IDs at the gate. A school ID, NIN slip, driver’s licence or passport is fine.',
+      pinned: true,
+      postedAt: ago(24 * 6),
+      isRead: true,
+    },
+    {
+      id: `${p.id}-u2`,
+      title: 'Volunteer T-shirts are ready',
+      body: 'Please fill in your T-shirt size by Friday so we can hand them out at orientation.',
+      link: { title: 'T-shirt size form', url: 'https://example.com/forms/tshirt-size' },
+      pinned: false,
+      postedAt: ago(3),
+      isRead: unread < 1,
+    },
+    {
+      id: `${p.id}-u3`,
+      title: 'Orientation venue confirmed',
+      body: `Orientation holds at ${place}. Arrive 15 minutes early; light refreshments will be served.`,
+      imageUrl: p.coverImageUrl,
+      pinned: false,
+      postedAt: ago(26),
+      isRead: unread < 2,
+    },
+    {
+      id: `${p.id}-u4`,
+      title: `Welcome to ${p.title}!`,
+      body: 'Thank you for joining. We’ll share updates, events and resources here, so check this page before each session.',
+      pinned: false,
+      postedAt: ago(24 * 9),
+      isRead: true,
+    },
+  ];
+  const events: ProgramEvent[] = [
+    {
+      id: `${p.id}-e1`,
+      title: 'Volunteer orientation',
+      description: 'Meet the team, get your role and a short safety briefing.',
+      startsAt: fromStart(p, -1, 10),
+      endsAt: fromStart(p, -1, 12),
+      isOnline: false,
+      address: place,
+    },
+    {
+      id: `${p.id}-e2`,
+      title: 'Online training session',
+      description: 'A one-hour walkthrough of what to expect on the day.',
+      startsAt: fromStart(p, 0, 18),
+      endsAt: fromStart(p, 0, 19),
+      isOnline: true,
+      joinUrl: 'https://meet.google.com/abc-defg-hij',
+    },
+    {
+      id: `${p.id}-e3`,
+      title: 'Wrap-up and thank-you session',
+      startsAt: new Date(new Date(p.endDate).getTime() - 2 * HOUR).toISOString(),
+      endsAt: p.endDate,
+      isOnline: false,
+      address: place,
+    },
+  ];
+  const resources: ProgramResource[] = [
+    {
+      id: `${p.id}-r1`,
+      kind: 'file',
+      title: 'Volunteer handbook',
+      description: 'Roles, code of conduct and safety tips.',
+      addedAt: ago(24 * 2),
+      file: {
+        name: 'volunteer-handbook.pdf',
+        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 1_240_000,
+      },
+    },
+    {
+      id: `${p.id}-r2`,
+      kind: 'file',
+      title: 'Site map',
+      addedAt: ago(24 * 12),
+      file: { name: 'site-map.png', url: 'https://example.com/site-map.png', mimeType: 'image/png', sizeBytes: 380_000 },
+    },
+    { id: `${p.id}-r3`, kind: 'link', title: 'Volunteer group rules', url: 'https://example.com/rules', addedAt: ago(24 * 20) },
+    {
+      id: `${p.id}-r4`,
+      kind: 'link',
+      title: 'Venue on Google Maps',
+      description: place,
+      url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
+      addedAt: ago(24 * 4),
+    },
+  ];
+  return { updates, events, resources };
+}
+
+for (const p of mockPrograms) {
+  p.unreadUpdatesCount = p.myParticipation?.status === 'approved' ? mockProgramContent(p).updates.filter((u) => !u.isRead).length : 0;
+}
 
 // ---------- Joined volunteers (Program details → "10+ already joined") ----------
 const NAMES = [
