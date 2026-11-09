@@ -50,7 +50,7 @@ export default function SignUp() {
       router.push({ pathname: '/verify', params: { purpose: 'signup', channel: 'email', destination: email } }),
     onError: (e) => e instanceof ApiError && form.setServerErrors(e.fieldErrors),
   });
-  const social = useMutation({ mutationFn: (p: SocialProvider) => authService.socialLogin(p), onSuccess: signIn });
+  const social = useMutation({ mutationFn: (p: SocialProvider) => authService.socialLogin(p, 'signup'), onSuccess: signIn });
 
   const submit = form.submit((v) => signUp.mutate({ email: v.email, password: v.password, acceptTerms: v.acceptTerms }));
   const generalError = signUp.error instanceof ApiError && signUp.error.fieldErrors ? undefined : signUp.error?.message;

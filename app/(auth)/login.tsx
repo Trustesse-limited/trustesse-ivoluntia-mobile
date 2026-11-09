@@ -33,7 +33,7 @@ export default function Login() {
 
   // On success, signIn() flips the route guard; Expo Router then leaves the auth screens.
   const login = useMutation({ mutationFn: authService.login, onSuccess: signIn });
-  const social = useMutation({ mutationFn: (p: SocialProvider) => authService.socialLogin(p), onSuccess: signIn });
+  const social = useMutation({ mutationFn: (p: SocialProvider) => authService.socialLogin(p, 'login'), onSuccess: signIn });
   const busy = login.isPending || social.isPending;
 
   return (

@@ -74,12 +74,26 @@ export function signUp({ email }: SignUpRequest): Promise<{ email: string }> {
   });
 }
 
-/** POST /api/auth/social. Google / Apple sign-in (mocked until the API phase). */
-export function socialLogin(provider: SocialProvider): Promise<AuthSession> {
-  return mockRequest(() => ({
-    user: { ...mockUser, email: provider === 'google' ? 'abideen@gmail.com' : 'abideen@icloud.com' },
-    tokens: tokens(),
-  }));
+/**
+ * POST /api/auth/social. Google / Apple sign-in (mocked until the API phase).
+ *
+ * The real API finds or creates the account from the provider's verified email:
+ * a brand-new account comes back with onboardingCompleted=false, so the app sends
+ * the user through profile setup; an existing account goes straight to Home.
+ * The mock uses `intent` to simulate both cases: 'signup' = new account, 'login' = existing.
+ */
+export function socialLogin(provider: SocialProvider, intent: 'signup' | 'login' = 'login'): Promise<AuthSession> {
+  const email = provider === 'google' ? 'abideen@gmail.com' : 'abideen@icloud.com';
+  return mockRequest(() => {
+    if (intent === 'login') return { user: { ...mockUser, email }, tokens: tokens() };
+    // New account: email already verified by Google/Apple; name prefilled from the provider profile.
+    const user = newUser(email);
+    user.emailVerified = true;
+    user.status = 'active';
+    user.firstName = 'Ajayi';
+    user.lastName = 'Abideen';
+    return { user, tokens: tokens() };
+  });
 }
 
 /** POST /api/auth/otp/send */

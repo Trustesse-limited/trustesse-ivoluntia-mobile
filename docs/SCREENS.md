@@ -243,7 +243,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 - [x] 1.6 Login · [x] 1.7 Sign up · [x] 1.8 Verify email · [x] 1.9 Verify phone
 - [x] Forgot password* · [x] 1.10 New password · [x] Reset success* · [x] 1.11 Account created
 - Routes: `app/index.tsx` (splash), `app/(auth)/{intro,choose-role,login,sign-up,verify,forgot-password,new-password}.tsx`
-- Mock rules: OTP `1234`; `fail@ivoluntia.com` → login error; `taken@ivoluntia.com` → email taken
+- Mock rules: OTP `1234`; `fail@ivoluntia.com` → login error; `taken@ivoluntia.com` → email taken; Google/Apple from Sign up = new account (→ profile setup), from Login = existing account (→ Home)
 - Copy changes vs Figma: intro lorem replaced with real copy; "Don’t an account?" → "Don’t have an account?"; Sign-up subtitle "Welcome back…" → "Join iVoluntia…"
 
 ### Flow 2 — Profile setup ✅ built (awaiting device review)
