@@ -1,7 +1,7 @@
 export { Text, type TextProps } from './Text';
 export { Icon, type IconName, type IconProps } from './icons/Icon';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
-export { TextField, type TextFieldProps } from './TextField';
+export { TextField, type TextFieldProps, type TextInputRef } from './TextField';
 export { Screen, type ScreenProps } from './Screen';
 export { ScreenHeader, type ScreenHeaderProps } from './ScreenHeader';
 export { Card } from './Card';
@@ -14,3 +14,7 @@ export { EmptyState, ErrorState, QueryState } from './StateView';
 export { ProgramCard } from './ProgramCard';
 export { MenuSection, MenuRow } from './Menu';
 export { Radio, RadioOption, SegmentedControl } from './Selection';
+export { OtpInput } from './OtpInput';
+export { Checkbox } from './Checkbox';
+export { FormError } from './FormError';
+export { AuthHeading, TextLink, PromptLink, OrDivider, SocialButton, PagerDots, Logo } from './AuthParts';

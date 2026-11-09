@@ -22,6 +22,7 @@ export const colors = {
   primary: blue[500],
   primaryPressed: blue[600],
   primaryTint: blue[50],
+  primaryTintStrong: blue[100],
   primaryLink: 'rgba(14,104,220,0.9)',
   primaryBorderSubtle: 'rgba(14,104,220,0.2)',
 

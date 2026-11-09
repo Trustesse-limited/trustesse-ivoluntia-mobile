@@ -238,10 +238,13 @@ You said I can improvise these. Each one will match the existing style (same hea
 
 ## 5. Implementation checklist
 
-### Flow 1 — Onboarding & Auth
-- [ ] 1.1 Splash · [ ] 1.2–1.4 Intro carousel · [ ] 1.5 Choose role
-- [ ] 1.6 Login · [ ] 1.7 Sign up · [ ] 1.8 Verify email · [ ] 1.9 Verify phone
-- [ ] Forgot password* · [ ] 1.10 New password · [ ] Reset success* · [ ] 1.11 Account created
+### Flow 1 — Onboarding & Auth ✅ built (awaiting device review; real illustrations/logo pending export)
+- [x] 1.1 Splash · [x] 1.2–1.4 Intro carousel · [x] 1.5 Choose role (+ Organization info dialog)
+- [x] 1.6 Login · [x] 1.7 Sign up · [x] 1.8 Verify email · [x] 1.9 Verify phone
+- [x] Forgot password* · [x] 1.10 New password · [x] Reset success* · [x] 1.11 Account created
+- Routes: `app/index.tsx` (splash), `app/(auth)/{intro,choose-role,login,sign-up,verify,forgot-password,new-password}.tsx`
+- Mock rules: OTP `1234`; `fail@ivoluntia.com` → login error; `taken@ivoluntia.com` → email taken
+- Copy changes vs Figma: intro lorem replaced with real copy; "Don’t an account?" → "Don’t have an account?"; Sign-up subtitle "Welcome back…" → "Join iVoluntia…"
 
 ### Flow 2 — Profile setup
 - [ ] 2.1 Bio data · [ ] 2.2 Location · [ ] 2.3 Interests · [ ] 2.4 Skills · [ ] 2.5 Photo & bio · [ ] 2.6 Complete

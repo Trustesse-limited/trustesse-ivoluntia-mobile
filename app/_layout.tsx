@@ -1,6 +1,7 @@
 /**
  * Root layout: Expo Router renders this around every screen (like AppComponent + its providers).
- * Files in app/ become routes automatically: app/index.tsx → "/", app/programs/[id].tsx → "/programs/123".
+ * Files in app/ become routes automatically: app/(auth)/login.tsx → "/login".
+ * Folders in (parentheses) are "groups": they organise files without adding to the URL.
  */
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
@@ -16,11 +17,39 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_600SemiBold_Italic } from '@expo-google-fonts/inter/600SemiBold_Italic';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { queryClient } from '@/services';
 import { colors } from '@/theme';
 
 // Keep the native splash visible until fonts are ready, so there's no flash of system font.
 SplashScreen.preventAutoHideAsync();
+
+/**
+ * Route guards. `Stack.Protected` hides a group unless `guard` is true.
+ * When the guard flips (log in / log out), Expo Router redirects to the
+ * anchor route (app/index.tsx, our splash), which then routes onward.
+ */
+function RootNavigator() {
+  const { isLoggedIn } = useAuth();
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false, // every screen draws <ScreenHeader> to match Figma
+        contentStyle: { backgroundColor: colors.background },
+        animation: 'slide_from_right',
+      }}
+    >
+      <Stack.Screen name="index" options={{ animation: 'fade' }} />
+      <Stack.Protected guard={!isLoggedIn}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      <Stack.Protected guard={isLoggedIn}>
+        <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+      <Stack.Screen name="dev/gallery" />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   // Keys must match `fonts` in src/theme/typography.ts.
@@ -43,14 +72,10 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false, // every screen draws <ScreenHeader> to match Figma
-            contentStyle: { backgroundColor: colors.background },
-            animation: 'slide_from_right',
-          }}
-        />
+        <AuthProvider>
+          <StatusBar style="dark" />
+          <RootNavigator />
+        </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );

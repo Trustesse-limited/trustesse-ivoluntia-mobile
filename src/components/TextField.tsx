@@ -1,10 +1,12 @@
-import { useState, type ComponentProps } from 'react';
+import { useState, type ComponentProps, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { colors, fonts, radii, sizes, spacing } from '@/theme';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
 
 type TextInputProps = ComponentProps<typeof TextInput>;
+/** Use with useRef<TextInputRef>(null) to focus fields programmatically. */
+export type TextInputRef = ComponentRef<typeof TextInput>;
 
 export interface TextFieldProps extends TextInputProps {
   label?: string;
