@@ -1,0 +1,277 @@
+# iVoluntia Mobile — Screen Inventory
+
+Source: Figma file [iVoluntia-app](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app), page **Mobile UI Designs** (`36:273`).
+Audit date: 2026-11-09. Scope: the **volunteer** mobile app (the page header reads "IVOLUNTIA VOLUNTEER MOBILE").
+
+`F(x-y)` links open the frame in Figma:
+`https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=x-y`
+
+> Not in scope: the **Web UI Designs** page (admin and foundation dashboards), the **Design system** page (used only for tokens), and the **RANDOM IDEAS** strip at x≈-28 000 on the mobile page. That strip looks like discarded explorations; see [Open questions](#open-questions).
+
+---
+
+## 1. Navigation map
+
+```
+Root (Stack)
+├── (onboarding)     Splash → Intro carousel ×3 → Choose role
+├── (auth)           Login ⇄ Sign up → Verify email/phone → Success
+│                    Login → Forgot password* → Verify → New password → Reset success*
+├── (setup)          Bio data → Location → Interests → Skills → Profile photo & bio → Done ("under review")
+└── (app)  Bottom Tabs ─────────────────────────────────────────────
+    ├── Home tab (Stack)
+    │   Programs list ──filter sheets (Date / Location / Interest / Foundation)
+    │   ├── Program details (state: open / pending / participant / completed / donation)
+    │   │   ├── Joined volunteers
+    │   │   ├── Organization details → Report organization → Report submitted
+    │   │   ├── Join modal → Pending-approval modal | Already-joined modal
+    │   │   ├── Withdraw → Confirm-leaving modal → Leaving-success modal → Rate program
+    │   │   └── Donate → Paystack redirect → Donation-success modal
+    │   ├── "Donate" (header) → Donate to iVoluntia → same donation flow
+    │   └── Bell → Notifications list → Notification details (→ badge modal)
+    ├── Activity tab (Stack)
+    │   My activity [Active | History] → Activity details (ongoing / upcoming / completed / donation)
+    │   └── Rate experience · Download certificate · Withdraw · Receipt*
+    └── More tab (Stack)
+        More menu
+        ├── Profile & Identity → Edit profile
+        ├── Favourites
+        ├── Impact & Achievements [Achievement | Certification | Activity]
+        │   └── Certificates list → Certificate → Certificate preview
+        ├── Preferences (theme, notifications, language*)
+        ├── Security & Privacy → Change password · 2FA* · Privacy* · Delete account modal
+        ├── Support & Legal → FAQ* · Contact* · Report problem* · Terms* · Privacy policy*
+        └── Log out modal
+```
+
+`*` = missing from the design (see section 3).
+
+**Tabs:** Home, Activity, More, each with its own stack. The bell (notifications) sits in the header on Home and More, so Notifications is a stack screen and not a tab.
+**Modals:** confirmation dialogs (320 px cards, centred) and filter dropdowns. Everything else is pushed onto a stack.
+
+---
+
+## 2. Screens by flow (implementation order)
+
+### Flow 1 — Onboarding & Auth
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 1.1 | Splash | [2619-17524](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17524) | Blank white in Figma; I'll add the logo |
+| 1.2 | Intro slide 1 | [2619-17536](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17536) | Illustration, lorem copy, Skip, Continue |
+| 1.3 | Intro slide 2 | [3023-7245](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3023-7245) | |
+| 1.4 | Intro slide 3 | [3023-7284](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3023-7284) | "Get Started" |
+| 1.5 | Choose role | [2619-17055](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17055) | Volunteer / Organization radio cards |
+| 1.6 | Login | [2619-17002](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17002) | Email, password, forgot link, Google/Apple |
+| 1.7 | Sign up | [2619-16937](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-16937) | Social buttons, email, password, confirm, terms |
+| 1.8 | Verify email (OTP) | [2619-16862](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-16862) | OTP boxes, resend, "Use Phone Number" |
+| 1.9 | Verify phone (OTP) | [2619-17126](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17126) | "Use Email" |
+| 1.10 | New password | [2619-17090](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17090) | Reset-password step |
+| 1.11 | Account created | [2619-17161](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17161) | Success modal on a dimmed background |
+
+### Flow 2 — Volunteer profile setup
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 2.1 | Bio data | [2619-17175](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17175) | First/last name, gender, DOB, phone. Step progress bar |
+| 2.2 | Location | [2619-17227](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17227) | Country, state, city, address |
+| 2.3 | Interests | [2619-17290](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17290) + dropdown [2619-17452](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17452) | Multi-select chips |
+| 2.4 | Skills & strengths | [2619-17350](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17350) + dropdown [2619-17475](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17475) | Multi-select chips |
+| 2.5 | Profile photo & bio | [2619-17410](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17410) | Upload photo, short bio |
+| 2.6 | Onboarding complete | [2619-17510](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17510) | "Account under review. Go ahead and explore" |
+
+### Flow 3 — Home / browse programs
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 3.1 | Programs list (Home) | [1775-63](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=1775-63) | Greeting, Donate, bell, search, filter chips, program cards, favourite heart |
+| 3.2 | Date filter | [3568-8006](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3568-8006), calendar [2913-1083](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2913-1083) | Any date / Today / Tomorrow / This week / custom range |
+| 3.3 | Location filter | [3568-8218](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3568-8218) | Dropdown |
+| 3.4 | Interest filter | [3572-8285](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3572-8285) | Dropdown, multi-select |
+| 3.5 | Foundation filter | [3572-8472](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3572-8472) | Dropdown |
+
+### Flow 4 — Program details & participation
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 4.1 | Program details: open | [1867-302](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=1867-302) | Image, rating, dates, location, joined avatars, goals, description, skills, "Join Now" |
+| 4.2 | Program details: pending | [2040-1709](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2040-1709) | "Pending request" |
+| 4.3 | Program details: participant | [3229-8214](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3229-8214) | "You're a participant", Leave |
+| 4.4 | Program details: completed | [5187-1493](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=5187-1493) | ⚠ still shows "Join Now" (see questions) |
+| 4.5 | Joined volunteers | [4810-1674](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4810-1674) | Searchable list |
+| 4.6 | Join confirm modal | [3198-8034](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3198-8034) | Cancel / Confirm |
+| 4.7 | Request pending modal | [1942-186](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=1942-186) | "Got it" |
+| 4.8 | Already joined modal | [3201-8052](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3201-8052) | Close / View My Participation |
+| 4.9 | Withdraw screen | [3020-1410](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3020-1410) | Reason + confirm |
+| 4.10 | Confirm leaving modal | [3229-8308](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3229-8308) | |
+| 4.11 | Leaving success modal | [4977-8262](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4977-8262) | "Rate your experience" / Ok |
+
+### Flow 5 — Organization & reporting
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 5.1 | Organization details | [5083-8887](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=5083-8887) | Profile, contact, causes, programs, report link |
+| 5.2 | Report organization (empty) | [4804-1473](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4804-1473) | Reason radio list + details |
+| 5.3 | Report organization (filled) | [4806-1580](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4806-1580) | Same screen, filled-in state |
+| 5.4 | Report submitted modal | [4808-1658](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4808-1658) | |
+
+### Flow 6 — Donations
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 6.1 | Program details: donation | [3174-7846](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3174-7846) | "Donation Needed" variant with progress |
+| 6.2 | Make a donation | [3014-1189](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3014-1189) | Preset amounts, custom amount, payment method; Continue disabled until valid |
+| 6.3 | Make a donation (filled) | [4761-8169](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4761-8169) | With message |
+| 6.4 | Donate to iVoluntia | [4977-8274](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4977-8274) | Opened from the Home header "Donate" button |
+| 6.5 | Redirecting to payment | [3277-7912](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3277-7912) | Loading interstitial |
+| 6.6 | Donation success modal | [4977-8246](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4977-8246) | Close / View my donations |
+
+### Flow 7 — Notifications
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 7.1 | Notifications list | [5064-8413](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=5064-8413) | Grouped by Today / Earlier; long-press menu [5078-8719](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=5078-8719) (Delete / Mark as read) |
+| 7.2 | Notification details | [5299-8476](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=5299-8476) | Delete button |
+| 7.3 | Badge earned modal | [5403-8536](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=5403-8536) | "Share Achievements" |
+
+### Flow 8 — Activity
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 8.1 | My activity: Active | [4341-1284](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4341-1284) | Stats card (programs, donations), segmented tabs, activity cards |
+| 8.2 | My activity: History | [4571-8979](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4571-8979) | |
+| 8.3 | Activity details: ongoing | [3731-8233](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3731-8233) | Role, date, location, directions, chat, Withdraw |
+| 8.4 | Activity details: upcoming | [3854-1625](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3854-1625) | "Join" CTA (meaning unclear, see questions) |
+| 8.5 | Activity details: completed | [3854-1544](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3854-1544) | Rate Experience, Download Certificate |
+| 8.6 | Activity details: donation | [3854-1706](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3854-1706) | View Impact Report, Download receipt |
+| 8.7 | Rate program | [2991-1053](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2991-1053) | Stars + text |
+
+### Flow 9 — More, profile & settings
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 9.1 | More menu | [2640-929](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2640-929) | Grouped cards, Log Out |
+| 9.2 | Profile & identity | [1249-272](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=1249-272) | Avatar, completeness bar, personal info, skills |
+| 9.3 | Edit profile | [4339-1130](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4339-1130) | Change photo, fields, skills/interests, Save |
+| 9.4 | Favourites | [4582-9168](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4582-9168) | Saved program cards |
+| 9.5 | Preferences | [4610-8279](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4610-8279) | Dark mode, email/push toggles, location preference [4791-1364](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4791-1364) |
+| 9.6 | Security & privacy | [4686-1220](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4686-1220) | Change password, 2FA, profile visibility [4785-1335](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4785-1335), Delete account |
+| 9.7 | Change password | [4761-10162](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4761-10162) | (Duplicate at [4761-9989](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4761-9989)) |
+| 9.8 | Support & legal | [4695-1329](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4695-1329) | Links menu only |
+| 9.9 | Log out modal | [4987-8272](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4987-8272) | |
+| 9.10 | Delete account modal | [4994-8270](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4994-8270) | |
+
+### Flow 10 — Impact & certificates
+| # | Screen | Figma | Notes |
+|---|---|---|---|
+| 10.1 | My impact | [3861-1256](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3861-1256) | Stats, tabs, impact goals, history, "Join more programs" |
+| 10.2 | Certificates list | [3952-1276](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3952-1276) | |
+| 10.3 | Certificate | [4032-1262](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4032-1262) | Preview / Download / Share |
+| 10.4 | Certificate preview | [5185-1393](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=5185-1393) | |
+
+---
+
+## 3. Missing screens & states
+
+You said I can improvise these. Each one will match the existing style (same header, card, button and modal patterns). Tick ✅ to approve, or cross one out to drop it.
+
+### Missing screens
+| ✔ | Screen | Why it's needed | Proposed design |
+|---|---|---|---|
+| ☐ | **Forgot password: enter email** | Login has "Forgot password?" and a New-password screen exists, but no screen collects the email first | Same layout as Login: title, subtitle, email input, "Send code" |
+| ☐ | **Password reset success** | The only success screen says "account created" | Reuse the success modal with "Password changed. Log in" |
+| ☐ | **Splash with logo** | The Figma splash frame is empty | Centred iVoluntia logo on white, Blue 500 accent |
+| ☐ | **Search results** | The search box has a "Search" action but no results screen | Reuse the program list with the query echoed; empty state when nothing matches |
+| ☐ | **My donations** | "View my donations" button has no target | Activity-card list filtered to donations |
+| ☐ | **Donation receipt** | "Download receipt" has no target | Receipt card (amount, ref, date, method) + Share/Download |
+| ☐ | **Impact report** | "View Impact Report" has no target | Program header + impact metric rows (as in My Impact) |
+| ☐ | **Achievements / badges list** | My Impact "Achievement" tab + badge modal | Grid of badge cards, locked badges greyed out |
+| ☐ | **Directions & preparations** | Link on activity details | Text sheet: address, map link (opens native maps), checklist |
+| ☐ | **Chat with organizers** | Link on activity details | **Suggest:** open email/WhatsApp link for v1 instead of building in-app chat (needs a decision) |
+| ☐ | **Change language** | Only exists in the RANDOM IDEAS strip ([4579-9062](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4579-9062)) | Use that design from Preferences |
+| ☐ | **Two-factor authentication setup** | Toggle exists in Security | Explainer → OTP verify → enabled confirmation |
+| ☐ | **Privacy settings** | Row exists in Security | Profile-visibility radio list (Public / Volunteer only / Private, from 4785-1335) |
+| ☐ | **Help centre / FAQs** | Row in Support & Legal | Search + accordion list |
+| ☐ | **Contact support** | Row in Support & Legal | Subject, message, Send (same form style as Report Org) |
+| ☐ | **Report a problem** | Row in Support & Legal | Category radio list + description + optional screenshot |
+| ☐ | **Terms / Privacy policy** | Legal links, plus the Sign-up terms checkbox | Scrollable text screen |
+| ☐ | **Account deleted / goodbye** | What happens after "Delete account" is confirmed | Success-style modal → back to Login |
+| ☐ | **Account under review banner** | Onboarding ends with "account under review" | Thin info banner on Home; Join disabled with an explanation until approved |
+| ☐ | **Session expired** | Needed once JWT refresh fails | Modal "Please log in again" → Login |
+
+### Missing states (apply across screens)
+| ✔ | State | Where | Proposed design |
+|---|---|---|---|
+| ☐ | **Loading (skeletons)** | Programs, details, activity, notifications, profile, impact, certificates | Grey (#E6E0E9) shimmering placeholder blocks shaped like the cards |
+| ☐ | **Empty** | No programs / no search results / no activity / no history / no notifications / no favourites / no certificates / no volunteers joined | Centred icon + title + one-line hint + optional CTA (e.g. "Browse programs") |
+| ☐ | **Error + retry** | Every data screen | Icon, "Something went wrong", Retry button (primary outline) |
+| ☐ | **No internet** | Global | Top banner "You're offline" + cached data where available |
+| ☐ | **Form validation errors** | All forms | Red border (#EF5350) + 12px helper text under the field |
+| ☐ | **Wrong / expired OTP** | Verification screens | Red boxes + "Invalid code" + resend countdown |
+| ☐ | **Login failed** | Login | Inline error above the button |
+| ☐ | **Button loading** | All submit buttons | Spinner replaces the label; button disabled |
+| ☐ | **Disabled button** | Donation Continue (already in design), forms | Grey fill, grey text (as in 3014-1189) |
+| ☐ | **Pull-to-refresh** | Lists | Native RefreshControl in primary blue |
+| ☐ | **Payment failed / cancelled** | After the Paystack redirect | Error modal mirroring Donation Successful: "Try again" / "Close" |
+| ☐ | **Permission prompts** | Photo upload, push notifications | Native OS prompts; short explainer before asking |
+
+---
+
+## 4. Decisions (2026-11-09)
+
+| # | Decision |
+|---|---|
+| 1 | **Open Sans everywhere** (Clash Display/Inter replaced) |
+| 2 | Primary colour **`#0E68DC`** |
+| 3 | "Organization" option stays; selecting it shows a "Organizations use the iVoluntia web dashboard" info message |
+| 4 | Completed program: CTA **disabled**, label **"Program ended"** |
+| 5 | Payments & Google/Apple sign-in **mocked** until the API integration phase |
+| 6 | Chat with organizers opens **WhatsApp** (`https://wa.me/<org phone>`) for v1 |
+| — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
+
+## 4a. Original questions (for reference)
+
+1. **Font:** most screens use **Open Sans**, but "Choose role" (1.5) uses **Clash Display** and a couple of stray layers use Inter. Should I use Open Sans everywhere? *(Recommended.)*
+2. **Primary colour:** the style-guide swatch labelled PRIMARY is `#42A5F5`, but every screen uses `#0E68DC` (the "Blue 500" scale). I'm going with `#0E68DC`.
+3. **"Organization" option on Choose role:** this is a volunteer app. If someone picks Organization, should the app show a "Use the web dashboard" message, or should the option be removed?
+4. **Completed program (4.4)** shows a "Join Now" button. Should it be disabled, or replaced with "Program ended"?
+5. **Activity details "Join" (8.4):** does this mean an upcoming program the user saved but hasn't joined? Or is it an approved request that needs a final confirmation?
+6. **Button height:** auth screens use 45 px and in-app screens use 48 px. Should I standardise on 48? *(Recommended for touch targets.)*
+7. **More tab icon:** the hamburger on Home vs the grid on More. Which one?
+8. **RANDOM IDEAS strip:** OK to ignore it, apart from borrowing the Change-language screen?
+9. **Payments and social login:** for this phase I'll mock Paystack/Flutterwave/Interswitch/bank transfer and Google/Apple sign-in (fake success after a delay). Real integration comes with the API phase. OK?
+10. **Chat with organizers:** in-app chat (big scope) or an external link?
+11. **Frame widths:** onboarding is drawn at 375 px and the app at 390 px. I'll build fluid layouts with a 16 px gutter (19 px on auth) so this doesn't matter. Just flagging it.
+
+---
+
+## 5. Implementation checklist
+
+### Flow 1 — Onboarding & Auth
+- [ ] 1.1 Splash · [ ] 1.2–1.4 Intro carousel · [ ] 1.5 Choose role
+- [ ] 1.6 Login · [ ] 1.7 Sign up · [ ] 1.8 Verify email · [ ] 1.9 Verify phone
+- [ ] Forgot password* · [ ] 1.10 New password · [ ] Reset success* · [ ] 1.11 Account created
+
+### Flow 2 — Profile setup
+- [ ] 2.1 Bio data · [ ] 2.2 Location · [ ] 2.3 Interests · [ ] 2.4 Skills · [ ] 2.5 Photo & bio · [ ] 2.6 Complete
+
+### Flow 3 — Home
+- [ ] 3.1 Programs list · [ ] 3.2 Date filter · [ ] 3.3 Location filter · [ ] 3.4 Interest filter · [ ] 3.5 Foundation filter · [ ] Search results*
+
+### Flow 4 — Program details
+- [ ] 4.1–4.4 Details (all states) · [ ] 4.5 Joined volunteers · [ ] 4.6–4.8 Join modals · [ ] 4.9–4.11 Withdraw flow
+
+### Flow 5 — Organization
+- [ ] 5.1 Org details · [ ] 5.2–5.3 Report · [ ] 5.4 Submitted
+
+### Flow 6 — Donations
+- [ ] 6.1 Donation details · [ ] 6.2–6.4 Donate forms · [ ] 6.5 Redirect · [ ] 6.6 Success · [ ] Payment failed* · [ ] My donations* · [ ] Receipt*
+
+### Flow 7 — Notifications
+- [ ] 7.1 List · [ ] 7.2 Details · [ ] 7.3 Badge modal
+
+### Flow 8 — Activity
+- [ ] 8.1–8.2 My activity · [ ] 8.3–8.6 Activity details · [ ] 8.7 Rate · [ ] Impact report* · [ ] Directions*
+
+### Flow 9 — More
+- [ ] 9.1 More · [ ] 9.2 Profile · [ ] 9.3 Edit profile · [ ] 9.4 Favourites · [ ] 9.5 Preferences · [ ] Language*
+- [ ] 9.6 Security · [ ] 9.7 Change password · [ ] 2FA* · [ ] Privacy*
+- [ ] 9.8 Support & legal · [ ] FAQ* · [ ] Contact* · [ ] Report problem* · [ ] Terms/Privacy*
+- [ ] 9.9 Log out · [ ] 9.10 Delete account · [ ] Account deleted*
+
+### Flow 10 — Impact
+- [ ] 10.1 My impact · [ ] Achievements* · [ ] 10.2 Certificates · [ ] 10.3 Certificate · [ ] 10.4 Preview
+
+### Global states
+- [ ] Skeleton loaders · [ ] Empty states · [ ] Error/retry · [ ] Offline banner · [ ] Session expired*

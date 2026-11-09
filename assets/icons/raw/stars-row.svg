@@ -1,0 +1,39 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="165" height="22" viewBox="0 0 165 22" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group 1000004308">
+<g id="Star 1">
+<use xlink:href="#stroke0_0_47" fill="#D9D9D9"/>
+<use xlink:href="#stroke0_0_47" fill="#E2DC2F"/>
+</g>
+<g id="Star 2">
+<use xlink:href="#stroke1_0_47" fill="#D9D9D9"/>
+<use xlink:href="#stroke1_0_47" fill="#E2DC2F"/>
+</g>
+<g id="Star 3">
+<use xlink:href="#stroke2_0_47" fill="#D9D9D9"/>
+<use xlink:href="#stroke2_0_47" fill="#E2DC2F"/>
+</g>
+<g id="Star 4">
+<use xlink:href="#stroke3_0_47" fill="white"/>
+<use xlink:href="#stroke3_0_47" fill="white"/>
+<mask id="stroke4_0_47" fill="white">
+<use xlink:href="#stroke3_0_47"/>
+</mask>
+<path d="M117.857 0L120.503 7.60081H129.066L122.139 12.2984L124.785 19.8992L117.857 15.2016L110.93 19.8992L113.576 12.2984L106.648 7.60081H115.211L117.857 0Z" stroke-width="2" stroke="#E6E6E6" mask="url(#stroke4_0_47)"/>
+</g>
+<g id="Star 5">
+<use xlink:href="#stroke5_0_47" fill="white"/>
+<use xlink:href="#stroke5_0_47" fill="white"/>
+<mask id="stroke6_0_47" fill="white">
+<use xlink:href="#stroke5_0_47"/>
+</mask>
+<path d="M153.214 0L155.86 7.60081H164.423L157.496 12.2984L160.142 19.8992L153.214 15.2016L146.287 19.8992L148.933 12.2984L142.005 7.60081H150.568L153.214 0Z" stroke-width="2" stroke="#E6E6E6" mask="url(#stroke6_0_47)"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_47" d="M11.7857 0L14.4318 7.60081H22.9946L16.0671 12.2984L18.7132 19.8992L11.7857 15.2016L4.85825 19.8992L7.5043 12.2984L0.576834 7.60081H9.13966L11.7857 0Z"/>
+<path id="stroke1_0_47" d="M47.1429 0L49.7889 7.60081H58.3518L51.4243 12.2984L54.0704 19.8992L47.1429 15.2016L40.2154 19.8992L42.8615 12.2984L35.934 7.60081H44.4968L47.1429 0Z"/>
+<path id="stroke2_0_47" d="M82.5 0L85.146 7.60081H93.7088L86.7814 12.2984L89.4274 19.8992L82.5 15.2016L75.5725 19.8992L78.2185 12.2984L71.2911 7.60081H79.8539L82.5 0Z"/>
+<path id="stroke3_0_47" d="M117.857 0L120.503 7.60081H129.066L122.139 12.2984L124.785 19.8992L117.857 15.2016L110.93 19.8992L113.576 12.2984L106.648 7.60081H115.211L117.857 0Z"/>
+<path id="stroke5_0_47" d="M153.214 0L155.86 7.60081H164.423L157.496 12.2984L160.142 19.8992L153.214 15.2016L146.287 19.8992L148.933 12.2984L142.005 7.60081H150.568L153.214 0Z"/>
+</defs>
+</svg>

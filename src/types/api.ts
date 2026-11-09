@@ -1,0 +1,91 @@
+import type { ID, User } from './models';
+
+/** Standard paginated list envelope (mirrors the planned ASP.NET Core response). */
+export interface Paginated<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  hasNextPage: boolean;
+}
+
+export interface PageParams {
+  page?: number;
+  pageSize?: number;
+}
+
+/** Error shape thrown by the services layer (maps to RFC 7807 ProblemDetails on the API). */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly code?: string,
+    public readonly fieldErrors?: Record<string, string>,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+// ---------- Auth ----------
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: string; // ISO date
+}
+
+export interface AuthSession {
+  user: User;
+  tokens: AuthTokens;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface SignUpRequest {
+  email: string;
+  password: string;
+  acceptTerms: boolean;
+}
+
+export type OtpChannel = 'email' | 'phone';
+
+export interface VerifyOtpRequest {
+  channel: OtpChannel;
+  destination: string;
+  code: string;
+}
+
+export interface ResetPasswordRequest {
+  resetToken: string;
+  newPassword: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export type SocialProvider = 'google' | 'apple';
+
+// ---------- Onboarding payloads ----------
+
+export interface BioDataRequest {
+  firstName: string;
+  lastName: string;
+  gender?: User['gender'];
+  dateOfBirth?: string;
+  phone?: string;
+}
+
+export interface ProfileSetupRequest {
+  avatarUri?: string; // local file URI; becomes multipart upload later
+  bio?: string;
+}
+
+export interface TagSelection {
+  ids: ID[];
+}
