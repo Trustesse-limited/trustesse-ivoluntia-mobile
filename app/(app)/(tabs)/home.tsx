@@ -9,22 +9,19 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Button, EmptyState, ErrorState, InfoBanner, ProgramCard, ProgramCardSkeleton, Text } from '@/components';
+import { Button, EmptyState, ErrorState, ProgramCard, ProgramCardSkeleton, Text } from '@/components';
 import { FilterBar } from '@/features/home/FilterBar';
 import { HomeHeader } from '@/features/home/HomeHeader';
 import { activeFilterCount, EMPTY_FILTERS, type HomeFilters } from '@/features/home/filters';
 import { useToggleFavourite } from '@/hooks/useToggleFavourite';
-import { useAuth } from '@/providers/AuthProvider';
 import { getPrograms, queryKeys } from '@/services';
 import { colors, gutter, spacing } from '@/theme';
 
 const PAGE_SIZE = 5;
 
 export default function Home() {
-  const { user } = useAuth();
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<HomeFilters>(EMPTY_FILTERS);
-  const [bannerHidden, setBannerHidden] = useState(false);
   const toggleFavourite = useToggleFavourite();
 
   const query = useInfiniteQuery({
@@ -44,14 +41,6 @@ export default function Home() {
 
   const listHeader = (
     <View style={styles.listHeader}>
-      {user?.status === 'under_review' && !bannerHidden && (
-        <InfoBanner
-          tone="warning"
-          title="Your account is under review"
-          message="You can explore programs now. Joining unlocks once an admin approves your account (usually within 24 hours)."
-          onDismiss={() => setBannerHidden(true)}
-        />
-      )}
       {filtering && query.isSuccess && (
         <View style={styles.resultsRow}>
           <Text variant="label" color="textSecondary" style={styles.flex} numberOfLines={1}>

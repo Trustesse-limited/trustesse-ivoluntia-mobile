@@ -1,6 +1,7 @@
 /**
  * Onboarding complete (Flow 2.6). Figma: 2619:17510 (success modal on a dimmed screen).
- * "Explore iVoluntia" marks onboarding complete (account goes "under review") and opens Home.
+ * "Explore iVoluntia" marks onboarding complete and opens Home. No account approval step
+ * (decided after Flow 3): approval only applies when joining a program.
  */
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -35,7 +36,7 @@ export default function Complete() {
         message={
           complete.error
             ? complete.error.message
-            : 'You have completed onboarding. Your account is under review. Go ahead and explore iVoluntia.'
+            : 'You have completed onboarding. Go ahead and explore iVoluntia.'
         }
         actions={[{ label: complete.isError ? 'Try again' : 'Explore iVoluntia', onPress: () => complete.mutate(), loading: complete.isPending }]}
       />

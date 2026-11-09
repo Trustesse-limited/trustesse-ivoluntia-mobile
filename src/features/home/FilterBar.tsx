@@ -32,7 +32,7 @@ export function FilterBar({ filters, onChange }: { filters: HomeFilters; onChang
 
   return (
     <>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar} contentContainerStyle={styles.row}>
         <FilterChip label={dateLabel(filters.date)} icon="calendar" active={filters.date !== 'any'} onPress={() => open('date')} />
         <FilterChip label={filters.location ?? 'Location'} icon="location" active={!!filters.location} onPress={() => open('location')} />
         <FilterChip label={countLabel('Interest', filters.interestIds.length)} icon="user-star" active={filters.interestIds.length > 0} onPress={() => open('interest')} />
@@ -74,5 +74,8 @@ export function FilterBar({ filters, onChange }: { filters: HomeFilters; onChang
 }
 
 const styles = StyleSheet.create({
+  // A ScrollView may shrink by default; next to the flex:1 feed it got squeezed and
+  // clipped the bottom of the chips. Keep it at its natural height.
+  bar: { flexGrow: 0, flexShrink: 0 },
   row: { gap: spacing.sm, paddingHorizontal: gutter.app, paddingVertical: spacing.md },
 });

@@ -49,5 +49,5 @@ export const saveSkills = (user: User, ids: ID[]) => save(user, { skills: mockSk
 export const saveProfileDetails = (user: User, data: { avatarUri?: string; bio?: string }) =>
   save(user, { avatarUrl: data.avatarUri, bio: data.bio?.trim() || undefined });
 
-/** New volunteers go "under review" until an admin approves them. */
-export const completeOnboarding = (user: User) => save(user, { onboardingCompleted: true, status: 'under_review' });
+/** No account approval: volunteers are active straight away (approval happens per program, when joining). */
+export const completeOnboarding = (user: User) => save(user, { onboardingCompleted: true, status: 'active' });

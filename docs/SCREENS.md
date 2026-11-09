@@ -17,7 +17,7 @@ Root (Stack)
 ├── (onboarding)     Splash → Intro carousel ×3 → Choose role
 ├── (auth)           Login ⇄ Sign up → Verify email/phone → Success
 │                    Login → Forgot password* → Verify → New password → Reset success*
-├── (setup)          Bio data → Location → Interests → Skills → Profile photo & bio → Done ("under review")
+├── (setup)          Bio data → Location → Interests → Skills → Profile photo & bio → Done
 └── (app)  Bottom Tabs ─────────────────────────────────────────────
     ├── Home tab (Stack)
     │   Programs list ──filter sheets (Date / Location / Interest / Foundation)
@@ -76,7 +76,7 @@ Root (Stack)
 | 2.3 | Interests | [2619-17290](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17290) + dropdown [2619-17452](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17452) | Multi-select chips |
 | 2.4 | Skills & strengths | [2619-17350](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17350) + dropdown [2619-17475](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17475) | Multi-select chips |
 | 2.5 | Profile photo & bio | [2619-17410](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17410) | Upload photo, short bio |
-| 2.6 | Onboarding complete | [2619-17510](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17510) | "Account under review. Go ahead and explore" |
+| 2.6 | Onboarding complete | [2619-17510](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2619-17510) | "Go ahead and explore" (Figma's "account under review" line dropped: decision 7) |
 
 ### Flow 3 — Home / browse programs
 | # | Screen | Figma | Notes |
@@ -187,7 +187,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | ☐ | **Report a problem** | Row in Support & Legal | Category radio list + description + optional screenshot |
 | ☐ | **Terms / Privacy policy** | Legal links, plus the Sign-up terms checkbox | Scrollable text screen |
 | ☐ | **Account deleted / goodbye** | What happens after "Delete account" is confirmed | Success-style modal → back to Login |
-| ☐ | **Account under review banner** | Onboarding ends with "account under review" | Thin info banner on Home; Join disabled with an explanation until approved |
+| ✖ | ~~**Account under review banner**~~ | Dropped: no account approval (decision 7) | |
 | ☐ | **Session expired** | Needed once JWT refresh fails | Modal "Please log in again" → Login |
 
 ### Missing states (apply across screens)
@@ -218,6 +218,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | 4 | Completed program: CTA **disabled**, label **"Program ended"** |
 | 5 | Payments & Google/Apple sign-in **mocked** until the API integration phase |
 | 6 | Chat with organizers opens **WhatsApp** (`https://wa.me/<org phone>`) for v1 |
+| 7 | **No account approval** after sign-up: volunteers are active once onboarding is done. Approval only happens when **joining a program** |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -254,7 +255,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 
 ### Flow 3 — Home ✅ built (awaiting device review)
 - [x] 3.1 Programs list · [x] 3.2 Date filter (+ calendar range) · [x] 3.3 Location filter · [x] 3.4 Interest filter · [x] 3.5 Foundation filter · [x] Search results*
-- [x] Bottom tabs (Home / Activity / More) · [x] Account-under-review banner* · [x] Unread dot on bell
+- [x] Bottom tabs (Home / Activity / More) · ~~Account-under-review banner~~ (removed, decision 7) · [x] Unread dot on bell
 - Routes: `app/(app)/(tabs)/{home,activity,more}.tsx`; placeholders for `programs/[id]`, `notifications`, `donate`, Activity and More until their flows
 - Changes vs Figma: filters open as bottom sheets (not small dropdowns) for easier tapping; search results reuse the feed with a "N programs for …  · Clear all" row; tab icon for More uses the hamburger (as on Home/Activity)
 

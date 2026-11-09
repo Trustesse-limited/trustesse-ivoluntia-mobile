@@ -13,7 +13,7 @@ export type Money = { amount: number; currency: 'NGN' };
 // ---------- Users ----------
 
 export type UserRole = 'volunteer' | 'organization';
-export type AccountStatus = 'pending_verification' | 'under_review' | 'active' | 'suspended';
+export type AccountStatus = 'pending_verification' | 'active' | 'suspended';
 export type Gender = 'male' | 'female' | 'other' | 'prefer_not_to_say';
 
 export interface Location {
