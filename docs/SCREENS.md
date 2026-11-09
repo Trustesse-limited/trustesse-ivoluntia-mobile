@@ -246,8 +246,11 @@ You said I can improvise these. Each one will match the existing style (same hea
 - Mock rules: OTP `1234`; `fail@ivoluntia.com` → login error; `taken@ivoluntia.com` → email taken
 - Copy changes vs Figma: intro lorem replaced with real copy; "Don’t an account?" → "Don’t have an account?"; Sign-up subtitle "Welcome back…" → "Join iVoluntia…"
 
-### Flow 2 — Profile setup
-- [ ] 2.1 Bio data · [ ] 2.2 Location · [ ] 2.3 Interests · [ ] 2.4 Skills · [ ] 2.5 Photo & bio · [ ] 2.6 Complete
+### Flow 2 — Profile setup ✅ built (awaiting device review)
+- [x] 2.1 Bio data · [x] 2.2 Location · [x] 2.3 Interests · [x] 2.4 Skills · [x] 2.5 Photo & bio · [x] 2.6 Complete
+- Routes: `app/(app)/setup/{bio-data,location,interests,skills,photo,complete}.tsx` (only reachable while setup is unfinished)
+- Each step saves through `profileService` as you go; locations/interests/skills come from `lookupService` (mocked; API endpoint to replace)
+- Changes vs Figma: interests/skills use a searchable chip cloud instead of a dropdown list; photo/bio step is optional ("Skip for now"); minimum age 13 for date of birth
 
 ### Flow 3 — Home
 - [ ] 3.1 Programs list · [ ] 3.2 Date filter · [ ] 3.3 Location filter · [ ] 3.4 Interest filter · [ ] 3.5 Foundation filter · [ ] Search results*

@@ -17,6 +17,8 @@ export type AccountStatus = 'pending_verification' | 'under_review' | 'active' |
 export type Gender = 'male' | 'female' | 'other' | 'prefer_not_to_say';
 
 export interface Location {
+  /** ISO 3166-1 alpha-2, e.g. "NG". Used for lookups; `country` is the display name. */
+  countryCode?: string;
   country: string;
   state: string;
   city: string;

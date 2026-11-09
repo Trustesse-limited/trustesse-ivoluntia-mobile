@@ -19,4 +19,9 @@ export const queryKeys = {
   programs: (filters?: object) => ['programs', filters ?? {}] as const,
   program: (id: string) => ['program', id] as const,
   me: ['me'] as const,
+  countries: ['lookups', 'countries'] as const,
+  states: (country: string) => ['lookups', 'states', country] as const,
+  cities: (country: string, state: string) => ['lookups', 'cities', country, state] as const,
+  interests: ['lookups', 'interests'] as const,
+  skills: ['lookups', 'skills'] as const,
 };

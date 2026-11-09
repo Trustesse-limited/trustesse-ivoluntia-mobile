@@ -21,7 +21,7 @@ export default function Splash() {
   useEffect(() => {
     const go = () => {
       coldStart = false;
-      if (isLoggedIn) router.replace(needsSetup ? '/setup' : '/home');
+      if (isLoggedIn) router.replace(needsSetup ? '/setup/bio-data' : '/home');
       else router.replace(hasSeenIntro ? '/login' : '/intro');
     };
     if (!coldStart) return go();
