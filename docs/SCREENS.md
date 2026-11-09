@@ -214,7 +214,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 |---|---|
 | 1 | **Inter everywhere.** Initially Open Sans; switched to Inter after the on-device review (replaces Open Sans, Clash Display and Poppins from Figma) |
 | 2 | Primary colour **`#0E68DC`** |
-| 3 | "Organization" option stays; selecting it shows a "Organizations use the iVoluntia web dashboard" info message |
+| 3 | Choose role redesigned as animated role cards: **Volunteer** is the only selectable role (pre-selected); **Organization** is a muted, non-selectable "Web only" card with a "Go to web dashboard" link |
 | 4 | Completed program: CTA **disabled**, label **"Program ended"** |
 | 5 | Payments & Google/Apple sign-in **mocked** until the API integration phase |
 | 6 | Chat with organizers opens **WhatsApp** (`https://wa.me/<org phone>`) for v1 |

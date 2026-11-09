@@ -17,4 +17,5 @@ export { Radio, RadioOption, SegmentedControl } from './Selection';
 export { OtpInput } from './OtpInput';
 export { Checkbox } from './Checkbox';
 export { FormError } from './FormError';
+export { RoleCard } from './RoleCard';
 export { AuthHeading, TextLink, PromptLink, OrDivider, SocialButton, PagerDots, Logo } from './AuthParts';
