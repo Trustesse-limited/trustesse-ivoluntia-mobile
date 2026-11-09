@@ -6,16 +6,15 @@ import { fonts } from '@/theme';
 import type { Program } from '@/types';
 
 /** Which join popup is showing. */
-export type JoinStep = 'confirm' | 'pending' | 'joined' | 'already' | null;
+export type JoinStep = 'confirm' | 'pending' | 'already' | null;
 
 /**
  * The join popups, shared by Program details and the "provide documents" screen:
  * - confirm  (Figma 3198:8034) "Join Program?" Cancel / Confirm
- * - pending  (Figma 1942:186)  request sent, waiting for approval: "Got it"
- * - joined   (improvised)      open programs: you're in straight away
+ * - pending  (Figma 1942:186)  request sent, being reviewed by the admin: "Got it"
  * - already  (Figma 3201:8052) "Close" / "View Activity"
  *
- * It's ONE dialog whose content changes, not four: on iOS, closing one modal and
+ * It's ONE dialog whose content changes, not three: on iOS, closing one modal and
  * opening another at the same moment can silently fail.
  */
 export function JoinDialogs({
@@ -51,8 +50,8 @@ export function JoinDialogs({
       dismissable: !confirming,
       message: (
         <Text variant="bodyItalic" color="textTertiary" align="center">
-          Are you sure you want to join <Text variant="bodyItalic" color="textTertiary" style={styles.emphasis}>“{program.title}”</Text>? Once you join, your participation will be
-          recorded.
+          Are you sure you want to join <Text variant="bodyItalic" color="textTertiary" style={styles.emphasis}>“{program.title}”</Text>? The organizer will review your request
+          before you’re approved.
         </Text>
       ),
       actions: [
@@ -63,13 +62,7 @@ export function JoinDialogs({
     pending: {
       success: true,
       title: 'Request Sent',
-      message: `Your request to join “${program.title}” is pending approval. We’ll notify you once the organizer responds.${meetingNote}`,
-      actions: [{ label: 'Got it', onPress: done }],
-    },
-    joined: {
-      success: true,
-      title: 'You’re In!',
-      message: `You’ve joined “${program.title}”. You can find it under Activity.${meetingNote}`,
+      message: `Your request to join “${program.title}” is being reviewed by the organizer. We’ll notify you once it’s approved.${meetingNote}`,
       actions: [{ label: 'Got it', onPress: done }],
     },
     already: {
@@ -89,7 +82,7 @@ export function JoinDialogs({
   };
 
   const c = content[shown];
-  const closeAction = shown === 'pending' || shown === 'joined' ? done : onClose;
+  const closeAction = shown === 'pending' ? done : onClose;
   return <Dialog visible={step !== null} onClose={confirming ? () => {} : closeAction} {...c} />;
 }
 

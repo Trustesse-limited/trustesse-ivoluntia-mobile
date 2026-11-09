@@ -90,8 +90,6 @@ export interface Organization {
 export type ProgramStatus = 'upcoming' | 'active' | 'completed' | 'cancelled';
 export type ProgramKind = 'volunteer' | 'donation';
 /** Whether joining is instant or needs organizer approval (the "Request Pending Approval" modal). */
-export type JoinPolicy = 'open' | 'approval_required';
-
 export interface Program {
   id: ID;
   kind: ProgramKind;
@@ -105,7 +103,6 @@ export interface Program {
   location: Location;
   isRemote: boolean;
   status: ProgramStatus;
-  joinPolicy: JoinPolicy;
   description: string;
   goals: string[];
   skillsRequired: Skill[];
@@ -133,7 +130,10 @@ export type Opportunity = Program;
 export type ProgramSummary = Pick<
   Program,
   'id' | 'kind' | 'title' | 'organization' | 'coverImageUrl' | 'startDate' | 'endDate' | 'location' | 'status' | 'isFavourite'
->;
+> & {
+  /** Only the status, so lists can show a "Joined" / "Under review" badge. */
+  myParticipation?: Pick<Participation, 'status'>;
+};
 
 export interface ProgramFilters {
   search?: string;

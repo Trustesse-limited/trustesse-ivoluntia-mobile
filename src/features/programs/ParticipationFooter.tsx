@@ -44,7 +44,7 @@ export function ParticipationFooter({
   if (status === 'pending') {
     return (
       <View style={styles.stack}>
-        <Button title="Pending request" leftIcon="clock" disabled />
+        <Button title="Request under review" leftIcon="clock" disabled />
         <Button title="Cancel request" variant="ghost" size="md" fullWidth onPress={onCancelRequest} />
       </View>
     );

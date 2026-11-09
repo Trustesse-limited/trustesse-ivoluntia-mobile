@@ -1,6 +1,6 @@
 /**
  * Joining and leaving programs (mocked). Planned endpoints:
- *   POST /api/programs/{id}/participations        { qualificationIds }  → Program (with myParticipation)
+ *   POST /api/programs/{id}/participations        { qualificationIds }  → Program (myParticipation.status = pending)
  *        409 already_joined · 422 qualifications_missing · 409 program_ended
  *   POST /api/participations/{id}/withdraw        { reason, details? }  → Program
  *   GET  /api/programs/{id}/volunteers?search=&page=&pageSize=
@@ -26,13 +26,12 @@ export function joinProgram(programId: ID, { qualificationIds }: JoinProgramRequ
       throw new ApiError(`Please provide: ${missing.map((m) => m.name).join(', ')}.`, 422, 'qualifications_missing');
     }
 
-    const approved = p.joinPolicy === 'open';
+    // Every request is reviewed by the organization's admin (on the web) before approval.
     p.myParticipation = {
       id: newId('part'),
-      status: approved ? 'approved' : 'pending',
+      status: 'pending',
       meeting: p.requiresMeeting ? { status: 'awaiting_schedule' } : undefined,
     };
-    if (approved) p.participantsCount += 1;
     return p;
   });
 }

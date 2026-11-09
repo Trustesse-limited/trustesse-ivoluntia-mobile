@@ -221,7 +221,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | 4 | Completed program: CTA **disabled**, label **"Program ended"** |
 | 5 | Payments & Google/Apple sign-in **mocked** until the API integration phase |
 | 6 | Chat with organizers opens **WhatsApp** (`https://wa.me/<org phone>`) for v1 |
-| 7 | **No account approval** after sign-up: volunteers are active once onboarding is done. Approval only happens when **joining a program** |
+| 7 | **No account approval** after sign-up: volunteers are active once onboarding is done. Approval only happens when **joining a program**: **every** join request is reviewed by the organization's admin (no instant joins), and program cards show a **Joined / Under review / Not approved** badge |
 | 8 | **Qualifications (BRD, not in Figma).** Volunteers add qualifications (type + file) under Profile, and can upload on the spot when joining a program that requires them (saved to the profile too). Types: CV / Resume, Certification, Degree / Transcript, Professional licence, ID document, Other (named), from a lookup endpoint (mocked). Allowed file types and max size also come from the backend (mock: PDF, JPG, PNG, 5 MB). Uses `expo-document-picker` |
 | 9 | **Meet-ups are scheduled off the app.** Some programs require a meeting; the admin offers times and schedules it (Google-synced) on the web, and the volunteer picks a slot **by email / on the web**. The app only shows the status: "Meeting being scheduled" → date, time and meeting link once set |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
@@ -269,7 +269,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 - [x] Join: provide documents* (BRD) · [x] "What you’ll need" section* (BRD) · [x] Meeting status card* (BRD) · [x] Cancel pending request*
 - Routes: `app/(app)/programs/[id]/{index,join,withdraw,volunteers}.tsx`
 - Services: `participationService` (joinProgram, withdraw, getProgramVolunteers), `qualificationService` (types, upload rules, my qualifications, upload, delete); shared in-memory mock DB in `src/services/mockDb.ts`
-- Mock data to try: **Vaccine Equity** (approval + CV & Certification + meeting; a CV is already saved) · **Girls in STEM** (approval + CV) · **Mental Health Walk** (approval + Certification & ID, nothing saved) · **Tree Planting** (open → joined instantly) · **Youth Digital Skills** (already a participant) · **Elderly Care** (pending, meeting scheduled) · **Books for Change** (completed) · donation programs show "Donate"
+- Mock data to try: **Vaccine Equity** (CV & Certification + meeting; a CV is already saved) · **Girls in STEM** (CV) · **Mental Health Walk** (Certification & ID, nothing saved) · **Tree Planting** (no documents → request sent) · **Youth Digital Skills** (already a participant) · **Elderly Care** (pending, meeting scheduled) · **Books for Change** (completed) · donation programs show "Donate"
 - Changes vs Figma: CTA pinned at the bottom of the screen (always reachable on long pages); favourite heart added to the header; "Request Pending Approval" shows a success tick and mentions the meeting when relevant; "Already joined" second button reads "View Activity" (fits the 2-button modal); leaving success shows "Ok" only: "Rate your experience" comes with the Rate screen in Flow 8
 
 ### Flow 5 — Organization

@@ -41,7 +41,7 @@ export default function ProgramDetails() {
 
   const confirmJoin = () =>
     join.mutate([], {
-      onSuccess: (p) => setJoinStep(p.myParticipation?.status === 'pending' ? 'pending' : 'joined'),
+      onSuccess: () => setJoinStep('pending'),
       onError: (e) => {
         if (isAlreadyJoined(e)) return setJoinStep('already');
         setJoinStep(null);

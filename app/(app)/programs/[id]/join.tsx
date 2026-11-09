@@ -61,7 +61,7 @@ function JoinForm({ program, saved, rules }: { program: Program; saved: Qualific
 
   const confirm = () =>
     join.mutate(selectedIds as ID[], {
-      onSuccess: (p) => setStep(p.myParticipation?.status === 'pending' ? 'pending' : 'joined'),
+      onSuccess: () => setStep('pending'),
       onError: (e) => {
         if (isAlreadyJoined(e)) return setStep('already');
         setStep(null);

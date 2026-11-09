@@ -113,7 +113,6 @@ export const mockPrograms: Program[] = [
     location: { country: 'Nigeria', state: 'Lagos', city: 'Lagos', address: 'Primary Healthcare Centre, Ikeja, Lagos' },
     isRemote: false,
     status: 'active',
-    joinPolicy: 'approval_required',
     description: lorem,
     goals: [
       'Provide 1,000 free vaccines to children in rural areas.',
@@ -143,7 +142,6 @@ export const mockPrograms: Program[] = [
     location: { country: 'Nigeria', state: 'Oyo', city: 'Oyo' },
     isRemote: false,
     status: 'active',
-    joinPolicy: 'open',
     description: lorem,
     goals: ['Drill 10 boreholes', 'Serve 5,000 residents with clean water'],
     skillsRequired: [],
@@ -169,7 +167,6 @@ export const mockPrograms: Program[] = [
     location: { country: 'Nigeria', state: 'Oyo', city: 'Ibadan' },
     isRemote: false,
     status: 'upcoming',
-    joinPolicy: 'open',
     description: lorem,
     goals: ['Plant 500 trees', 'Engage 100 local volunteers'],
     skillsRequired: [tag(mockSkills, 'Event Planning')],
@@ -192,7 +189,6 @@ export const mockPrograms: Program[] = [
     location: { country: 'Nigeria', state: 'Lagos', city: 'Lagos' },
     isRemote: true,
     status: 'completed',
-    joinPolicy: 'open',
     description: lorem,
     goals: ['Help 50 students improve their reading'],
     skillsRequired: [tag(mockSkills, 'Teaching'), tag(mockSkills, 'Mentoring')],
@@ -241,8 +237,6 @@ const EXTRA: {
   days: [number, number];
   kind?: Program['kind'];
   remote?: boolean;
-  /** Joining needs organizer approval (default: open). */
-  approval?: boolean;
   quals?: string[];
   meeting?: boolean;
 }[] = [
@@ -250,10 +244,10 @@ const EXTRA: {
   { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [1, 5] },
   { title: 'Beach Clean-up: Elegushi to Lekki', org: 'org-greenearth', image: 'programTrees', state: 'Lagos', city: 'Lekki', interests: ['Environment', 'Climate Change'], days: [3, 3] },
   { title: 'Food Bank Packing Day', org: 'org-hopespring', image: 'programWater', state: 'FCT - Abuja', city: 'Abuja', interests: ['Food', 'Community Development'], days: [5, 5] },
-  { title: 'Girls in STEM Mentorship', org: 'org-gates', image: 'programBooks', state: 'Lagos', city: 'Ikeja', interests: ['Equal STEM', 'Women & Girls', 'Education'], days: [9, 60], remote: true, approval: true, quals: ['qt-cv'] },
+  { title: 'Girls in STEM Mentorship', org: 'org-gates', image: 'programBooks', state: 'Lagos', city: 'Ikeja', interests: ['Equal STEM', 'Women & Girls', 'Education'], days: [9, 60], remote: true, quals: ['qt-cv'] },
   { title: 'Flood Relief Supplies Drive', org: 'org-hopespring', image: 'programWater', state: 'Kogi', city: 'Lokoja', interests: ['Disaster Relief'], days: [-3, 20], kind: 'donation' },
-  { title: 'Elderly Care Home Visits', org: 'org-hopespring', image: 'programHealth', state: 'Rivers', city: 'Port Harcourt', interests: ['Elderly Care'], days: [14, 14], approval: true, meeting: true },
-  { title: 'Mental Health Awareness Walk', org: 'org-gates', image: 'programTrees', state: 'Kano', city: 'Kano', interests: ['Mental Health', 'Health & Wellness'], days: [25, 25], approval: true, quals: ['qt-cert', 'qt-id'] },
+  { title: 'Elderly Care Home Visits', org: 'org-hopespring', image: 'programHealth', state: 'Rivers', city: 'Port Harcourt', interests: ['Elderly Care'], days: [14, 14], meeting: true },
+  { title: 'Mental Health Awareness Walk', org: 'org-gates', image: 'programTrees', state: 'Kano', city: 'Kano', interests: ['Mental Health', 'Health & Wellness'], days: [25, 25], quals: ['qt-cert', 'qt-id'] },
 ];
 
 EXTRA.forEach((x, i) => {
@@ -270,7 +264,6 @@ EXTRA.forEach((x, i) => {
     status: statusFor(s, e),
     location: { country: 'Nigeria', countryCode: 'NG', state: x.state, city: x.city },
     isRemote: !!x.remote,
-    joinPolicy: x.approval ? 'approval_required' : 'open',
     requiredQualifications: (x.quals ?? []).map(qType),
     requiresMeeting: !!x.meeting,
     interests: x.interests.map((n) => tag(mockInterests, n)),
