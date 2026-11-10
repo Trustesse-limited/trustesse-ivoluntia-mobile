@@ -280,7 +280,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 - [x] 5.1 Org details · [x] 5.2–5.3 Report · [x] 5.4 Submitted · [x] Contact admin* · [x] All programs by organization*
 - Routes: `app/(app)/organizations/[id]/{index,report,programs}.tsx`; opened by tapping the organization name on Program details
 - Changes vs Figma: **Contact admin** button (sheet: WhatsApp / Email / Call, opens the phone's apps) · **"See all programs (N)"** after the first 3 programs · the email row is tappable · "Other" makes the details box required · reports go to the iVoluntia team, and reporting the same organization twice shows "already reported"
-- Mock data: HopeSpring (5 programs → "See all"), The Gates Foundation, Green Earth
+- Mock data: HopeSpring (4 programs) and The Gates Foundation (5) show "See all programs"; Green Earth has 3
 
 ### Flow 6 — Donations
 - [ ] 6.1 Donation details · [ ] 6.2–6.4 Donate forms · [ ] 6.5 Redirect · [ ] 6.6 Success · [ ] Payment failed* · [ ] My donations* · [ ] Receipt*
