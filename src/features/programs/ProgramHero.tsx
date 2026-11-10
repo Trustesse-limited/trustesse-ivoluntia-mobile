@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { AvatarStack, Icon, Pill, RatingStars, Text, type PillTone } from '@/components';
 import { colors, radii, sizes, spacing } from '@/theme';
 import type { Program } from '@/types';
@@ -28,14 +29,21 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
 
       <View style={styles.titleBlock}>
         <Text variant="title">{program.title}</Text>
-        <View style={styles.row}>
+        <Pressable
+          onPress={() => router.push({ pathname: '/organizations/[id]', params: { id: program.organization.id } })}
+          accessibilityRole="link"
+          accessibilityLabel={`${program.organization.name}. View organization`}
+          hitSlop={6}
+          style={styles.row}
+        >
           {program.organization.logoUrl && (
             <Image source={imageSource(program.organization.logoUrl)} style={styles.logo} contentFit="contain" />
           )}
-          <Text variant="body" color="textSecondary" style={styles.flex} numberOfLines={1}>
+          <Text variant="body" color="primary" style={styles.flex} numberOfLines={1}>
             {program.organization.name}
           </Text>
-        </View>
+          <Icon name="chevron-right-sm" size={16} color="primary" />
+        </Pressable>
       </View>
 
       {program.averageRating != null && <RatingStars value={program.averageRating} />}

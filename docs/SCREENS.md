@@ -227,6 +227,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | 10 | **My Programs** (More menu, not in Figma) is the central list of my programs: joined, under review, favourites and not approved, with counts per chip. It **replaces the separate Favourites screen**. Built early (before Flow 9) on request |
 | 11 | **Program details has tabs (Flow 4b, not in Figma):** Overview (everyone) · Updates · Events · Resources (**approved participants only**; others see "For participants only"). **Overview:** description first, then goals with status/progress (○ not started · ◐ in progress with a bar when measurable · ✅ achieved + date, "X of Y achieved"), donations progress, needs, skills, meeting card. **Updates:** read-only broadcasts from the organizer (text + at most **one image and one link**), pinned first, unread count on the tab and a "N new" badge on program cards; opening the tab marks them read. **Events:** a plain list (**no RSVP**), Upcoming (next one highlighted) / Past, Join online or Directions. **Resources:** files and links, opened with the phone. **Any program can accept donations** (Donate beside Join). Hero shows **"Joined on …" / "Requested on … · under review"**. **Past meetings** show "Meeting held on … · waiting for the organizer's decision" (no Join button); the meeting card only shows while the request is under review |
 | 12 | **Pinning updates is web-only (admin).** "Pin to top" when posting, or Pin / Unpin from the update's menu. Up to **3 pinned per program** (pinning a 4th unpins the oldest); optional "Pin until" date. Pinning doesn't re-send a push. The app only reads `pinned` and sorts pinned first (newest pin on top) |
+| 13 | **Organization page extras (requested):** "Contact admin" opens WhatsApp / email / phone (no in-app chat); "See all programs (N)" when an organization has more than 3. Reports are reviewed by the **iVoluntia team**, not the organization; one open report per volunteer per organization |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -275,8 +276,11 @@ You said I can improvise these. Each one will match the existing style (same hea
 - Mock data to try: **Vaccine Equity** (CV & Certification + meeting; a CV is already saved) · **Girls in STEM** (CV) · **Mental Health Walk** (Certification & ID, nothing saved) · **Tree Planting** (no documents → request sent) · **Youth Digital Skills** (already a participant) · **Elderly Care** (pending, meeting scheduled) · **Books for Change** (completed) · donation programs show "Donate"
 - Changes vs Figma: CTA pinned at the bottom of the screen (always reachable on long pages); favourite heart added to the header; "Request Pending Approval" shows a success tick and mentions the meeting when relevant; "Already joined" second button reads "View Activity" (fits the 2-button modal); leaving success shows "Ok" only: "Rate your experience" comes with the Rate screen in Flow 8
 
-### Flow 5 — Organization
-- [ ] 5.1 Org details · [ ] 5.2–5.3 Report · [ ] 5.4 Submitted
+### Flow 5 — Organization ✅
+- [x] 5.1 Org details · [x] 5.2–5.3 Report · [x] 5.4 Submitted · [x] Contact admin* · [x] All programs by organization*
+- Routes: `app/(app)/organizations/[id]/{index,report,programs}.tsx`; opened by tapping the organization name on Program details
+- Changes vs Figma: **Contact admin** button (sheet: WhatsApp / Email / Call, opens the phone's apps) · **"See all programs (N)"** after the first 3 programs · the email row is tappable · "Other" makes the details box required · reports go to the iVoluntia team, and reporting the same organization twice shows "already reported"
+- Mock data: HopeSpring (5 programs → "See all"), The Gates Foundation, Green Earth
 
 ### Flow 6 — Donations
 - [ ] 6.1 Donation details · [ ] 6.2–6.4 Donate forms · [ ] 6.5 Redirect · [ ] 6.6 Success · [ ] Payment failed* · [ ] My donations* · [ ] Receipt*

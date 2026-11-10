@@ -83,6 +83,17 @@ export interface Organization {
   about?: string;
   causes: Interest[];
   verified: boolean;
+  /** Headline results, e.g. "200+ Families got clean water". Entered by the admin on the web. */
+  achievements: OrganizationAchievement[];
+  /** Total programs, for "See all programs (N)". */
+  programsCount: number;
+}
+
+export interface OrganizationAchievement {
+  id: ID;
+  text: string;
+  /** Picks the icon. */
+  kind: 'people' | 'volunteers' | 'other';
 }
 
 // ---------- Programs (a.k.a. opportunities) ----------
@@ -359,12 +370,8 @@ export interface AppNotification {
 
 // ---------- Reports & support ----------
 
-export type ReportReason =
-  | 'fraud'
-  | 'inappropriate_content'
-  | 'misleading_information'
-  | 'harassment'
-  | 'other';
+/** Figma 4804:1473: Fraudulent activity · Misuse of funds · Harassment or misconduct · Spam / Irrelevant program · Other. */
+export type ReportReason = 'fraud' | 'misuse_of_funds' | 'harassment' | 'spam' | 'other';
 
 export interface OrganizationReport {
   organizationId: ID;

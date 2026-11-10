@@ -75,6 +75,11 @@ export const mockOrganizations: Organization[] = [
     about: 'Working to help all people lead healthy, productive lives.',
     causes: [tag(mockInterests, 'Health & Wellness'), tag(mockInterests, 'Education')],
     verified: true,
+    achievements: [
+      { id: 'a-1', text: '10,000+ Children vaccinated', kind: 'people' },
+      { id: 'a-2', text: '1,200 Volunteers engaged', kind: 'volunteers' },
+    ],
+    programsCount: 0, // counted below from mockPrograms
   },
   {
     id: 'org-hopespring',
@@ -86,8 +91,13 @@ export const mockOrganizations: Organization[] = [
     email: 'info@hopesprings.org',
     phone: '+2348000000002',
     about: 'Bringing clean water and sanitation to rural communities across Nigeria.',
-    causes: [tag(mockInterests, 'Community Development'), tag(mockInterests, 'Environment')],
+    causes: ['Community Development', 'Health & Wellness', 'Education', 'Drug Abuse'].map((n) => tag(mockInterests, n)),
     verified: true,
+    achievements: [
+      { id: 'a-3', text: '200+ Families got clean water', kind: 'people' },
+      { id: 'a-4', text: '500 Volunteers engaged', kind: 'volunteers' },
+    ],
+    programsCount: 0, // counted below from mockPrograms
   },
   {
     id: 'org-greenearth',
@@ -101,6 +111,8 @@ export const mockOrganizations: Organization[] = [
     about: 'Restoring green cover through community tree-planting drives.',
     causes: [tag(mockInterests, 'Environment'), tag(mockInterests, 'Climate Change')],
     verified: false,
+    achievements: [{ id: 'a-5', text: '3,000 Trees planted', kind: 'other' }],
+    programsCount: 0, // counted below from mockPrograms
   },
 ];
 
@@ -334,6 +346,8 @@ participate('prg-extra-7', {
   requestedAt: at(-2),
   meeting: { status: 'scheduled', scheduledAt: at(3, 11), durationMinutes: 30, joinUrl: 'https://meet.google.com/abc-defg-hij' },
 });
+
+for (const o of mockOrganizations) o.programsCount = mockPrograms.filter((p) => p.organization.id === o.id).length;
 
 // ---------- Program content: Updates / Events / Resources (joined volunteers only) ----------
 const HOUR = 60 * 60 * 1000;

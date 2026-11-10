@@ -29,6 +29,9 @@ export const queryKeys = {
   uploadRules: ['lookups', 'upload-rules'] as const,
   me: ['me'] as const,
   organizations: ['organizations'] as const,
+  organization: (id: string) => ['organization', id] as const,
+  /** Under 'programs' so join / favourite changes refresh it too. */
+  organizationPrograms: (id: string, pageSize: number) => ['programs', 'organization', id, pageSize] as const,
   programLocations: ['programs', 'locations'] as const,
   unreadCount: ['notifications', 'unread'] as const,
   countries: ['lookups', 'countries'] as const,

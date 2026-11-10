@@ -1,4 +1,4 @@
-import type { ID, Program, User, WithdrawReason } from './models';
+import type { ID, Program, ReportReason, User, WithdrawReason } from './models';
 
 /** Standard paginated list envelope (mirrors the planned ASP.NET Core response). */
 export interface Paginated<T> {
@@ -15,6 +15,11 @@ export type MyProgramsFilter = 'all' | 'approved' | 'pending' | 'favourite' | 'r
 /** A page of My Programs, plus how many programs each filter has (for the chip labels). */
 export interface MyProgramsPage extends Paginated<Program> {
   counts: Record<MyProgramsFilter, number>;
+}
+
+export interface ReportOrganizationRequest {
+  reason: ReportReason;
+  details?: string;
 }
 
 export interface PageParams {
