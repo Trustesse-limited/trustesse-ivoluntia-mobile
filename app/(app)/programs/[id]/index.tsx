@@ -24,6 +24,7 @@ import { useToggleFavourite } from '@/hooks/useToggleFavourite';
 import { getProgram, queryKeys } from '@/services';
 import { radii, sizes, spacing } from '@/theme';
 import type { Program } from '@/types';
+import { isWaitlist } from '@/utils/participation';
 
 type Tab = 'overview' | 'updates' | 'events' | 'resources';
 const TABS: Tab[] = ['overview', 'updates', 'events', 'resources'];
@@ -119,11 +120,15 @@ export default function ProgramDetails() {
           <Dialog
             visible={cancelOpen}
             onClose={() => !withdraw.isPending && setCancelOpen(false)}
-            title="Cancel Request?"
-            message={`Your request to join “${program.title}” will be withdrawn. You can send a new one later.`}
+            title={isWaitlist(program) ? 'Leave Waiting List?' : 'Cancel Request?'}
+            message={
+              isWaitlist(program)
+                ? `You’ll be removed from the waiting list for “${program.title}”. You can join again before it starts.`
+                : `Your request to join “${program.title}” will be withdrawn. You can send a new one later.`
+            }
             actions={[
               { label: 'Keep it', variant: 'outline', onPress: () => setCancelOpen(false) },
-              { label: 'Cancel request', variant: 'danger', onPress: cancelRequest, loading: withdraw.isPending },
+              { label: isWaitlist(program) ? 'Leave' : 'Cancel request', variant: 'danger', onPress: cancelRequest, loading: withdraw.isPending },
             ]}
           />
         </>

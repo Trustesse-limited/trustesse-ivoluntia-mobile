@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import { Dialog, Text, type DialogProps } from '@/components';
 import { fonts } from '@/theme';
 import type { Program } from '@/types';
+import { formatDate } from '@/utils/format';
+import { isWaitlist } from '@/utils/participation';
 
 /** Which join popup is showing. */
 export type JoinStep = 'confirm' | 'pending' | 'already' | null;
@@ -42,16 +44,23 @@ export function JoinDialogs({
     onClose();
     onDone?.();
   };
+  const waitlist = isWaitlist(program);
+  const starts = formatDate(program.startDate);
   const meetingNote = program.requiresMeeting ? ' This program includes a short meeting: the organizer will email you times to choose from.' : '';
 
   const content: Record<Exclude<JoinStep, null>, Omit<DialogProps, 'visible' | 'onClose'>> = {
     confirm: {
-      title: 'Join Program?',
+      title: waitlist ? 'Join Waiting List?' : 'Join Program?',
       dismissable: !confirming,
       message: (
         <Text variant="bodyItalic" color="textTertiary" align="center">
-          Are you sure you want to join <Text variant="bodyItalic" color="textTertiary" style={styles.emphasis}>“{program.title}”</Text>? The organizer will review your request
-          before you’re approved.
+          {waitlist ? `This program starts on ${starts}. Join the waiting list for ` : 'Are you sure you want to join '}
+          <Text variant="bodyItalic" color="textTertiary" style={styles.emphasis}>
+            “{program.title}”
+          </Text>
+          {waitlist
+            ? '? The organizer will review your request, and you’ll become a volunteer when it starts.'
+            : '? The organizer will review your request before you’re approved.'}
         </Text>
       ),
       actions: [
@@ -61,8 +70,10 @@ export function JoinDialogs({
     },
     pending: {
       success: true,
-      title: 'Request Sent',
-      message: `Your request to join “${program.title}” is being reviewed by the organizer. We’ll notify you once it’s approved.${meetingNote}`,
+      title: waitlist ? 'You’re on the Waiting List' : 'Request Sent',
+      message: waitlist
+        ? `“${program.title}” starts on ${starts}. The organizer will review your request before then, and we’ll email and notify you when it starts.${meetingNote}`
+        : `Your request to join “${program.title}” is being reviewed by the organizer. We’ll notify you once it’s approved.${meetingNote}`,
       actions: [{ label: 'Got it', onPress: done }],
     },
     already: {

@@ -10,7 +10,7 @@ export interface Paginated<T> {
 }
 
 /** My Programs filter (More → My Programs). */
-export type MyProgramsFilter = 'all' | 'approved' | 'pending' | 'favourite' | 'rejected';
+export type MyProgramsFilter = 'all' | 'approved' | 'waitlist' | 'pending' | 'favourite' | 'rejected';
 
 /** A page of My Programs, plus how many programs each filter has (for the chip labels). */
 export interface MyProgramsPage extends Paginated<Program> {

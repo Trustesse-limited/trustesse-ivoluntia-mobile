@@ -2,20 +2,14 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { colors, radii, sizes, spacing } from '@/theme';
-import type { ParticipationStatus, ProgramSummary } from '@/types';
+import type { ProgramSummary } from '@/types';
 import { formatDateRange, formatLocation, formatShortDate } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
+import { participationBadge } from '@/utils/participation';
 import { Card } from './Card';
-import { Pill, type PillTone } from './Chip';
+import { Pill } from './Chip';
 import { Icon } from './icons/Icon';
 import { Text } from './Text';
-
-/** Badge on the cover for programs the volunteer has joined or asked to join. */
-const PARTICIPATION_BADGE: Partial<Record<ParticipationStatus, { label: string; tone: PillTone }>> = {
-  approved: { label: 'Joined', tone: 'success' },
-  pending: { label: 'Under review', tone: 'warning' },
-  rejected: { label: 'Not approved', tone: 'error' },
-};
 
 export interface ProgramCardProps {
   program: ProgramSummary;
@@ -31,7 +25,7 @@ export interface ProgramCardProps {
  */
 export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggleFavourite, showParticipationDate }: ProgramCardProps) {
   const mine = program.myParticipation;
-  const badge = mine && PARTICIPATION_BADGE[mine.status];
+  const badge = participationBadge(program); // Joined / Waiting list / Under review / Not approved
   const badgeDate = showParticipationDate && mine ? (mine.status === 'approved' ? mine.joinedAt : mine.requestedAt) : undefined;
   const unread = program.unreadUpdatesCount;
   return (

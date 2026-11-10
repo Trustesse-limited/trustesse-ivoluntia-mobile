@@ -4,8 +4,8 @@
  *        409 already_joined · 422 qualifications_missing · 409 program_ended
  *   POST /api/participations/{id}/withdraw        { reason, details? }  → Program
  *   GET  /api/programs/{id}/volunteers?search=&page=&pageSize=
- *   GET  /api/me/programs?filter=all|approved|pending|favourite|rejected&page=&pageSize=
- *        → { items, …paging, counts: { all, approved, pending, favourite, rejected } }
+ *   GET  /api/me/programs?filter=all|approved|waitlist|pending|favourite|rejected&page=&pageSize=
+ *        → { items, …paging, counts: { all, approved, waitlist, pending, favourite, rejected } }
  *
  * Meetings (requiresMeeting) are created and scheduled by the admin on the web; the API
  * returns them on `myParticipation.meeting`.
@@ -72,8 +72,10 @@ export function getProgramVolunteers(programId: ID, search = '', { page = 1, pag
 
 const inFilter: Record<MyProgramsFilter, (p: Program) => boolean> = {
   all: (p) => !!p.myParticipation || p.isFavourite,
-  approved: (p) => p.myParticipation?.status === 'approved',
-  pending: (p) => p.myParticipation?.status === 'pending',
+  // Waiting list = any active request on a program that hasn't started (decision 14).
+  approved: (p) => p.myParticipation?.status === 'approved' && p.status !== 'upcoming',
+  waitlist: (p) => isActive(p) && p.status === 'upcoming',
+  pending: (p) => p.myParticipation?.status === 'pending' && p.status !== 'upcoming',
   favourite: (p) => p.isFavourite,
   rejected: (p) => p.myParticipation?.status === 'rejected',
 };

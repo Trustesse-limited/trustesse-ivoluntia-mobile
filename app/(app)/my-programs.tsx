@@ -16,6 +16,7 @@ import type { MyProgramsFilter, Program } from '@/types';
 const FILTERS: { value: MyProgramsFilter; label: string; empty: { icon: IconName; title: string; message: string } }[] = [
   { value: 'all', label: 'All', empty: { icon: 'hand-heart', title: 'No programs yet', message: 'Programs you join or save will show up here.' } },
   { value: 'approved', label: 'Joined', empty: { icon: 'check-circle', title: 'Not joined yet', message: 'Once an organizer approves your request, the program shows up here.' } },
+  { value: 'waitlist', label: 'Waiting list', empty: { icon: 'clock', title: 'Not on any waiting list', message: 'Join a program that hasn’t started yet and it shows up here until it starts.' } },
   { value: 'pending', label: 'Under review', empty: { icon: 'clock', title: 'No requests under review', message: 'Requests waiting for an organizer’s approval show up here.' } },
   { value: 'favourite', label: 'Favourites', empty: { icon: 'heart', title: 'No favourites yet', message: 'Tap the heart on a program to save it for later.' } },
   { value: 'rejected', label: 'Not approved', empty: { icon: 'info', title: 'Nothing here', message: 'Requests that weren’t approved show up here.' } },

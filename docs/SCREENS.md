@@ -228,6 +228,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | 11 | **Program details has tabs (Flow 4b, not in Figma):** Overview (everyone) · Updates · Events · Resources (**approved participants only**; others see "For participants only"). **Overview:** description first, then goals with status/progress (○ not started · ◐ in progress with a bar when measurable · ✅ achieved + date, "X of Y achieved"), donations progress, needs, skills, meeting card. **Updates:** read-only broadcasts from the organizer (text + at most **one image and one link**), pinned first, unread count on the tab and a "N new" badge on program cards; opening the tab marks them read. **Events:** a plain list (**no RSVP**), Upcoming (next one highlighted) / Past, Join online or Directions. **Resources:** files and links, opened with the phone. **Any program can accept donations** (Donate beside Join). Hero shows **"Joined on …" / "Requested on … · under review"**. **Past meetings** show "Meeting held on … · waiting for the organizer's decision" (no Join button); the meeting card only shows while the request is under review |
 | 12 | **Pinning updates is web-only (admin).** "Pin to top" when posting, or Pin / Unpin from the update's menu. Up to **3 pinned per program** (pinning a 4th unpins the oldest); optional "Pin until" date. Pinning doesn't re-send a push. The app only reads `pinned` and sorts pinned first (newest pin on top) |
 | 13 | **Organization page extras (requested):** "Contact admin" opens WhatsApp / email / phone (no in-app chat); "See all programs (N)" when an organization has more than 3. Reports are reviewed by the **iVoluntia team**, not the organization; one open report per volunteer per organization |
+| 14 | **Program lifecycle & waiting list.** Programs are **Draft** (web only, never sent to the app) or **Published**. A published program **starts on its start date** (a scheduler starts it; if the admin starts it early, the start date becomes that day). **Before the start**, "Join" means **Join waiting list**: same flow (documents uploaded now, admin reviews and may hold a meeting, then approves or declines). Approved waiting-list people see Updates / Events / Resources before the start (e.g. orientation). **At the start**, approved people become volunteers; unreviewed ones stay "under review"; everyone on the waiting list gets an email + push + in-app notification. **After the start**, joining is the normal reviewed request. Waiting-list records are kept for statistics. App wording: button "Join waiting list", badge "Waiting list" (✓ when approved), details "On the waiting list · under review · starts Nov 20" / "Approved · you'll be a volunteer from Nov 20", "Leave waiting list", My Programs chip "Waiting list" |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -293,6 +294,10 @@ You said I can improvise these. Each one will match the existing style (same hea
 - Links, files, directions and meeting links open with React Native `Linking` (no new library). Later options: `expo-web-browser` (in-app browser), `expo-calendar` (Add to calendar), event reminders with Flow 7 notifications
 - Mock data: **Youth Digital Skills** (joined, 2 unread updates, accepts donations) · **Greening the Future** (Join Now + Donate) · **Girls in STEM** (under review, meeting held yesterday) · **Elderly Care** (under review, meeting upcoming) · **Vaccine Equity** (goals: 1 achieved, 1 in progress, 1 not started)
 
+### Decision 14 — Waiting list ✅
+- [x] Waiting-list wording on button, popups, card badge, details line and footer · [x] "Waiting list" chip in My Programs
+- Mock data: **Food Bank** (waiting list, approved) · **Girls in STEM** and **Elderly Care** (waiting list, under review) · **Community Health Outreach** (started today, under review) · **Youth Digital Skills** (started, joined)
+
 ### Extra — My Programs (built early)
 - [x] My Programs screen (`app/(app)/my-programs.tsx`), reached from the temporary More screen; Flow 9 puts it in the real More menu
 - Mock data: Youth Digital Skills (joined) · Elderly Care (under review) · Beach Clean-up (not approved) · Vaccine Equity + Food Bank (favourites)
@@ -311,3 +316,16 @@ You said I can improvise these. Each one will match the existing style (same hea
 
 ### Global states
 - [ ] Skeleton loaders · [ ] Empty states · [ ] Error/retry · [ ] Offline banner · [ ] Session expired*
+
+---
+
+## 6. Backend notes (for the API specification, Stage 4)
+
+Rules that live on the server; the app only displays the result.
+
+- **Program lifecycle (decision 14):** `draft` → `published` (admin, web). Mobile endpoints never return drafts. `upcoming` / `active` / `completed` are computed from `startDate` / `endDate`; `cancelled` is set by the admin.
+- **Start scheduler:** a background job starts programs on their start date. An admin "Start now" sets `startDate` to now. On start: approved waiting-list participations become volunteers (keep `joinedViaWaitlist = true`), unreviewed ones stay `pending`; send email + push + in-app notification ("<program> is starting") to everyone on the waiting list.
+- **Waiting-list records are never deleted** (withdrawn/declined keep their status) so interest per program / organization can be reported.
+- **Join requests:** every request is reviewed (decision 7); documents required by the program are attached at request time; the admin may schedule a meeting (decision 9) before approving or declining; the volunteer is notified of the decision.
+- **Pinned updates (decision 12):** max 3 per program, optional `pinnedUntil`, pinning doesn't re-send a push.
+- **Reports (decision 13):** go to the iVoluntia team, one open report per volunteer per organization (409 `already_reported`).

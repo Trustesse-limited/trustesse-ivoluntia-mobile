@@ -4,8 +4,9 @@ import { router } from 'expo-router';
 import { AvatarStack, Icon, Pill, RatingStars, Text, type PillTone } from '@/components';
 import { colors, radii, sizes, spacing } from '@/theme';
 import type { Program } from '@/types';
-import { formatDate, formatDateRange, formatLocation } from '@/utils/format';
+import { formatDate, formatDateRange, formatLocation, formatShortDate } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
+import { isWaitlist } from '@/utils/participation';
 
 const STATUS: Record<Program['status'], { label: string; tone: PillTone }> = {
   active: { label: 'Active', tone: 'primary' },
@@ -81,10 +82,22 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
   );
 }
 
-/** "Joined on Nov 2" / "Requested on Nov 2 · under review". */
+/** "Joined on Nov 2" / "Requested on Nov 2 · under review" / waiting-list lines (decision 14). */
 function ParticipationLine({ program }: { program: Program }) {
   const p = program.myParticipation;
   if (!p) return null;
+  if (isWaitlist(program) && (p.status === 'pending' || p.status === 'approved')) {
+    const starts = formatShortDate(program.startDate);
+    const approved = p.status === 'approved';
+    return (
+      <View style={styles.row}>
+        <Icon name={approved ? 'check-circle' : 'clock'} size={sizes.iconSm} color={approved ? 'success' : 'warning'} />
+        <Text variant="bodyStrong" color="textSecondary" style={styles.flex}>
+          {approved ? `Approved · you’ll be a volunteer from ${starts}` : `On the waiting list · under review · starts ${starts}`}
+        </Text>
+      </View>
+    );
+  }
   if ((p.status === 'approved' || p.status === 'completed') && p.joinedAt)
     return (
       <View style={styles.row}>

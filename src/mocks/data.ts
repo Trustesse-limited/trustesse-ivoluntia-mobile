@@ -288,7 +288,7 @@ const EXTRA: {
   donations?: boolean;
 }[] = [
   { title: 'Community Health Outreach – Ibadan', org: 'org-gates', image: 'programHealth', state: 'Oyo', city: 'Ibadan', interests: ['Health & Wellness'], days: [0, 0] },
-  { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [1, 5], donations: true },
+  { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [-3, 5], donations: true },
   { title: 'Beach Clean-up: Elegushi to Lekki', org: 'org-greenearth', image: 'programTrees', state: 'Lagos', city: 'Lekki', interests: ['Environment', 'Climate Change'], days: [3, 3] },
   { title: 'Food Bank Packing Day', org: 'org-hopespring', image: 'programWater', state: 'FCT - Abuja', city: 'Abuja', interests: ['Food', 'Community Development'], days: [5, 5] },
   { title: 'Girls in STEM Mentorship', org: 'org-gates', image: 'programBooks', state: 'Lagos', city: 'Ikeja', interests: ['Equal STEM', 'Women & Girls', 'Education'], days: [9, 60], remote: true, quals: ['qt-cv'], meeting: true },
@@ -325,14 +325,18 @@ EXTRA.forEach((x, i) => {
 
 // ---------- Starting participations (so every details state can be tried) ----------
 // Youth Digital Skills Bootcamp: already a participant.
-// Elderly Care Home Visits: request pending, meeting already scheduled on the web.
+// Elderly Care Home Visits (not started): on the waiting list, meeting scheduled on the web.
 const participate = (id: string, p: NonNullable<Program['myParticipation']>) => {
   mockPrograms.find((x) => x.id === id)!.myParticipation = p;
 };
 participate('prg-extra-2', { id: 'part-1', status: 'approved', requestedAt: at(-12), joinedAt: at(-10) });
+// Community Health Outreach (started today): request under review.
+participate('prg-extra-1', { id: 'part-5', status: 'pending', requestedAt: at(0, 8) });
+// Food Bank Packing Day (not started): on the waiting list, already approved.
+participate('prg-extra-4', { id: 'part-6', status: 'approved', requestedAt: at(-4), joinedAt: at(-1) });
 // Beach Clean-up: request not approved (My Programs → Not approved).
 participate('prg-extra-3', { id: 'part-3', status: 'rejected', requestedAt: at(-6) });
-// Girls in STEM: under review; the meeting with the organizer was yesterday.
+// Girls in STEM (not started): on the waiting list, under review; the meeting was yesterday.
 participate('prg-extra-5', {
   id: 'part-4',
   status: 'pending',

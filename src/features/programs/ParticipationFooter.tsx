@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Icon, Text } from '@/components';
 import { spacing } from '@/theme';
 import type { Program } from '@/types';
+import { formatShortDate } from '@/utils/format';
+import { isWaitlist } from '@/utils/participation';
 
 /**
  * The bottom call-to-action of Program details. It depends on the program and on the
@@ -12,6 +14,7 @@ import type { Program } from '@/types';
  * - not joined              → "Join Now"                       (Figma 4.1)
  * - request under review    → disabled "Request under review" + "Cancel request" (Figma 4.2)
  * - participant             → "You're a participant" + "Leave program" (Figma 4.3)
+ * Programs that haven't started use waiting-list wording (decision 14).
  * Volunteer programs that also accept donations get a "Donate" button beside the main one.
  */
 export function ParticipationFooter({
@@ -44,12 +47,13 @@ export function ParticipationFooter({
     );
 
   const status = program.myParticipation?.status;
+  const waitlist = isWaitlist(program);
   if (status === 'approved' || status === 'completed') {
     return (
       <View style={styles.stack}>
         <View style={styles.badge}>
           <Icon name="check-circle" size={18} color="success" />
-          <Text variant="bodyStrong">You’re a participant</Text>
+          <Text variant="bodyStrong">{waitlist ? `You’re approved · starts ${formatShortDate(program.startDate)}` : 'You’re a participant'}</Text>
         </View>
         {program.status !== 'completed' ? withDonate(<Button title="Leave program" variant="outline" onPress={onLeave} />) : null}
       </View>
@@ -59,12 +63,12 @@ export function ParticipationFooter({
   if (status === 'pending') {
     return (
       <View style={styles.stack}>
-        {withDonate(<Button title="Request under review" leftIcon="clock" disabled />)}
-        <Button title="Cancel request" variant="ghost" size="md" fullWidth onPress={onCancelRequest} />
+        {withDonate(<Button title={waitlist ? 'On the waiting list' : 'Request under review'} leftIcon="clock" disabled />)}
+        <Button title={waitlist ? 'Leave waiting list' : 'Cancel request'} variant="ghost" size="md" fullWidth onPress={onCancelRequest} />
       </View>
     );
   }
-  return withDonate(<Button title="Join Now" onPress={onJoin} />);
+  return withDonate(<Button title={waitlist ? 'Join waiting list' : 'Join Now'} onPress={onJoin} />);
 }
 
 const styles = StyleSheet.create({
