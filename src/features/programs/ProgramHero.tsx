@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { AvatarStack, Icon, Pill, RatingStars, Text, type PillTone } from '@/components';
+import { AvatarStack, Icon, Pill, RatingSummary, Text, type PillTone } from '@/components';
 import { colors, radii, sizes, spacing } from '@/theme';
 import type { Program } from '@/types';
 import { formatDate, formatDateRange, formatLocation, formatShortDate } from '@/utils/format';
@@ -47,7 +47,7 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
         </Pressable>
       </View>
 
-      {program.averageRating != null && <RatingStars value={program.averageRating} />}
+      <RatingSummary average={program.averageRating} count={program.ratingsCount} />
 
       <View style={styles.meta}>
         <View style={styles.row}>

@@ -28,6 +28,6 @@ export { SetupStep, SETUP_STEPS } from './SetupStep';
 export { InfoBanner } from './InfoBanner';
 export { Calendar, type CalendarProps } from './Calendar';
 export { AuthHeading, TextLink, PromptLink, OrDivider, SocialButton, PagerDots, Logo } from './AuthParts';
-export { RatingStars } from './RatingStars';
+export { RatingStars, RatingSummary, MIN_RATINGS } from './RatingStars';
 export { ProgressBar } from './ProgressBar';
 export { TabBar, type TabOption } from './TabBar';

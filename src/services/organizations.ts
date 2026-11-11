@@ -20,8 +20,22 @@ function findOrganization(id: ID): Organization {
   return o;
 }
 
+/**
+ * The organization's rating is every rating of every one of its programs combined
+ * (weighted by how many ratings each program has), not an average of averages.
+ */
 export function getOrganization(id: ID): Promise<Organization> {
-  return mockRequest(() => ({ ...findOrganization(id), programsCount: db.programs.filter((p) => p.organization.id === id).length }));
+  return mockRequest(() => {
+    const programs = db.programs.filter((p) => p.organization.id === id);
+    const ratingsCount = programs.reduce((n, p) => n + p.ratingsCount, 0);
+    const total = programs.reduce((sum, p) => sum + (p.averageRating ?? 0) * p.ratingsCount, 0);
+    return {
+      ...findOrganization(id),
+      programsCount: programs.length,
+      ratingsCount,
+      averageRating: ratingsCount ? Math.round((total / ratingsCount) * 10) / 10 : undefined,
+    };
+  });
 }
 
 const rank: Record<Program['status'], number> = { active: 0, upcoming: 1, completed: 2, cancelled: 3 };

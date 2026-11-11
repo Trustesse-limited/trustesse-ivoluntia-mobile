@@ -7,7 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Divider, Icon, QueryState, Screen, ScreenHeader, Skeleton, Tag, Text, type IconName } from '@/components';
+import { Button, Divider, Icon, QueryState, RatingSummary, Screen, ScreenHeader, Skeleton, Tag, Text, type IconName } from '@/components';
 import { ContactSheet } from '@/features/organizations/ContactSheet';
 import { OrgBanner } from '@/features/organizations/OrgBanner';
 import { OrgProgramRow } from '@/features/organizations/OrgProgramRow';
@@ -52,6 +52,8 @@ export default function OrganizationDetails() {
         {(o) => (
           <View style={styles.sections}>
             <OrgBanner organization={o} />
+            {/* Combined rating of all its programs (decision 15). Not in Figma. */}
+            <RatingSummary average={o.averageRating} count={o.ratingsCount} />
 
             <View style={styles.contact}>
               <View style={styles.metaRow}>

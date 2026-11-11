@@ -87,6 +87,9 @@ export interface Organization {
   achievements: OrganizationAchievement[];
   /** Total programs, for "See all programs (N)". */
   programsCount: number;
+  /** All ratings of all its programs combined (decision 15: program ratings = organization rating). */
+  averageRating?: number;
+  ratingsCount: number;
 }
 
 export interface OrganizationAchievement {
@@ -134,7 +137,9 @@ export interface Program {
   preparations?: string[];
   participantsCount: number;
   participantAvatars: string[];
-  averageRating?: number; // 0–5
+  /** 0–5, from volunteers who completed it (decision 15). Shown once there are MIN_RATINGS. */
+  averageRating?: number;
+  ratingsCount: number;
   /** Donate button + progress. Always true for donation programs; volunteer programs may also accept donations. */
   acceptsDonations: boolean;
   donationGoal?: Money;

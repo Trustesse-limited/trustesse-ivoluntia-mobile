@@ -80,6 +80,7 @@ export const mockOrganizations: Organization[] = [
       { id: 'a-2', text: '1,200 Volunteers engaged', kind: 'volunteers' },
     ],
     programsCount: 0, // counted below from mockPrograms
+    ratingsCount: 0, // worked out from its programs by the service
   },
   {
     id: 'org-hopespring',
@@ -98,6 +99,7 @@ export const mockOrganizations: Organization[] = [
       { id: 'a-4', text: '500 Volunteers engaged', kind: 'volunteers' },
     ],
     programsCount: 0, // counted below from mockPrograms
+    ratingsCount: 0, // worked out from its programs by the service
   },
   {
     id: 'org-greenearth',
@@ -113,6 +115,7 @@ export const mockOrganizations: Organization[] = [
     verified: false,
     achievements: [{ id: 'a-5', text: '3,000 Trees planted', kind: 'other' }],
     programsCount: 0, // counted below from mockPrograms
+    ratingsCount: 0, // worked out from its programs by the service
   },
 ];
 
@@ -151,7 +154,8 @@ export const mockPrograms: Program[] = [
     preparations: ['Wear comfortable shoes', 'Bring a valid ID', 'Arrive 15 minutes early'],
     participantsCount: 12,
     participantAvatars: avatars,
-    averageRating: 3,
+    averageRating: 3.4,
+    ratingsCount: 8,
     requiredQualifications: [qType('qt-cv'), qType('qt-cert')],
     requiresMeeting: true,
     acceptsDonations: false,
@@ -180,7 +184,8 @@ export const mockPrograms: Program[] = [
     participantAvatars: avatars,
     requiredQualifications: [],
     requiresMeeting: false,
-    averageRating: 4,
+    averageRating: 4.2,
+    ratingsCount: 5,
     donationGoal: { amount: 2_000_000, currency: 'NGN' },
     donationRaised: { amount: 1_250_000, currency: 'NGN' },
     acceptsDonations: true,
@@ -211,6 +216,7 @@ export const mockPrograms: Program[] = [
     requiredQualifications: [],
     requiresMeeting: false,
     averageRating: 5,
+    ratingsCount: 2, // fewer than 3: shows "New"
     // A volunteer program that also accepts donations: Join Now + Donate.
     acceptsDonations: true,
     donationGoal: { amount: 500_000, currency: 'NGN' },
@@ -240,7 +246,8 @@ export const mockPrograms: Program[] = [
     participantAvatars: avatars,
     requiredQualifications: [],
     requiresMeeting: false,
-    averageRating: 4,
+    averageRating: 4.1,
+    ratingsCount: 14,
     acceptsDonations: false,
     unreadUpdatesCount: 0,
     isFavourite: false,
