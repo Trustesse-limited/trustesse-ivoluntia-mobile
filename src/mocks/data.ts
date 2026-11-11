@@ -217,6 +217,7 @@ export const mockPrograms: Program[] = [
     requiresMeeting: false,
     averageRating: 5,
     ratingsCount: 2, // fewer than 3: shows "New"
+    maxVolunteers: 40, // 34 joined → "6 of 40 spots left"
     // A volunteer program that also accepts donations: Join Now + Donate.
     acceptsDonations: true,
     donationGoal: { amount: 500_000, currency: 'NGN' },
@@ -302,6 +303,7 @@ const EXTRA: {
   { title: 'Flood Relief Supplies Drive', org: 'org-hopespring', image: 'programWater', state: 'Kogi', city: 'Lokoja', interests: ['Disaster Relief'], days: [-3, 20], kind: 'donation' },
   { title: 'Elderly Care Home Visits', org: 'org-hopespring', image: 'programHealth', state: 'Rivers', city: 'Port Harcourt', interests: ['Elderly Care'], days: [14, 14], meeting: true },
   { title: 'Mental Health Awareness Walk', org: 'org-gates', image: 'programTrees', state: 'Kano', city: 'Kano', interests: ['Mental Health', 'Health & Wellness'], days: [25, 25], quals: ['qt-cert', 'qt-id'] },
+  { title: 'Lagos City Marathon Water Station', org: 'org-greenearth', image: 'programWater', state: 'Lagos', city: 'Lekki', interests: ['Health & Wellness', 'Community Development'], days: [6, 6] },
 ];
 
 EXTRA.forEach((x, i) => {
@@ -341,6 +343,16 @@ participate('prg-extra-2', { id: 'part-1', status: 'approved', requestedAt: at(-
 participate('prg-extra-1', { id: 'part-5', status: 'pending', requestedAt: at(0, 8) });
 // Food Bank Packing Day (not started): on the waiting list, already approved.
 participate('prg-extra-4', { id: 'part-6', status: 'approved', requestedAt: at(-4), joinedAt: at(-1) });
+// Lagos City Marathon Water Station: joined, then the organizer cancelled it (decision 16).
+const marathon = mockPrograms.find((x) => x.id === 'prg-extra-9')!;
+marathon.status = 'cancelled';
+marathon.closure = { kind: 'cancelled', at: at(-1), reason: 'The marathon has been postponed by the state government. We’ll share the new date once it’s announced.' };
+participate('prg-extra-9', { id: 'part-7', status: 'approved', requestedAt: at(-8), joinedAt: at(-6) });
+// Mental Health Awareness Walk: the admin's volunteer limit is reached → "Program full".
+const walk = mockPrograms.find((x) => x.id === 'prg-extra-8')!;
+walk.maxVolunteers = walk.participantsCount;
+// Books for Change: every goal was achieved before the planned end date.
+mockPrograms.find((x) => x.id === 'prg-books')!.closure = { kind: 'goals_achieved', at: at(-14) };
 // Beach Clean-up: request not approved (My Programs → Not approved).
 participate('prg-extra-3', { id: 'part-3', status: 'rejected', requestedAt: at(-6) });
 // Girls in STEM (not started): on the waiting list, under review; the meeting was yesterday.

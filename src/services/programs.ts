@@ -55,7 +55,8 @@ const sortOrder = (a: Program, b: Program) => {
 
 export function getPrograms(filters: ProgramFilters = {}, { page = 1, pageSize = 5 }: PageParams = {}): Promise<Paginated<Program>> {
   return mockRequest(() => {
-    const all = db.programs.filter((p) => matches(p, filters)).sort(sortOrder);
+    // Cancelled programs leave the feed, except for people involved (they still see them in My Programs).
+    const all = db.programs.filter((p) => (p.status !== 'cancelled' || p.myParticipation) && matches(p, filters)).sort(sortOrder);
     const items = all.slice((page - 1) * pageSize, page * pageSize);
     return { items, page, pageSize, totalCount: all.length, hasNextPage: page * pageSize < all.length };
   });

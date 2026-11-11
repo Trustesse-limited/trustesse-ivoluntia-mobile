@@ -1,7 +1,7 @@
 /**
  * Joining and leaving programs (mocked). Planned endpoints:
  *   POST /api/programs/{id}/participations        { qualificationIds }  → Program (myParticipation.status = pending)
- *        409 already_joined · 422 qualifications_missing · 409 program_ended
+ *        409 already_joined · 422 qualifications_missing · 409 program_ended · 409 program_full
  *   POST /api/participations/{id}/withdraw        { reason, details? }  → Program
  *   GET  /api/programs/{id}/volunteers?search=&page=&pageSize=
  *   GET  /api/me/programs?filter=all|approved|waitlist|pending|favourite|rejected&page=&pageSize=
@@ -20,6 +20,8 @@ import {
 import { mockRequest } from './client';
 import { db, findProgram, newId } from './mockDb';
 
+export const isFull = (p: Program) => p.maxVolunteers != null && p.participantsCount >= p.maxVolunteers;
+
 const isActive = (p: Program) => p.myParticipation?.status === 'pending' || p.myParticipation?.status === 'approved';
 
 export function joinProgram(programId: ID, { qualificationIds }: JoinProgramRequest): Promise<Program> {
@@ -27,6 +29,7 @@ export function joinProgram(programId: ID, { qualificationIds }: JoinProgramRequ
     const p = findProgram(programId);
     if (isActive(p)) throw new ApiError('You have already joined this program.', 409, 'already_joined');
     if (p.status === 'completed' || p.status === 'cancelled') throw new ApiError('This program has ended.', 409, 'program_ended');
+    if (isFull(p)) throw new ApiError('This program is full.', 409, 'program_full');
 
     const provided = db.qualifications.filter((q) => qualificationIds.includes(q.id)).map((q) => q.type.id);
     const missing = p.requiredQualifications.filter((t) => !provided.includes(t.id));

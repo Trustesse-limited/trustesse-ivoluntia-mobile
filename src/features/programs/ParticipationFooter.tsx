@@ -14,6 +14,7 @@ import { isWaitlist } from '@/utils/participation';
  * - not joined              → "Join Now"                       (Figma 4.1)
  * - request under review    → disabled "Request under review" + "Cancel request" (Figma 4.2)
  * - participant             → "You're a participant" + "Leave program" (Figma 4.3)
+ * Full programs (admin limit reached) show a disabled "Program full" (decision 17).
  * Programs that haven't started use waiting-list wording (decision 14).
  * Volunteer programs that also accept donations get a "Donate" button beside the main one.
  */
@@ -68,6 +69,8 @@ export function ParticipationFooter({
       </View>
     );
   }
+  const full = program.maxVolunteers != null && program.participantsCount >= program.maxVolunteers;
+  if (full) return withDonate(<Button title="Program full" leftIcon="users" disabled />);
   return withDonate(<Button title={waitlist ? 'Join waiting list' : 'Join Now'} onPress={onJoin} />);
 }
 

@@ -116,6 +116,19 @@ export interface ProgramGoal {
   achievedAt?: ISODate;
 }
 
+/**
+ * How a program ended other than on its end date (decision 16):
+ * - goals_achieved: every goal was marked achieved, so it completed automatically
+ * - ended_early:    the admin completed it before the end date (unmet goals are closed as done)
+ * - cancelled:      the admin cancelled it
+ * Everyone involved is notified; `reason` is required for ended_early and cancelled.
+ */
+export interface ProgramClosure {
+  kind: 'goals_achieved' | 'ended_early' | 'cancelled';
+  reason?: string;
+  at: ISODate;
+}
+
 export interface Program {
   id: ID;
   kind: ProgramKind;
@@ -135,8 +148,12 @@ export interface Program {
   interests: Interest[];
   directions?: string;
   preparations?: string[];
+  /** Approved volunteers. */
   participantsCount: number;
   participantAvatars: string[];
+  /** Optional limit set by the admin (decision 17). Only approved volunteers count. */
+  maxVolunteers?: number;
+  closure?: ProgramClosure;
   /** 0–5, from volunteers who completed it (decision 15). Shown once there are MIN_RATINGS. */
   averageRating?: number;
   ratingsCount: number;

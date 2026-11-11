@@ -75,9 +75,24 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
           </Pressable>
           <Pill label={status.label} tone={status.tone} onSurface="grey" />
         </View>
+        <SpotsLine program={program} />
         <ParticipationLine program={program} />
       </View>
 
+    </View>
+  );
+}
+
+/** "6 of 40 spots left" / "Full · 40 volunteers" when the admin set a limit (decision 17). */
+function SpotsLine({ program }: { program: Program }) {
+  if (program.maxVolunteers == null || program.status === 'completed' || program.status === 'cancelled') return null;
+  const left = Math.max(0, program.maxVolunteers - program.participantsCount);
+  return (
+    <View style={styles.row}>
+      <Icon name="users" size={sizes.iconSm} color={left ? 'primary' : 'error'} />
+      <Text variant="body" color={left ? 'textSecondary' : 'error'}>
+        {left ? `${left} of ${program.maxVolunteers} spots left` : `Full · ${program.maxVolunteers} volunteers`}
+      </Text>
     </View>
   );
 }

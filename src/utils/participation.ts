@@ -8,8 +8,9 @@ import type { Program, ProgramSummary } from '@/types';
  */
 export const isWaitlist = (p: Pick<Program, 'status'>) => p.status === 'upcoming';
 
-/** Badge on program cards ("Joined", "Waiting list", "Under review", "Not approved"). */
+/** Badge on program cards ("Cancelled", "Joined", "Waiting list", "Under review", "Not approved"). */
 export function participationBadge(p: Pick<ProgramSummary, 'status' | 'myParticipation'>): { label: string; tone: PillTone } | undefined {
+  if (p.status === 'cancelled') return { label: 'Cancelled', tone: 'neutral' };
   const s = p.myParticipation?.status;
   if (!s) return undefined;
   if (isWaitlist(p) && (s === 'pending' || s === 'approved'))
