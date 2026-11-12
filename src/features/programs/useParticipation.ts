@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { participationService, queryKeys } from '@/services';
-import { ApiError, type ID, type Program, type WithdrawRequest } from '@/types';
+import { ApiError, type ID, type JoinProgramRequest, type Program, type WithdrawRequest } from '@/types';
 
 /**
  * Join / withdraw mutations. Both return the updated program, which we write straight
@@ -15,7 +15,7 @@ function updateCaches(qc: QueryClient, program: Program) {
 export function useJoinProgram(programId: ID) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (qualificationIds: ID[]) => participationService.joinProgram(programId, { qualificationIds }),
+    mutationFn: (request: JoinProgramRequest) => participationService.joinProgram(programId, request),
     onSuccess: (program) => updateCaches(qc, program),
     onError: (e) => {
       // Our copy was stale (joined on another device?): reload the real state.

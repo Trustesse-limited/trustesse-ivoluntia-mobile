@@ -66,7 +66,7 @@ export function ShareSheet({
         <Text variant="body" color="textSecondary">
           {message}
         </Text>
-        <View>
+        <View style={styles.rows}>
           <MenuRow icon="linkedin" label="Share on LinkedIn" color="primary" onPress={() => pick('linkedin')} />
           <MenuRow icon="share" label="More options" onPress={() => pick('other')} />
         </View>
@@ -75,4 +75,7 @@ export function ShareSheet({
   );
 }
 
-const styles = StyleSheet.create({ body: { gap: spacing.md } });
+const styles = StyleSheet.create({
+  body: { gap: spacing.lg, paddingHorizontal: spacing.lg, paddingTop: spacing.xs },
+  rows: { gap: spacing.xl },
+});

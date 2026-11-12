@@ -55,7 +55,7 @@ Every join request is reviewed; nobody joins instantly (D7).
 - **Before the start date**, requests form the **waiting list** (D14). The admin can review them any time before the start.
 - **At the start**, approved waiting-list people become volunteers; unreviewed ones stay "under review". Everyone on the waiting list gets an email + push + in-app notification that the program is starting.
 - **After the start**, requests are reviewed the same way.
-- **Review screen** per request: volunteer profile, the documents they attached (D8), meeting status (D9), Approve / Decline. Approving is blocked when the volunteer limit is reached (D17).
+- **Review screen** per request: volunteer profile, **the hours they offered (e.g. 5 per week, D25)**, the documents they attached (D8), meeting status (D9), Approve / Decline. Approving is blocked when the volunteer limit is reached (D17).
 - Withdrawn and declined requests are **kept** (never deleted), so interest in programs and the organization can be reported.
 
 ### 2.4 Meetings with volunteers (D9)

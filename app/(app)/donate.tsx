@@ -48,7 +48,7 @@ export default function Donate() {
 
 function DonateForm({ program }: { program?: Program }) {
   const qc = useQueryClient();
-  const [preset, setPreset] = useState<number>();
+  // One amount, typed or filled in by tapping a preset (decision 25).
   const [custom, setCustom] = useState('');
   const [message, setMessage] = useState('');
   const [method, setMethod] = useState<PaymentMethod>();
@@ -57,7 +57,7 @@ function DonateForm({ program }: { program?: Program }) {
   const [shown, setShown] = useState<Donation>();
   if (result && result !== shown) setShown(result);
 
-  const amount = custom ? Number(custom) : (preset ?? 0);
+  const amount = Number(custom || 0);
   const valid = amount >= donationService.MIN_DONATION && !!method;
   const recipient = program ? program.organization.name : 'iVoluntia';
 
@@ -117,11 +117,8 @@ function DonateForm({ program }: { program?: Program }) {
               <Tag
                 key={n}
                 label={formatMoney({ amount: n, currency: 'NGN' })}
-                selected={!custom && preset === n}
-                onPress={() => {
-                  setPreset(n);
-                  setCustom('');
-                }}
+                selected={amount === n}
+                onPress={() => setCustom(String(n))}
               />
             ))}
           </View>

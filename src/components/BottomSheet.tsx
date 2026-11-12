@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, spacing } from '@/theme';
 import { Icon } from './icons/Icon';
@@ -24,12 +24,16 @@ export interface BottomSheetProps {
  */
 export function BottomSheet({ visible, onClose, title, children, footer, maxHeight = '80%', onDismiss }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
+  const { height: screenHeight } = useWindowDimensions();
+  // A % max height has nothing to measure against inside the KeyboardAvoidingView (it sizes
+  // to its content), so the sheet came out shorter than its content. Use pixels instead.
+  const maxHeightPx = (parseFloat(maxHeight) / 100) * screenHeight;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent>
       <View style={styles.root}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View style={[styles.sheet, { maxHeight, paddingBottom: Math.max(insets.bottom, spacing.lg) }]} accessibilityViewIsModal>
+          <View style={[styles.sheet, { maxHeight: maxHeightPx, paddingBottom: Math.max(insets.bottom, spacing.lg) }]} accessibilityViewIsModal>
             <View style={styles.handle} />
             {title && (
               <View style={styles.header}>

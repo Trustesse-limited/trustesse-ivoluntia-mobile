@@ -1,7 +1,8 @@
 /**
- * Join: provide documents (BRD, not in Figma). Opened from "Join Now" when the program
- * has `requiredQualifications`. One card per required type: pick a saved file or upload
- * a new one. "Continue" opens the usual Join confirm popup (3198:8034).
+ * Join Program (not in Figma). Opened by "Join Now" / "Join waiting list".
+ * 1. Your availability: hours + day / week / month / year (decision 25), always.
+ * 2. Documents (BRD): one card per required type, only if the program asks for them.
+ * "Continue" opens the usual Join confirm popup (3198:8034).
  */
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
@@ -11,10 +12,11 @@ import { Button, ListCardSkeleton, QueryState, Screen, ScreenHeader, Text } from
 import { JoinDialogs, type JoinStep } from '@/features/programs/JoinDialogs';
 import { isAlreadyJoined, useJoinProgram } from '@/features/programs/useParticipation';
 import { uploadRulesHint } from '@/features/qualifications/pickDocument';
+import { AvailabilityField, availabilityError } from '@/features/programs/AvailabilityField';
 import { RequirementPicker } from '@/features/qualifications/RequirementPicker';
 import { getProgram, qualificationService, queryKeys } from '@/services';
 import { spacing } from '@/theme';
-import type { ID, Program, Qualification, UploadRules } from '@/types';
+import type { AvailabilityPeriod, ID, Program, Qualification, UploadRules } from '@/types';
 
 export default function JoinWithDocuments() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -53,14 +55,25 @@ function JoinForm({ program, saved, rules }: { program: Program; saved: Qualific
   const join = useJoinProgram(program.id);
   const [step, setStep] = useState<JoinStep>(null);
   const [picks, setPicks] = useState<Record<ID, ID>>({});
+  const [hours, setHours] = useState('');
+  const [per, setPer] = useState<AvailabilityPeriod>('week');
+  const [touched, setTouched] = useState(false);
+  const needsDocs = program.requiredQualifications.length > 0;
 
   // Default to the newest saved file of each type until the volunteer picks one.
   const selectedFor = (typeId: ID) => picks[typeId] ?? saved.find((q) => q.type.id === typeId)?.id;
   const selectedIds = program.requiredQualifications.map((t) => selectedFor(t.id));
   const missing = selectedIds.filter((x) => !x).length;
+  const hoursInvalid = !!availabilityError(hours, per);
+
+  const next = () => {
+    setTouched(true);
+    if (hoursInvalid || missing) return;
+    setStep('confirm');
+  };
 
   const confirm = () =>
-    join.mutate(selectedIds as ID[], {
+    join.mutate({ qualificationIds: selectedIds as ID[], availability: { hours: Number(hours), per } }, {
       onSuccess: () => setStep('pending'),
       onError: (e) => {
         if (isAlreadyJoined(e)) return setStep('already');
@@ -73,24 +86,28 @@ function JoinForm({ program, saved, rules }: { program: Program; saved: Qualific
     <Screen
       header={<ScreenHeader title="Join Program" back />}
       footer={
-        <Button
-          title={missing ? `Add ${missing} more document${missing > 1 ? 's' : ''}` : 'Continue'}
-          disabled={missing > 0}
-          onPress={() => setStep('confirm')}
-        />
+        <Button title={missing ? `Add ${missing} more document${missing > 1 ? 's' : ''}` : 'Continue'} disabled={missing > 0} onPress={next} />
       }
     >
       <View style={styles.list}>
         <View style={styles.intro}>
-          <Text variant="titleLarge">Add your documents</Text>
+          <Text variant="titleLarge">{program.title}</Text>
           <Text variant="body" color="textSecondary">
-            <Text variant="bodyStrong">{program.organization.name}</Text> asks for the documents below to review your request for “
-            {program.title}”. They’re only shared with this organizer.
-          </Text>
-          <Text variant="caption" color="textTertiary">
-            Accepted: {uploadRulesHint(rules)}
+            Tell <Text variant="bodyStrong">{program.organization.name}</Text> how much time you can give
+            {needsDocs ? ' and add the documents they ask for' : ''}. Only this organizer sees it.
           </Text>
         </View>
+
+        <AvailabilityField hours={hours} per={per} onChangeHours={setHours} onChangePer={setPer} showError={touched} />
+
+        {needsDocs && (
+          <View style={styles.intro}>
+            <Text variant="title">Documents</Text>
+            <Text variant="caption" color="textTertiary">
+              Accepted: {uploadRulesHint(rules)}
+            </Text>
+          </View>
+        )}
 
         {program.requiredQualifications.map((type) => (
           <RequirementPicker

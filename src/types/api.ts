@@ -1,4 +1,4 @@
-import type { ID, Money, PaymentMethod, Program, ReportReason, User, WithdrawReason } from './models';
+import type { Availability, ID, Money, PaymentMethod, Program, ReportReason, User, WithdrawReason } from './models';
 
 /** Standard paginated list envelope (mirrors the planned ASP.NET Core response). */
 export interface Paginated<T> {
@@ -114,8 +114,9 @@ export interface TagSelection {
 // ---------- Participation & qualifications ----------
 
 export interface JoinProgramRequest {
-  /** One saved qualification per required type (empty when none are required). */
   qualificationIds: ID[];
+  /** Hours the volunteer can give (decision 25). */
+  availability: Availability;
 }
 
 export interface WithdrawRequest {

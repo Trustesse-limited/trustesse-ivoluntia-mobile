@@ -12,7 +12,6 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dialog, Icon, InfoBanner, QueryState, Screen, ScreenHeader, Skeleton, TabBar, type TabOption } from '@/components';
-import { JoinDialogs, type JoinStep } from '@/features/programs/JoinDialogs';
 import { ParticipationFooter } from '@/features/programs/ParticipationFooter';
 import { ProgramHero } from '@/features/programs/ProgramHero';
 import { EventsTab } from '@/features/programs/tabs/EventsTab';
@@ -20,7 +19,7 @@ import { ShareSheet } from '@/features/sharing/ShareSheet';
 import { OverviewTab } from '@/features/programs/tabs/OverviewTab';
 import { ResourcesTab } from '@/features/programs/tabs/ResourcesTab';
 import { UpdatesTab } from '@/features/programs/tabs/UpdatesTab';
-import { isAlreadyJoined, useJoinProgram, useWithdraw } from '@/features/programs/useParticipation';
+import { useWithdraw } from '@/features/programs/useParticipation';
 import { useToggleFavourite } from '@/hooks/useToggleFavourite';
 import { getProgram, queryKeys } from '@/services';
 import { radii, sizes, spacing } from '@/theme';
@@ -40,27 +39,12 @@ export default function ProgramDetails() {
   const [tab, setTab] = useState<Tab>(TABS.includes(params.tab as Tab) ? (params.tab as Tab) : 'overview');
 
   const toggleFavourite = useToggleFavourite();
-  const join = useJoinProgram(id);
   const withdraw = useWithdraw(id);
-  const [joinStep, setJoinStep] = useState<JoinStep>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
-  const startJoin = () => {
-    if (!program) return;
-    if (program.requiredQualifications.length) router.push({ pathname: '/programs/[id]/join', params: { id } });
-    else setJoinStep('confirm');
-  };
-
-  const confirmJoin = () =>
-    join.mutate([], {
-      onSuccess: () => setJoinStep('pending'),
-      onError: (e) => {
-        if (isAlreadyJoined(e)) return setJoinStep('already');
-        setJoinStep(null);
-        Alert.alert('Couldn’t join', e.message);
-      },
-    });
+  // Every join asks for availability (decision 25), so Join Now always opens the join screen.
+  const startJoin = () => router.push({ pathname: '/programs/[id]/join', params: { id } });
 
   const cancelRequest = () =>
     withdraw.mutate(undefined, {
@@ -136,7 +120,6 @@ export default function ProgramDetails() {
             title="Share program"
             message={shareMessage(program)}
           />
-          <JoinDialogs program={program} step={joinStep} onClose={() => setJoinStep(null)} onConfirm={confirmJoin} confirming={join.isPending} />
           <Dialog
             visible={cancelOpen}
             onClose={() => !withdraw.isPending && setCancelOpen(false)}

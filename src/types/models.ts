@@ -176,7 +176,7 @@ export interface Program {
   requiresMeeting: boolean;
   /** Per-user fields, resolved for the logged-in volunteer. */
   isFavourite: boolean;
-  myParticipation?: Pick<Participation, 'id' | 'status' | 'meeting' | 'requestedAt' | 'joinedAt'>;
+  myParticipation?: Pick<Participation, 'id' | 'status' | 'meeting' | 'requestedAt' | 'joinedAt'> & { availability?: Availability };
   /** Organizer updates I haven't read (joined volunteers only). */
   unreadUpdatesCount: number;
 }
@@ -217,6 +217,14 @@ export interface Meeting {
   joinUrl?: string;
 }
 
+export type AvailabilityPeriod = 'day' | 'week' | 'month' | 'year';
+
+/** Hours the volunteer offers when joining, e.g. 5 per week (decision 25). */
+export interface Availability {
+  hours: number;
+  per: AvailabilityPeriod;
+}
+
 export interface Participation {
   id: ID;
   program: ProgramSummary;
@@ -228,6 +236,8 @@ export interface Participation {
   joinedAt?: ISODate;
   /** Qualifications shared with the organizer for this request. */
   qualificationIds: ID[];
+  /** Hours offered when joining (decision 25). */
+  availability: Availability;
   meeting?: Meeting;
   withdrawnAt?: ISODate;
   withdrawReason?: string;

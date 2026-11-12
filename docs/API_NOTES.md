@@ -65,8 +65,9 @@ Endpoints: `POST /api/auth/login`, `/register`, `/social` (Google, Apple), `/otp
 - `isPromoted`: true while a paid boost is live (D23). The Home feed returns promoted programs **first** (ongoing/upcoming only).
 
 ## 6. Participation: join, waiting list, withdraw (D7, D14, D17)
-- `POST /api/programs/{id}/participations { qualificationIds }` → Program with `myParticipation.status = pending`.
-  - Errors: 409 `already_joined` · 422 `qualifications_missing` · 409 `program_ended` · 409 `program_full`.
+- `POST /api/programs/{id}/participations { qualificationIds, availability: { hours, per: day | week | month | year } }` → Program with `myParticipation.status = pending`.
+  - `availability` is required (D25): `hours` ≥ 1 and ≤ the hours in the period (24 / 168 / 744 / 8760).
+  - Errors: 409 `already_joined` · 422 `availability_required` · 422 `qualifications_missing` · 409 `program_ended` · 409 `program_full`.
 - `POST /api/participations/{id}/withdraw { reason?, details? }` → Program.
   - `reason`: `schedule_conflict | personal | location | found_other | other`; `details` required for `other`.
   - Also used to cancel a pending request or leave the waiting list.

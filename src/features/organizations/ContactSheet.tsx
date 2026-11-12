@@ -30,7 +30,7 @@ export function ContactSheet({
         <Text variant="body" color="textSecondary">
           Reach the team at {o.name}. Replies come from them, outside iVoluntia.
         </Text>
-        <View>
+        <View style={styles.rows}>
           {o.phone && <MenuRow icon="whatsapp" label="Chat on WhatsApp" onPress={() => go(whatsappUrl(o.phone!))} />}
           {o.email && <MenuRow icon="mail" label={`Email ${o.email}`} onPress={() => go(`mailto:${o.email}`)} />}
           {o.phone && <MenuRow icon="phone" label={`Call ${o.phone}`} onPress={() => go(`tel:${o.phone}`)} />}
@@ -40,4 +40,7 @@ export function ContactSheet({
   );
 }
 
-const styles = StyleSheet.create({ body: { gap: spacing.md } });
+const styles = StyleSheet.create({
+  body: { gap: spacing.lg, paddingHorizontal: spacing.lg, paddingTop: spacing.xs },
+  rows: { gap: spacing.xl },
+});
