@@ -108,7 +108,8 @@ export type ProgramKind = 'volunteer' | 'donation';
 export interface ProgramGoal {
   id: ID;
   title: string;
-  status: 'not_started' | 'in_progress' | 'achieved';
+  /** `closed` = the program ended before this goal was reached (decision 16). Not counted as achieved. */
+  status: 'not_started' | 'in_progress' | 'achieved' | 'closed';
   /** Measurable goals only, e.g. target 1000, current 640, unit "vaccines". */
   target?: number;
   current?: number;
@@ -119,7 +120,7 @@ export interface ProgramGoal {
 /**
  * How a program ended other than on its end date (decision 16):
  * - goals_achieved: every goal was marked achieved, so it completed automatically
- * - ended_early:    the admin completed it before the end date (unmet goals are closed as done)
+ * - ended_early:    the admin completed it before the end date (unmet goals become `closed`)
  * - cancelled:      the admin cancelled it
  * Everyone involved is notified; `reason` is required for ended_early and cancelled.
  */

@@ -297,7 +297,7 @@ const EXTRA: {
 }[] = [
   { title: 'Community Health Outreach – Ibadan', org: 'org-gates', image: 'programHealth', state: 'Oyo', city: 'Ibadan', interests: ['Health & Wellness'], days: [0, 0] },
   { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [-3, 5], donations: true },
-  { title: 'Beach Clean-up: Elegushi to Lekki', org: 'org-greenearth', image: 'programTrees', state: 'Lagos', city: 'Lekki', interests: ['Environment', 'Climate Change'], days: [3, 3] },
+  { title: 'Beach Clean-up: Elegushi to Lekki', org: 'org-greenearth', image: 'programTrees', state: 'Lagos', city: 'Lekki', interests: ['Environment', 'Climate Change'], days: [-12, 10] },
   { title: 'Food Bank Packing Day', org: 'org-hopespring', image: 'programWater', state: 'FCT - Abuja', city: 'Abuja', interests: ['Food', 'Community Development'], days: [5, 5] },
   { title: 'Girls in STEM Mentorship', org: 'org-gates', image: 'programBooks', state: 'Lagos', city: 'Ikeja', interests: ['Equal STEM', 'Women & Girls', 'Education'], days: [9, 60], remote: true, quals: ['qt-cv'], meeting: true },
   { title: 'Flood Relief Supplies Drive', org: 'org-hopespring', image: 'programWater', state: 'Kogi', city: 'Lokoja', interests: ['Disaster Relief'], days: [-3, 20], kind: 'donation' },
@@ -353,6 +353,14 @@ const walk = mockPrograms.find((x) => x.id === 'prg-extra-8')!;
 walk.maxVolunteers = walk.participantsCount;
 // Books for Change: every goal was achieved before the planned end date.
 mockPrograms.find((x) => x.id === 'prg-books')!.closure = { kind: 'goals_achieved', at: at(-14) };
+// Beach Clean-up: ended early (unsafe beach); one goal achieved, one closed (decision 16).
+const beach = mockPrograms.find((x) => x.id === 'prg-extra-3')!;
+beach.status = 'completed';
+beach.closure = { kind: 'ended_early', at: at(-2), reason: 'Flooding has made the beach unsafe, so the remaining clean-up days are cancelled. Thank you for the work done so far.' };
+beach.goals = [
+  { id: 'g-b1', title: 'Collect 2 tonnes of plastic waste', status: 'achieved', target: 2, current: 2, unit: 'tonnes', achievedAt: at(-4) },
+  { id: 'g-b2', title: 'Clean 5 km of shoreline', status: 'closed', target: 5, current: 3, unit: 'km' },
+];
 // Beach Clean-up: request not approved (My Programs → Not approved).
 participate('prg-extra-3', { id: 'part-3', status: 'rejected', requestedAt: at(-6) });
 // Girls in STEM (not started): on the waiting list, under review; the meeting was yesterday.

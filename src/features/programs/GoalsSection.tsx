@@ -7,7 +7,8 @@ import { DetailSection } from './DetailSection';
 
 /**
  * "Program Goals" with progress (decision 11). The admin updates each goal on the web:
- * ○ not started · ◐ in progress (with a bar when it has a target) · ✅ achieved.
+ * ○ not started · ◐ in progress (with a bar when it has a target) · ✅ achieved ·
+ * ⊘ closed (the program ended before it was reached; grey, not counted as achieved).
  */
 export function GoalsSection({ goals }: { goals: ProgramGoal[] }) {
   if (!goals.length) return null;
@@ -34,7 +35,9 @@ function GoalRow({ goal }: { goal: ProgramGoal }) {
   const measurable = goal.target != null && goal.target > 0;
   const count = measurable ? `${formatNumber(goal.current ?? 0)} / ${formatNumber(goal.target!)}${goal.unit ? ` ${goal.unit}` : ''}` : '';
   const caption =
-    goal.status === 'achieved'
+    goal.status === 'closed'
+      ? ['Closed · not reached', measurable && `${count} reached`].filter(Boolean).join(' · ')
+      : goal.status === 'achieved'
       ? ['Achieved', goal.achievedAt && formatShortDate(goal.achievedAt), count].filter(Boolean).join(' · ')
       : goal.status === 'in_progress'
         ? measurable
@@ -46,10 +49,12 @@ function GoalRow({ goal }: { goal: ProgramGoal }) {
     <View style={styles.row} accessible accessibilityLabel={`${goal.title}. ${caption}`}>
       <StatusIcon status={goal.status} />
       <View style={styles.text}>
-        <Text variant="bodyStrong" color={goal.status === 'achieved' ? 'textPrimary' : 'textSecondary'}>
+        <Text variant="bodyStrong" color={goal.status === 'achieved' ? 'textPrimary' : goal.status === 'closed' ? 'textTertiary' : 'textSecondary'}>
           {goal.title}
         </Text>
-        {goal.status === 'in_progress' && measurable && <ProgressBar value={goal.current ?? 0} max={goal.target!} />}
+        {(goal.status === 'in_progress' || goal.status === 'closed') && measurable && (
+          <ProgressBar value={goal.current ?? 0} max={goal.target!} color={goal.status === 'closed' ? 'textTertiary' : 'primary'} />
+        )}
         <Text variant="caption" color={goal.status === 'achieved' ? 'success' : 'textTertiary'}>
           {caption}
         </Text>
@@ -60,6 +65,12 @@ function GoalRow({ goal }: { goal: ProgramGoal }) {
 
 function StatusIcon({ status }: { status: ProgramGoal['status'] }) {
   if (status === 'achieved') return <Icon name="check-circle" size={22} color="success" />;
+  if (status === 'closed')
+    return (
+      <View style={[styles.circle, styles.circleClosed]}>
+        <View style={styles.slash} />
+      </View>
+    );
   if (status === 'in_progress')
     return (
       <View style={[styles.circle, styles.circleActive]}>
@@ -75,5 +86,7 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: spacing.xs },
   circle: { width: 20, height: 20, margin: 1, borderRadius: radii.full, borderWidth: 2, borderColor: colors.divider, overflow: 'hidden' },
   circleActive: { borderColor: colors.primary },
+  circleClosed: { borderColor: colors.textTertiary, alignItems: 'center', justifyContent: 'center' },
+  slash: { width: 2, height: '120%', backgroundColor: colors.textTertiary, transform: [{ rotate: '45deg' }] },
   half: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: colors.primary },
 });
