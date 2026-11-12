@@ -213,6 +213,8 @@ You said I can improvise these. Each one will match the existing style (same hea
 
 ## 4. Decisions (2026-11-09)
 
+Each new decision gets a row here (what the volunteer sees), its web part in [WEB_PORTAL.md](WEB_PORTAL.md) and its server part in [API_NOTES.md](API_NOTES.md).
+
 | # | Decision |
 |---|---|
 | 1 | **Inter everywhere.** Initially Open Sans; switched to Inter after the on-device review (replaces Open Sans, Clash Display and Poppins from Figma) |
@@ -330,49 +332,8 @@ You said I can improvise these. Each one will match the existing style (same hea
 
 ---
 
-## 6. Backend notes (for the API specification, Stage 4)
+## 6. Web portal and API
 
-Rules that live on the server; the app only displays the result.
-
-- **Program lifecycle (decision 14):** `draft` → `published` (admin, web). Mobile endpoints never return drafts. `upcoming` / `active` / `completed` are computed from `startDate` / `endDate`; `cancelled` is set by the admin.
-- **Start scheduler:** a background job starts programs on their start date. An admin "Start now" sets `startDate` to now. On start: approved waiting-list participations become volunteers (keep `joinedViaWaitlist = true`), unreviewed ones stay `pending`; send email + push + in-app notification ("<program> is starting") to everyone on the waiting list.
-- **Waiting-list records are never deleted** (withdrawn/declined keep their status) so interest per program / organization can be reported.
-- **Join requests:** every request is reviewed (decision 7); documents required by the program are attached at request time; the admin may schedule a meeting (decision 9) before approving or declining; the volunteer is notified of the decision.
-- **Pinned updates (decision 12):** max 3 per program, optional `pinnedUntil`, pinning doesn't re-send a push.
-- **Program end (decision 16):** complete a program when (a) `endDate` passes (scheduler), (b) the last goal is marked achieved, or (c) the admin completes it (unmet goals → `closed`, excluded from achieved counts and impact). Before `endDate` without all goals met, a `reason` is required; store `closure { kind, reason, at }`; notify everyone involved (email + push + in-app). Cancelling also requires a reason and notifies. On completion, approved participations → `completed`.
-- **Volunteer limit (decision 17):** optional `maxVolunteers`; joins return 409 `program_full` when approved count ≥ limit; approving past the limit is blocked on the web.
-- **Ratings (decision 15):** POST only if the caller's participation is `completed`; one per participation, editable 14 days; send a "Rate your experience" push when a program completes; `program.averageRating/ratingsCount` and `organization.averageRating/ratingsCount` are aggregates of the same ratings (organization = all its programs' ratings combined); comments private.
-- **Reports (decision 13):** go to the iVoluntia team, one open report per volunteer per organization (409 `already_reported`).
-
-### Sharing & LinkedIn (decision 19)
-
-**Web portal**
-- **Public pages** (no login) for shared links: `/programs/{id}`, `/badges/{shareId}`, `/certificates/{shareId}`, `/organizations/{id}/impact`. Each has **Open Graph tags** (`og:title`, `og:description`, `og:image` 1200×627, `og:url`) so LinkedIn shows a preview card, plus "Open in the app / Get the app" buttons.
-- **Organization sharing** (web only): share a program; share a **rating/impact card** generated as an image, e.g. "★ 4.5 on Women Empowerment · 1,200 volunteers". Needs the organization's rating **per cause** = average of all ratings of its programs tagged with that cause (decision 15).
-- Later: **universal links / app links** so a shared link opens the app if installed (needs `apple-app-site-association` and `assetlinks.json` on the website, and `associatedDomains` / intent filters in `app.json`).
-- Later: LinkedIn **"Add to profile"** for certificates (pre-filled certification form via `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=…&organizationName=…&issueYear=…&certUrl=…`).
-
-**API**
-- `POST /api/share-links { targetType: program|badge|certificate|organizationImpact, targetId, channel: linkedin|other }` → `{ url }` with a unique `ref` token per sharer.
-- Track `share_created`, `link_clicked`, `signed_up_via_ref`, `joined_via_ref`; stats per program / organization / volunteer (useful for impact and badges, e.g. "Recruited 5 volunteers").
-- Badge / certificate pages are public **only when the volunteer shares them** (share token, not the raw ID) and respect profile visibility.
-
-### Volunteer impact & badges (decision 20)
-
-**Web portal (organization admin)**
-- When creating a measurable goal, pick the **impact metric** from the lookup (no free-text units).
-- **Attendance:** after each event/session, tick who attended (bulk "mark all present").
-- **Contributions:** per volunteer, enter amounts against each measurable goal (or one value applied to all attendees); goal `current` = sum.
-- **Top Volunteer:** mark standout volunteers in a program (any number, optional note).
-- Corrections allowed until N days after the program ends, then the impact record is final (certificates use it).
-
-**Web portal (iVoluntia super admin)**
-- Manage the **impact metrics** lookup and the **badge catalogue** (name, description, image, category, rule + threshold, active/inactive).
-
-**API**
-- `GET /api/lookups/impact-metrics`
-- `GET /api/me/impact` → `ImpactStats` (totals per metric, hours, programs, donations, certificates, badges, topVolunteer)
-- `GET /api/me/impact/history?page=` → per program: impact record (summary, hours, contributions) and per donation: amount + program
-- `GET /api/me/badges` → all catalogue badges with `earnedAt` or `progress`
-- Badge engine: re-evaluate rules on events (participation completed, attendance saved, contribution saved, donation succeeded, referral joined, top volunteer awarded); on award → notification type `badge` (push + in-app) opening the Badge earned popup.
-- Events: include `myAttendance` for the caller.
+Web and backend parts of these decisions live in their own documents, for their own readers:
+- [WEB_PORTAL.md](WEB_PORTAL.md): what organization admins and the iVoluntia super admin do on the web (program setup and lifecycle, request review, meetings, updates/events/resources, attendance and impact, ratings, sharing, catalogues, reports).
+- [API_NOTES.md](API_NOTES.md): endpoints, rules and error codes by area, background jobs and notification triggers. Becomes `ENDPOINTS.md` in Stage 4.

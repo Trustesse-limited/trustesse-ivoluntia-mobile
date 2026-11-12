@@ -1,0 +1,154 @@
+# iVoluntia API notes (draft for the ASP.NET Core API)
+
+**For:** whoever builds the ASP.NET Core API.
+**Status:** working notes, collected while building the mobile app. In Stage 4 they become the full specification, `docs/ENDPOINTS.md` (request and response examples, auth per route, entities).
+**Sources:**
+- Decisions **D1–D20** in `docs/SCREENS.md` §4.
+- The planned-endpoint comments at the top of each file in `src/services/`. The mock services behave like the API should.
+- The exact JSON shapes the app expects: `src/types/models.ts` and `src/types/api.ts`.
+
+**Related:** `docs/WEB_PORTAL.md` (the organization and super-admin side of each feature).
+
+Status: ✅ decided · ❓ open question. "Me" = the logged-in volunteer.
+
+---
+
+## 0. Conventions
+
+- **JSON:** camelCase. IDs are strings (GUIDs). Dates are ISO-8601 strings. Money is `{ amount, currency: "NGN" }` in whole naira.
+- **Auth:** JWT access token + refresh token (`AuthTokens { accessToken, refreshToken, expiresAt }`). Mobile endpoints are volunteer-only unless noted.
+- **Pagination:** `?page=&pageSize=` → `{ items, page, pageSize, totalCount, hasNextPage }` (`Paginated<T>`).
+- **Errors:** RFC 7807 ProblemDetails, plus a machine-readable `code` and optional `fieldErrors { field: message }`. The app shows the `title`/`detail` text and branches on `code`. Codes used so far are listed per area below.
+- **Per-user fields** are resolved for the caller on program responses: `isFavourite`, `myParticipation { id, status, requestedAt, joinedAt?, meeting? }`, `unreadUpdatesCount`.
+- **Visibility:** draft programs are never returned to mobile.
+
+---
+
+## 1. Auth & account
+Endpoints: `POST /api/auth/login`, `/register`, `/social` (Google, Apple), `/otp/send`, `/otp/verify`, `/password/forgot`, `/password/reset`, `/logout`; token refresh.
+- No account approval after sign-up. Volunteers are `active` once onboarding is complete (D7). `AccountStatus`: `pending_verification | active | suspended`.
+- New social-login users go through onboarding.
+- ❓ OTP length: the app uses 4 digits today. Should it be 6?
+- ❓ Minimum age: 13?
+
+## 2. Profile & onboarding
+`PATCH /api/me` (bio data, location, bio) · `PUT /api/me/interests { ids }` · `PUT /api/me/skills { ids }` · `POST /api/me/avatar` (multipart) · `POST /api/me/onboarding/complete`.
+- Each onboarding step saves as it goes.
+
+## 3. Lookups
+- `GET /api/lookups/countries`, `/countries/{code}/states`, `/countries/{code}/states/{state}/cities`
+- `GET /api/lookups/interests`, `/skills`
+- `GET /api/lookups/qualification-types` (D8), each with `requiresTitle` for "Other"
+- `GET /api/lookups/upload-rules` → `{ allowedMimeTypes, allowedLabels, maxSizeBytes }` (D8)
+- `GET /api/lookups/impact-metrics` → `{ id, name, unit, icon? }` (D20)
+
+## 4. Qualifications (D8)
+`GET /api/me/qualifications` · `POST /api/me/qualifications` (multipart: `typeId`, `title?`, `file`) · `DELETE /api/me/qualifications/{id}`
+- Errors: 400 `file_too_large` · 415 `unsupported_file_type` · 400 `title_required`.
+- Files uploaded while joining a program are saved to the profile.
+
+## 5. Programs & discovery
+- `GET /api/programs?page=&pageSize=&search=&from=&to=&state=&interestIds=&organizationIds=` (Home feed)
+  - Active and upcoming first, completed last.
+  - **Cancelled programs are excluded unless the caller is involved** (D16).
+- `GET /api/programs/{id}`
+- `PUT` / `DELETE /api/me/favourites/{programId}`
+- `GET /api/organizations?minimal=true` (Foundation filter)
+
+**Program shape (main fields):**
+- `kind: volunteer | donation`; `status: upcoming | active | completed | cancelled`, computed from the dates (D14).
+- `goals[] { id, title, status: not_started | in_progress | achieved | closed, target?, current?, unit?, metricId?, achievedAt? }` (D11, D16, D20).
+- `acceptsDonations`, `donationGoal?`, `donationRaised?` (D11).
+- `requiredQualifications[]` (D8), `requiresMeeting` (D9), `maxVolunteers?` (D17), `participantsCount` (approved only).
+- `averageRating?`, `ratingsCount` (D15); `closure? { kind: goals_achieved | ended_early | cancelled, reason?, at }` (D16).
+
+## 6. Participation: join, waiting list, withdraw (D7, D14, D17)
+- `POST /api/programs/{id}/participations { qualificationIds }` → Program with `myParticipation.status = pending`.
+  - Errors: 409 `already_joined` · 422 `qualifications_missing` · 409 `program_ended` · 409 `program_full`.
+- `POST /api/participations/{id}/withdraw { reason?, details? }` → Program.
+  - `reason`: `schedule_conflict | personal | location | found_other | other`; `details` required for `other`.
+  - Also used to cancel a pending request or leave the waiting list.
+- `GET /api/programs/{id}/volunteers?search=&page=&pageSize=` (approved volunteers: name, avatar, location).
+- `GET /api/me/programs?filter=all|approved|waitlist|pending|favourite|rejected&page=&pageSize=` → page + `counts` per filter (My Programs, D10).
+  - `waitlist` = active requests on programs that haven't started.
+  - `approved` / `pending` = programs that have started.
+
+**Rules**
+- **Every request is reviewed** by the organization admin; there are no instant joins (D7).
+- Before the start date, a request = **waiting-list** entry, with the same documents and review (D14).
+- At the start, approved entries become volunteers (store `joinedViaWaitlist = true`); unreviewed ones stay `pending`.
+- Joining is allowed any time until the program ends (D17).
+- `maxVolunteers` counts approved volunteers only. Approval past the limit is blocked.
+- Withdrawn and declined records are **never deleted** (interest statistics).
+- `ParticipationStatus`: `pending | approved | rejected | withdrawn | completed`. On program completion, `approved` → `completed` (D16).
+
+## 7. Meetings (D9)
+- Created and scheduled on the web (Google Calendar sync; the volunteer picks a slot by email or on the web).
+- Returned on `myParticipation.meeting { status: awaiting_schedule | scheduled | completed, scheduledAt?, durationMinutes?, joinUrl? }`.
+- The app treats a scheduled meeting whose slot has ended as "held".
+
+## 8. Program content: Updates, Events, Resources (D11, D12)
+All return 403 `not_participant` unless the caller's participation is `approved` or `completed`.
+- `GET /api/programs/{id}/updates?page=&pageSize=` → `ProgramUpdate { id, title, body, imageUrl?, link? { title, url }, pinned, postedAt, isRead }`, pinned first (newest pin on top), then newest.
+- `POST /api/programs/{id}/updates/read` → 204; marks all read and sets `unreadUpdatesCount = 0`.
+- `GET /api/programs/{id}/events` → `ProgramEvent { id, title, description?, startsAt, endsAt, isOnline, address?, joinUrl?, myAttendance?: attended | missed }`, sorted by start.
+- `GET /api/programs/{id}/resources` → `ProgramResource` (`kind: file` with `file { name, url, mimeType, sizeBytes }`, or `kind: link` with `url`), newest first.
+- Pinning: max 3 per program, optional `pinnedUntil`, pinning doesn't re-send a push (D12).
+
+## 9. Organizations & reports (D13)
+- `GET /api/organizations/{id}` → organization with `achievements[]`, `programsCount`, `averageRating?`, `ratingsCount` (combined from all its programs, weighted, D15).
+- `GET /api/organizations/{id}/programs?page=&pageSize=` (ongoing first, completed last).
+- `POST /api/organizations/{id}/reports { reason: fraud | misuse_of_funds | harassment | spam | other, details? }` → 201.
+  - `details` required for `other`.
+  - Errors: 409 `already_reported` (one open report per volunteer per organization).
+  - Reviewed by the iVoluntia team.
+
+## 10. Ratings (D15)
+- `POST` / `PUT` a rating `{ stars 1–5, comment? }` for a participation. Exact route ❓ (e.g. `PUT /api/participations/{id}/rating`).
+  - Only allowed when the participation is `completed`.
+  - One per participation; editable for 14 days.
+- Comments are private (organization + iVoluntia team).
+- Aggregates: `program.averageRating/ratingsCount`; `organization.averageRating/ratingsCount` = all its programs' ratings combined; also **per cause** for organization sharing (D19).
+- The app shows an average only when `ratingsCount ≥ 3`.
+
+## 11. Impact & badges (D20)
+- `GET /api/me/impact` → `ImpactStats { programsCount, donationsTotal, certificatesCount, hoursTotal, badgesCount, topVolunteer, totals[] { metric, amount } }`.
+- `GET /api/me/impact/history?page=` → per program: impact record `{ hours, eventsAttended, eventsTotal, contributions[] { goalId, metric, amount }, summary, topVolunteer }`; per donation: amount + program.
+- `GET /api/me/badges` → every catalogue badge `{ id, name, description, category, imageUrl?, earnedAt? | progress? { current, target } }`.
+- Certificates: list, details, download (Flow 10) ❓ routes.
+- Hours = the length of the events the volunteer attended (attendance is marked by the admin). A goal's `current` = the sum of contributions.
+
+## 12. Sharing (D19)
+- `POST /api/share-links { targetType: program | badge | certificate | organizationImpact, targetId, channel: linkedin | other }` → `{ url }`.
+  - The URL is public and has a unique `ref` token per sharer.
+- Track `share_created`, `link_clicked`, `signed_up_via_ref`, `joined_via_ref`; stats per program, organization and volunteer.
+
+## 13. Donations (Flow 6, not designed yet)
+- Paystack, mocked in the app for now (D5). Available on donation programs and on volunteer programs with `acceptsDonations`.
+- ❓ Endpoints, payment initialisation and verification, webhooks, receipts: to be filled in during Flow 6.
+
+## 14. Notifications
+- `GET /api/me/notifications/unread-count` (the bell dot). The list, details, mark-read and delete endpoints come with Flow 7 ❓.
+- Push tokens: register and unregister the device's Expo push token ❓ route.
+- `NotificationType` today: `badge | participation_approved | participation_rejected | program_update | program_reminder | donation | system`. The types needed by the triggers below are to be added.
+
+**Triggers**
+| Event | Who | Channels |
+|---|---|---|
+| Request approved / declined | The volunteer | push + in-app (+ email ❓) |
+| Meeting offered / scheduled | The volunteer | email (offer), push + in-app (scheduled) |
+| Program starting (start date or "Start now") | Everyone on the waiting list | email + push + in-app |
+| New update posted (not on pin) | Approved volunteers | push + in-app |
+| Event reminder (a day and an hour before) | Approved volunteers | push |
+| Program completed early: all goals achieved | Everyone involved | push + in-app |
+| Program ended early (with reason) / cancelled (with reason) | Everyone involved | email + push + in-app |
+| Program completed → "Rate your experience" | Completed volunteers | push + in-app |
+| Badge earned | The volunteer | push + in-app (opens the "Badge earned" popup) |
+
+## 15. Background jobs
+- **Start scheduler:** starts programs on their start date; converts the waiting list (§6); sends "starting" notifications.
+- **End scheduler:** completes programs on their end date: participations `approved` → `completed`, impact records finalised, rating reminders sent.
+- **Goal watcher:** when the last goal is achieved, complete the program (`closure.kind = goals_achieved`).
+- **Pin expiry:** unpin updates past their `pinnedUntil`.
+- **Event reminders.**
+- **Badge engine:** re-evaluate badge rules on: participation completed, attendance saved, contribution saved, donation succeeded, referral joined, Top Volunteer awarded. Award a badge and notify.

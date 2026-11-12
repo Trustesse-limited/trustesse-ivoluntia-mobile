@@ -1,0 +1,122 @@
+# iVoluntia web portal: what it needs to support the mobile app
+
+**For:** whoever builds the web portal (organization dashboard + iVoluntia super-admin).
+**Source:** decisions made while building the volunteer mobile app (`docs/SCREENS.md` §4, decisions numbered **D1–D20**). The mobile app is volunteer-only; everything an organization or the iVoluntia team does happens here.
+**Related:** `docs/API_NOTES.md` (endpoints, rules, jobs, notifications).
+
+Status: ✅ decided · ❓ open question.
+
+---
+
+## 1. Roles
+
+| Role | Who | Where |
+|---|---|---|
+| Volunteer | Members of the public | Mobile app (web pages only for public shared links) |
+| Organization admin | Staff of an NGO / foundation | This portal. The "Organization" role on the mobile sign-up screen is a "Web only" card that links here (D3) |
+| iVoluntia super admin | The iVoluntia team | This portal (admin area) |
+
+❓ Real portal URL: needed by the mobile app (the "Go to web dashboard" link and `EXPO_PUBLIC_WEB_URL`). Placeholder today: `https://ivoluntia.com`.
+
+---
+
+## 2. Organization admin
+
+### 2.1 Organization profile
+Shown in the app on **Organization details**:
+- Name, logo, type (e.g. "Non-profit/NGO"), founded year ("Since 2002"), location, email, phone.
+- **Causes** (from the interests lookup) → "Cause of Interest" chips.
+- **Achievements**: short lines with a kind (people / volunteers / other) for the icon, e.g. "200+ Families got clean water".
+- The **phone** powers "Contact admin" in the app: WhatsApp (`wa.me`), call. The **email** powers "Email" (D6, D13). Volunteers contact the organization outside iVoluntia; there is no in-app chat.
+
+### 2.2 Creating and managing programs
+**Create / edit form**
+- Title, description, cover image, start and end dates, optional daily schedule ("9:00 AM – 4:00 PM"), location (country / state / city / address) or remote, interests (causes), skills required, directions, preparations checklist.
+- **Kind:** volunteer program or donation program. A volunteer program can **also accept donations** (checkbox + donation goal amount) (D11).
+- **Goals** (D11, D16, D20): a list of goals. Each goal is either:
+  - *simple* (e.g. "Raise awareness"): just a status, or
+  - *measurable*: target number + an **impact metric picked from the lookup** (e.g. 500 × "Trees planted"). No free-text units, so totals add up across programs.
+- **Required documents** (D8): pick qualification types from the lookup (CV, Certification, ...). Volunteers must attach them when requesting to join.
+- **Requires a meeting** (D9): checkbox. Requests then include a meeting step before approval.
+- **Volunteer limit** (D17): checkbox "Limit the number of volunteers" + number. Unchecked = no limit. Only approved volunteers count.
+
+**Lifecycle** (D14, D16)
+- Programs are saved as **Draft** (only the organization sees it, whatever its dates) and **Published** when ready. The app never shows drafts.
+- Once published, status comes from the dates: **Upcoming** (before the start date), **Active** (between start and end), **Completed**.
+- **Start now** button: starts a program before its start date. The start date becomes today.
+- **Complete program** button:
+  - Unmet goals become **Closed** (grey, shows the progress reached, not counted as achieved). Not "achieved".
+  - If it's before the end date and not every goal is achieved (or the program has no goals), a **reason is required**. Everyone involved is told, with regret and the reason.
+- A program **completes automatically** on its end date, or as soon as **every goal is marked achieved** (shown in the app as "Completed early 🎉").
+- **Cancel program** button: **reason required**; everyone involved is notified. Cancelled programs disappear from the app's Home feed but stay visible (with a "Cancelled" badge and the reason) to people who joined or requested.
+
+### 2.3 Join requests and the waiting list
+Every join request is reviewed; nobody joins instantly (D7).
+- **Before the start date**, requests form the **waiting list** (D14). The admin can review them any time before the start.
+- **At the start**, approved waiting-list people become volunteers; unreviewed ones stay "under review". Everyone on the waiting list gets an email + push + in-app notification that the program is starting.
+- **After the start**, requests are reviewed the same way.
+- **Review screen** per request: volunteer profile, the documents they attached (D8), meeting status (D9), Approve / Decline. Approving is blocked when the volunteer limit is reached (D17).
+- Withdrawn and declined requests are **kept** (never deleted), so interest in programs and the organization can be reported.
+
+### 2.4 Meetings with volunteers (D9)
+For programs that require a meeting:
+- The admin syncs with **Google Calendar**, then from a request clicks **"Offer times"**. The volunteer receives the available slots **by email / on the web** and picks one.
+- The meeting is then scheduled and the **link is shared with everyone involved**.
+- The app only shows the status: *being scheduled* → *date, time, "Join meeting"* → after the slot, *"Meeting held · waiting for the organizer's decision"*.
+- ❓ What happens to a missed meeting: reschedule (the card goes back to "being scheduled") or decline?
+
+### 2.5 Program content for participants (D11, D12)
+Only **approved** volunteers see these in the app (including approved waiting-list people before the start).
+- **Updates** (broadcasts): title, text, **at most one image and one link**.
+  - Posting one sends a push notification. Volunteers can't reply.
+  - **Pin to top** when posting, or Pin / Unpin from the update's menu. **Max 3 pinned** per program (pinning a 4th unpins the oldest). Optional **"Pin until"** date. Pinning does **not** re-send a push.
+- **Events:** title, description, start/end, in person (address → "Directions" in the app) or online (meeting link → "Join online"). Informational only, **no RSVP**. Reminders are sent before each event (default: a day and an hour before).
+- **Resources:** files (PDF, images, documents) and links, each with a title and an optional description.
+
+### 2.6 Recording volunteer impact (D20)
+- **Attendance:** after each event or session, tick who attended (with a bulk "mark all present"). Hours come from the attended events' length.
+- **Contributions:** per volunteer, enter amounts against each measurable goal (e.g. *Amaka: 10 trees*), or one value applied to all attendees. A goal's progress = the sum of contributions.
+- Mark a goal **achieved** (simple goals) or let measurable goals complete when the target is reached.
+- **Top Volunteer:** mark standout volunteers in a program (any number, optional note). It shows as a badge on the volunteer's profile in the app.
+- Corrections are allowed until N days after the program ends ❓ (N to be decided). Then the impact record is final, and certificates use it.
+
+### 2.7 Ratings received (D15)
+- Read-only: the program's average, the count, and **private comments** from volunteers who completed it.
+- The organization's overall rating = all ratings of all its programs combined (weighted).
+- Rating **per cause** (e.g. "4.5 on Women Empowerment") = the ratings of its programs tagged with that cause.
+
+### 2.8 Sharing (D19)
+- Share a program to LinkedIn (tracked link).
+- Share a **rating / impact card**: a generated image such as "★ 4.5 on Women Empowerment · 1,200 volunteers".
+- Stats: shares, clicks, sign-ups and joins that came through shared links, per program.
+
+---
+
+## 3. iVoluntia super admin
+
+- **Lookups:** countries / states / cities (D: countries come from an endpoint), interests (causes), skills, **qualification types** (D8), **upload rules** (allowed file types + max size, D8), **impact metrics** (D20).
+- **Badge catalogue** (D20): one fixed list for everyone. Each badge has a name, description, image, category (milestone, hours, impact, cause, recruiter, donor, recognition), rule + threshold, and active / inactive. Badges are awarded automatically by the system; organizations can't create badges.
+- **Reports** (D13): queue of organization reports from volunteers (reason, details, reporter, date). Reports are reviewed by the iVoluntia team, not by the reported organization. One open report per volunteer per organization.
+- **Ratings moderation** (D15): see comments; the ability to hide abusive ones ❓.
+- Organizations: verification (the `verified` flag), suspension.
+
+---
+
+## 4. Public web pages (no login) (D19)
+
+These are the pages that shared links open. Each needs **Open Graph tags** (`og:title`, `og:description`, `og:image` 1200×627, `og:url`) so LinkedIn shows a preview card, plus "Open in the app" / "Get the app" buttons.
+- `/programs/{id}`: program summary.
+- `/badges/{shareId}` and `/certificates/{shareId}`: only exist once the volunteer shares them (share token, not the raw id); respect the volunteer's profile visibility.
+- `/organizations/{id}/impact`: rating and impact card.
+- Shared links carry `?ref=<token>`. Sign-ups and joins that follow are credited to the sharer (this feeds the "Recruiter" badge).
+- **Later:**
+  - Host `apple-app-site-association` and `assetlinks.json`, so shared links open the app directly when it's installed.
+  - LinkedIn **"Add to profile"** button on certificate pages.
+
+---
+
+## 5. Open questions (portal)
+1. Portal URL / domain (needed by the app).
+2. Missed meetings: reschedule or decline?
+3. Impact corrections window (N days after the program ends).
+4. Hiding abusive rating comments.
