@@ -61,6 +61,8 @@ Endpoints: `POST /api/auth/login`, `/register`, `/social` (Google, Apple), `/otp
 - `acceptsDonations`, `donationGoal?`, `donationRaised?` (D11).
 - `requiredQualifications[]` (D8), `requiresMeeting` (D9), `maxVolunteers?` (D17), `participantsCount` (approved only).
 - `averageRating?`, `ratingsCount` (D15); `closure? { kind: goals_achieved | ended_early | cancelled, reason?, at }` (D16).
+- `coverImageUrl` (first photo) and `images[]` (1–5 highlight photos, ordered) (D22).
+- `isPromoted`: true while a paid boost is live (D23). The Home feed returns promoted programs **first** (ongoing/upcoming only).
 
 ## 6. Participation: join, waiting list, withdraw (D7, D14, D17)
 - `POST /api/programs/{id}/participations { qualificationIds }` → Program with `myParticipation.status = pending`.
@@ -124,6 +126,18 @@ All return 403 `not_participant` unless the caller's participation is `approved`
 - `POST /api/share-links { targetType: program | badge | certificate | organizationImpact, targetId, channel: linkedin | other }` → `{ url }`.
   - The URL is public and has a unique `ref` token per sharer.
 - Track `share_created`, `link_clicked`, `signed_up_via_ref`, `joined_via_ref`; stats per program, organization and volunteer.
+
+## 12b. Boosts (D23, web portal only)
+Not called by the mobile app; the app only reads `program.isPromoted`.
+- `GET /api/boost-packages` → `{ id, name, platforms[]: linkedin | facebook | instagram | whatsapp, durationDays, estimatedReach, price: Money, isPopular }`.
+- `POST /api/programs/{id}/boosts { packageId, headline, text, imageUrl? }` → boost `{ id, status: awaiting_payment, ... }`.
+  - Errors: 409 `program_not_boostable` (draft / ended / cancelled) · 409 `boost_already_active` ❓.
+- Payment: Paystack initialise and verify (same pattern as donations); webhook moves the boost to `in_review`.
+- `GET /api/programs/{id}/boosts` · `GET /api/boosts/{id}` (status timeline + results) · `POST /api/boosts/{id}/cancel` (before live) ❓ refunds.
+- Super admin: `POST /api/admin/boosts/{id}/approve` · `/reject { reason }` (refund) · `/results` (per platform: impressions, reach, clicks).
+- Boost links use the share-link tracking (§12) with `channel = boost_<platform>`, so sign-ups and joins are attributed to the boost.
+- **Status:** `awaiting_payment → in_review → live → ended`, or `rejected` / `cancelled`. `program.isPromoted = true` only while `live`.
+- **Background job:** start and end boosts on their dates; stop a live boost if its program is cancelled or completed.
 
 ## 13. Donations (Flow 6, not designed yet)
 - Paystack, mocked in the app for now (D5). Available on donation programs and on volunteer programs with `acceptsDonations`.

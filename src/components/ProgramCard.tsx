@@ -1,13 +1,14 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { radii, sizes, spacing } from '@/theme';
 import type { ProgramSummary } from '@/types';
 import { formatDateRange, formatLocation, formatShortDate } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
 import { participationBadge } from '@/utils/participation';
 import { Card } from './Card';
 import { Pill } from './Chip';
+import { ImageGallery } from './ImageGallery';
 import { Icon } from './icons/Icon';
 import { Text } from './Text';
 
@@ -29,11 +30,11 @@ export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggl
   const badgeDate = showParticipationDate && mine ? (mine.status === 'approved' ? mine.joinedAt : mine.requestedAt) : undefined;
   const unread = program.unreadUpdatesCount;
   return (
-    <Card onPress={onPress} padding={11} accessibilityLabel={`${program.title}, by ${program.organization.name}${badge ? `, ${badge.label}` : ''}${unread ? `, ${unread} new updates` : ''}`}
+    <Card onPress={onPress} padding={11} accessibilityLabel={`${program.isPromoted ? 'Promoted. ' : ''}${program.title}, by ${program.organization.name}${badge ? `, ${badge.label}` : ''}${unread ? `, ${unread} new updates` : ''}`}
     >
       <View style={styles.content}>
-        <View>
-          <Image source={imageSource(program.coverImageUrl)} style={styles.cover} contentFit="cover" transition={200} />
+        {/* Swipeable highlight photos (decision 22); badges sit on top. */}
+        <ImageGallery images={program.images.length ? program.images : [program.coverImageUrl]} height={sizes.cardImage}>
           {badge && (
             <View style={styles.badge}>
               <Pill label={badgeDate ? `${badge.label} · ${formatShortDate(badgeDate)}` : badge.label} tone={badge.tone} />
@@ -44,7 +45,15 @@ export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggl
               <Pill label={`${unread} new`} tone="primary" />
             </View>
           )}
-        </View>
+        </ImageGallery>
+        {program.isPromoted && (
+          <View style={styles.meta} accessibilityLabel="Promoted program">
+            <Icon name="star" size={14} color="primary" />
+            <Text variant="labelSmall" color="primary">
+              Promoted
+            </Text>
+          </View>
+        )}
         <Text variant="title">{program.title}</Text>
 
         <View style={styles.rowBetween}>
@@ -97,7 +106,6 @@ export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggl
 
 const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingTop: 6 },
-  cover: { height: sizes.cardImage, width: '100%', borderRadius: 6.5, backgroundColor: colors.imagePlaceholder },
   badge: { position: 'absolute', top: spacing.sm, left: spacing.sm },
   unread: { position: 'absolute', top: spacing.sm, right: spacing.sm },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },

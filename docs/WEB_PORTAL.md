@@ -31,7 +31,7 @@ Shown in the app on **Organization details**:
 
 ### 2.2 Creating and managing programs
 **Create / edit form**
-- Title, description, cover image, start and end dates, optional daily schedule ("9:00 AM – 4:00 PM"), location (country / state / city / address) or remote, interests (causes), skills required, directions, preparations checklist.
+- Title, description, **highlight photos: 1–5 images** (drag to reorder; the first is the cover) (D22), start and end dates, optional daily schedule ("9:00 AM – 4:00 PM"), location (country / state / city / address) or remote, interests (causes), skills required, directions, preparations checklist.
 - **Kind:** volunteer program or donation program. A volunteer program can **also accept donations** (checkbox + donation goal amount) (D11).
 - **Goals** (D11, D16, D20): a list of goals. Each goal is either:
   - *simple* (e.g. "Raise awareness"): just a status, or
@@ -90,7 +90,25 @@ Only **approved** volunteers see these in the app (including approved waiting-li
 - The organization's overall rating = all ratings of all its programs combined (weighted).
 - Rating **per cause** (e.g. "4.5 on Women Empowerment") = the ratings of its programs tagged with that cause.
 
-### 2.8 Sharing (D19)
+### 2.8 Boosting a program (paid, D23)
+Organizations pay iVoluntia to promote a program with **paid posts on LinkedIn, Facebook, Instagram and WhatsApp**. iVoluntia creates and runs the posts; the price includes iVoluntia's fee.
+
+**Pages (follow the portal's design system: same cards, buttons, steps as the program forms)**
+1. **Boost entry point:** a "Boost program" button on a published program that hasn't ended (program list row menu + program page header).
+2. **Choose a package:** cards for each package (e.g. Basic / Standard / Premium) showing platforms (logos), duration, estimated reach, price (fee included), "Most popular" highlight. One selected at a time; "Continue".
+3. **Preview the posts:** a mock-up of the post per platform (program cover photo, title, short text, "Volunteer now" / "Learn more" button, the program's public link). Editable headline and text (character limits per platform); optional pick of which highlight photo to use.
+4. **Review & pay:** summary (program, package, platforms, dates, price breakdown: package price incl. iVoluntia fee, VAT ❓), Pay with Paystack. Terms checkbox (ad content rules, no refunds once live).
+5. **Status:** a boost timeline: *Paid → In review → Live (start–end dates) → Ended*, or *Rejected* (with the reason; full refund). Cancel is possible before it goes live ❓ refund rules.
+6. **Results:** per platform: impressions / reach, clicks, and **sign-ups and join requests that came through the boost links** (tracked like shared links, D19). Downloadable report.
+7. **Boost history:** all boosts for the organization, with spend and results; invoices / receipts.
+
+**Rules**
+- Only published programs that haven't ended can be boosted; one active boost per program at a time ❓.
+- iVoluntia reviews the post content before it goes live.
+- While a boost is live, the app shows the program as **"Promoted"** and features it at the top of Home (D23).
+- If the program is cancelled while a boost is live, the boost stops ❓ refund of the unused part.
+
+### 2.9 Sharing (D19)
 - Share a program to LinkedIn (tracked link).
 - Share a **rating / impact card**: a generated image such as "★ 4.5 on Women Empowerment · 1,200 volunteers".
 - Stats: shares, clicks, sign-ups and joins that came through shared links, per program.
@@ -101,6 +119,8 @@ Only **approved** volunteers see these in the app (including approved waiting-li
 
 - **Lookups:** countries / states / cities (D: countries come from an endpoint), interests (causes), skills, **qualification types** (D8), **upload rules** (allowed file types + max size, D8), **impact metrics** (D20).
 - **Badge catalogue** (D20): one fixed list for everyone. Each badge has a name, description, image, category (milestone, hours, impact, cause, recruiter, donor, recognition), rule + threshold, and active / inactive. Badges are awarded automatically by the system; organizations can't create badges.
+- **Boost packages** (D23): create and edit packages (name, platforms, duration, estimated reach, price, iVoluntia fee share, active / inactive, "most popular").
+- **Boost review queue** (D23): approve or reject boost posts (reason required; rejection refunds), mark live and ended, enter or import results from each ad platform.
 - **Impact correction reviews** (D21): queue of changes requested more than 30 days after a program ended (volunteer, program, before → after, reason, requested by); approve or reject; the organization is told the outcome.
 - **Reports** (D13): queue of organization reports from volunteers (reason, details, reporter, date). Reports are reviewed by the iVoluntia team, not by the reported organization. One open report per volunteer per organization.
 - **Ratings** (D15, D21): the team can read all ratings and comments. Comments **can't be hidden** by anyone.
@@ -123,3 +143,5 @@ These are the pages that shared links open. Each needs **Open Graph tags** (`og:
 
 ## 5. Open questions (portal)
 1. Portal URL / domain (needed by the app).
+2. Boosts: VAT on the price, refunds when cancelled before going live or when a program is cancelled mid-boost, one active boost per program?
+3. Boosts on WhatsApp: WhatsApp has no "paid post" as such; options are Click-to-WhatsApp ads (run through Meta Ads) or broadcasts via the WhatsApp Business API to opted-in contacts. Which one?

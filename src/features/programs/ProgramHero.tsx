@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { AvatarStack, Icon, Pill, RatingSummary, Text, type PillTone } from '@/components';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { AvatarStack, Icon, ImageGallery, PhotoViewer, Pill, RatingSummary, Text, type PillTone } from '@/components';
+import { sizes, spacing } from '@/theme';
 import type { Program } from '@/types';
 import { formatDate, formatDateRange, formatLocation, formatShortDate } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
@@ -24,9 +25,16 @@ const joinedLabel = (n: number) => (n === 0 ? 'Be the first to join' : n < 10 ? 
  */
 export function ProgramHero({ program, onPressVolunteers }: { program: Program; onPressVolunteers: () => void }) {
   const status = STATUS[program.status];
+  /** Index of the photo open in the full-screen viewer. */
+  const [viewer, setViewer] = useState<number | null>(null);
   return (
     <View style={styles.wrap}>
-      <Image source={imageSource(program.coverImageUrl)} style={styles.cover} contentFit="cover" transition={200} />
+      <ImageGallery
+        images={program.images.length ? program.images : [program.coverImageUrl]}
+        height={sizes.heroImage}
+        onPressImage={(i) => setViewer(i)}
+      />
+      <PhotoViewer images={program.images} startIndex={viewer ?? 0} visible={viewer !== null} onClose={() => setViewer(null)} />
 
       <View style={styles.titleBlock}>
         <Text variant="title">{program.title}</Text>
@@ -136,7 +144,6 @@ function ParticipationLine({ program }: { program: Program }) {
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
-  cover: { height: sizes.heroImage, width: '100%', borderRadius: radii.sm, backgroundColor: colors.imagePlaceholder },
   titleBlock: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

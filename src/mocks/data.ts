@@ -128,6 +128,11 @@ const avatars = [img('avatar1'), img('avatar1'), img('avatar2'), img('avatar3')]
 const lorem =
   'Lorem ipsum urna integer suspendisse fames egestas dignissim accumsan nisl cras feugiat in mattis elit felis nullam porta orci odio.';
 
+
+const PHOTOS = ['programHealth', 'programWater', 'programTrees', 'programBooks'] as const;
+/** Mock highlight photos: the cover first, then the other sample photos (decision 22). */
+const gallery = (cover: (typeof PHOTOS)[number]) => [cover, ...PHOTOS.filter((x) => x !== cover)].map((k) => img(k));
+
 export const mockPrograms: Program[] = [
   {
     id: 'prg-vaccine',
@@ -135,6 +140,8 @@ export const mockPrograms: Program[] = [
     title: 'Global Health: Accelerating Vaccine Equity Initiative',
     organization: orgRef('org-gates'),
     coverImageUrl: img('programHealth'),
+    images: gallery('programHealth'),
+    isPromoted: false,
     startDate: '2026-07-30T09:00:00Z',
     endDate: '2026-08-20T16:00:00Z',
     schedule: '9:00 AM - 4:00 PM',
@@ -168,6 +175,8 @@ export const mockPrograms: Program[] = [
     title: 'Clean Water for Rural Communities',
     organization: orgRef('org-hopespring'),
     coverImageUrl: img('programWater'),
+    images: gallery('programWater'),
+    isPromoted: false,
     startDate: '2026-07-30T09:00:00Z',
     endDate: '2026-08-20T16:00:00Z',
     location: { country: 'Nigeria', state: 'Oyo', city: 'Oyo' },
@@ -198,6 +207,8 @@ export const mockPrograms: Program[] = [
     title: 'Greening the Future: Community Tree Planting Drive',
     organization: orgRef('org-greenearth'),
     coverImageUrl: img('programTrees'),
+    images: gallery('programTrees'),
+    isPromoted: false,
     startDate: '2026-09-06T08:00:00Z',
     endDate: '2026-09-06T14:00:00Z',
     schedule: '8:00 AM - 2:00 PM',
@@ -231,6 +242,8 @@ export const mockPrograms: Program[] = [
     title: 'Books for Change: Volunteer Tutoring and Mentorship Program',
     organization: orgRef('org-gates'),
     coverImageUrl: img('programBooks'),
+    images: gallery('programBooks'),
+    isPromoted: false,
     startDate: '2026-05-01T09:00:00Z',
     endDate: '2026-06-30T16:00:00Z',
     location: { country: 'Nigeria', state: 'Lagos', city: 'Lagos' },
@@ -315,6 +328,8 @@ EXTRA.forEach((x, i) => {
     title: x.title,
     organization: orgRef(x.org),
     coverImageUrl: img(x.image),
+    images: gallery(x.image as (typeof PHOTOS)[number]),
+    isPromoted: false,
     startDate: at(s),
     endDate: at(e, 16),
     status: statusFor(s, e),
@@ -359,6 +374,14 @@ const walk = mockPrograms.find((x) => x.id === 'prg-extra-8')!;
 walk.maxVolunteers = walk.participantsCount;
 // Books for Change: every goal was achieved before the planned end date.
 mockPrograms.find((x) => x.id === 'prg-books')!.closure = { kind: 'goals_achieved', at: at(-14) };
+// Boosted by their organizations (decision 23): "Promoted" + top of Home.
+mockPrograms.find((x) => x.id === 'prg-trees')!.isPromoted = true;
+mockPrograms.find((x) => x.id === 'prg-extra-1')!.isPromoted = true;
+// Books for Change has just 2 photos; Food Bank has a single photo (no swiping).
+const books = mockPrograms.find((x) => x.id === 'prg-books')!;
+books.images = books.images.slice(0, 2);
+const food = mockPrograms.find((x) => x.id === 'prg-extra-4')!;
+food.images = food.images.slice(0, 1);
 // Beach Clean-up: ended early (unsafe beach); one goal achieved, one closed (decision 16).
 const beach = mockPrograms.find((x) => x.id === 'prg-extra-3')!;
 beach.status = 'completed';

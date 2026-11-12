@@ -31,3 +31,5 @@ export { AuthHeading, TextLink, PromptLink, OrDivider, SocialButton, PagerDots, 
 export { RatingStars, RatingSummary, MIN_RATINGS } from './RatingStars';
 export { ProgressBar } from './ProgressBar';
 export { TabBar, type TabOption } from './TabBar';
+export { ImageGallery, MAX_PROGRAM_IMAGES } from './ImageGallery';
+export { PhotoViewer } from './PhotoViewer';

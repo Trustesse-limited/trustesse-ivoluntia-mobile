@@ -47,10 +47,11 @@ const matches = (p: Program, f: ProgramFilters) => {
   return true;
 };
 
-/** Active and upcoming first (soonest first), completed last. */
+/** Promoted (boosted) first (decision 23), then active and upcoming (soonest first), completed last. */
 const sortOrder = (a: Program, b: Program) => {
   const done = (p: Program) => (p.status === 'completed' ? 1 : 0);
-  return done(a) - done(b) || new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+  const promoted = (p: Program) => (p.isPromoted && p.status !== 'completed' ? 0 : 1);
+  return promoted(a) - promoted(b) || done(a) - done(b) || new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
 };
 
 export function getPrograms(filters: ProgramFilters = {}, { page = 1, pageSize = 5 }: PageParams = {}): Promise<Paginated<Program>> {

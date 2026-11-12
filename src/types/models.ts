@@ -138,7 +138,12 @@ export interface Program {
   kind: ProgramKind;
   title: string;
   organization: Pick<Organization, 'id' | 'name' | 'logoUrl'>;
+  /** First photo; used for thumbnails and share previews. */
   coverImageUrl?: string;
+  /** 1–5 highlight photos, swipeable (decision 22). The first is the cover. */
+  images: string[];
+  /** A paid boost is running (decision 23): "Promoted" label + featured at the top of Home. */
+  isPromoted: boolean;
   startDate: ISODate;
   endDate: ISODate;
   /** Optional daily schedule, e.g. "9:00 AM - 4:00 PM". */
@@ -181,7 +186,7 @@ export type Opportunity = Program;
 
 export type ProgramSummary = Pick<
   Program,
-  'id' | 'kind' | 'title' | 'organization' | 'coverImageUrl' | 'startDate' | 'endDate' | 'location' | 'status' | 'isFavourite' | 'unreadUpdatesCount'
+  'id' | 'kind' | 'title' | 'organization' | 'coverImageUrl' | 'images' | 'isPromoted' | 'startDate' | 'endDate' | 'location' | 'status' | 'isFavourite' | 'unreadUpdatesCount'
 > & {
   /** Status and dates, so lists can show a "Joined" / "Under review" badge. */
   myParticipation?: Pick<Participation, 'status' | 'requestedAt' | 'joinedAt'>;
