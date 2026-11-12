@@ -7,6 +7,8 @@ export * as participationService from './participation';
 export * as qualificationService from './qualifications';
 export * as programContentService from './programContent';
 export * as organizationService from './organizations';
+export * as sharingService from './sharing';
+export type { ShareTarget } from './sharing';
 export type { Country } from './lookups';
 export { MOCK_OTP, OTP_LENGTH, type OtpPurpose } from './auth';
 export { setMockFailureRate } from './client';

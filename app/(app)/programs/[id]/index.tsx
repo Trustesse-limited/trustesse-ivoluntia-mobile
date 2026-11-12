@@ -16,6 +16,7 @@ import { JoinDialogs, type JoinStep } from '@/features/programs/JoinDialogs';
 import { ParticipationFooter } from '@/features/programs/ParticipationFooter';
 import { ProgramHero } from '@/features/programs/ProgramHero';
 import { EventsTab } from '@/features/programs/tabs/EventsTab';
+import { ShareSheet } from '@/features/sharing/ShareSheet';
 import { OverviewTab } from '@/features/programs/tabs/OverviewTab';
 import { ResourcesTab } from '@/features/programs/tabs/ResourcesTab';
 import { UpdatesTab } from '@/features/programs/tabs/UpdatesTab';
@@ -43,6 +44,7 @@ export default function ProgramDetails() {
   const withdraw = useWithdraw(id);
   const [joinStep, setJoinStep] = useState<JoinStep>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const startJoin = () => {
     if (!program) return;
@@ -78,9 +80,18 @@ export default function ProgramDetails() {
     </Pressable>
   );
 
+  const headerActions = program && (
+    <View style={styles.headerActions}>
+      <Pressable onPress={() => setShareOpen(true)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Share program">
+        <Icon name="share" color="black" />
+      </Pressable>
+      {heart}
+    </View>
+  );
+
   return (
     <Screen
-      header={<ScreenHeader title="Program Details" back right={heart} />}
+      header={<ScreenHeader title="Program Details" back right={headerActions} />}
       refreshing={query.isRefetching}
       // ['program', id] also covers the tabs' queries (updates, events, resources).
       onRefresh={program ? () => void qc.invalidateQueries({ queryKey: queryKeys.program(id) }) : undefined}
@@ -118,6 +129,13 @@ export default function ProgramDetails() {
 
       {program && (
         <>
+          <ShareSheet
+            visible={shareOpen}
+            onClose={() => setShareOpen(false)}
+            target={{ type: 'program', id: program.id }}
+            title="Share program"
+            message={shareMessage(program)}
+          />
           <JoinDialogs program={program} step={joinStep} onClose={() => setJoinStep(null)} onConfirm={confirmJoin} confirming={join.isPending} />
           <Dialog
             visible={cancelOpen}
@@ -137,6 +155,14 @@ export default function ProgramDetails() {
       )}
     </Screen>
   );
+}
+
+/** The text that goes with a shared program link (decision 19). */
+function shareMessage(p: Program) {
+  const joined = p.myParticipation?.status === 'approved' || p.myParticipation?.status === 'completed';
+  return joined
+    ? `I’m volunteering with ${p.organization.name} on “${p.title}”. Join me on iVoluntia!`
+    : `Check out “${p.title}” by ${p.organization.name} on iVoluntia. Volunteers wanted!`;
 }
 
 /** Why a program ended before its end date, or was cancelled (decision 16). */
@@ -177,4 +203,5 @@ function DetailsSkeleton() {
 const styles = StyleSheet.create({
   content: { paddingTop: spacing.xl },
   sections: { gap: spacing.lg },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
 });

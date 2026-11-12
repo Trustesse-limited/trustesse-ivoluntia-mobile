@@ -233,6 +233,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | 16 | **How programs end.** On the **end date**, or **automatically when every goal is marked achieved**, or when the **admin marks it completed**. If the admin completes it while goals are unmet, those goals become **Closed** (grey, shows the progress reached, **not counted as achieved** in totals or impact) and the program ends. Ending **before the end date** without all goals met (or with no goals) requires a **reason**, and everyone involved gets a regretful notice with it. **Cancelled** programs also need a reason; everyone involved is notified; they stay visible to those people (My Programs, "Cancelled" badge) but leave the Home feed. App: banner on details ("Completed early 🎉" / "This program ended early on … + reason" / "Cancelled on … + reason"). When a program ends, its approved volunteers become **completed** (can rate, get certificates) |
 | 17 | **Optional volunteer limit** set by the admin when creating a program (checkbox + number; unchecked = no limit). Only approved volunteers count. App: "6 of 40 spots left" on details; when full, a disabled **"Program full"** button. Joining stays open at any time until the program ends (no registration close date) |
 | 18 | **Activity vs My Programs.** **Activity** tab = what I'm doing: approved programs (Active / History) + my donations. **My Programs** (More) = everything I'm connected to: joined, waiting list, under review, favourites, not approved |
+| 19 | **LinkedIn sharing (to bring people in).** **Mobile (volunteers):** share a program from Program details (share icon in the header → "Share on LinkedIn" or "More options" = the phone's share menu); share **badges** (and certificates) once the badge system exists. **Web portal (organizations):** share their programs, and share their **rating / impact** (e.g. "We have a 4.5 rating on Women Empowerment"). Every share uses a **tracked public link** to a web page with a LinkedIn preview; clicks, sign-ups and joins through it are credited to the sharer. No LinkedIn SDK or login: LinkedIn's share page + React Native `Share` |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -302,6 +303,11 @@ You said I can improvise these. Each one will match the existing style (same hea
 - [x] Waiting-list wording on button, popups, card badge, details line and footer · [x] "Waiting list" chip in My Programs
 - Mock data: **Food Bank** (waiting list, approved) · **Girls in STEM** and **Elderly Care** (waiting list, under review) · **Community Health Outreach** (started today, under review) · **Youth Digital Skills** (started, joined)
 
+### Decision 19 — Sharing (mobile part) ✅
+- [x] Share icon on Program details → Share sheet: **Share on LinkedIn** (opens LinkedIn's share page with the tracked link) · **More options** (system share menu)
+- [x] Reusable `ShareSheet` (program now; badges / certificates later) · `sharingService.createShareLink` (mocked) · `WEB_BASE_URL` (placeholder `https://ivoluntia.com`, set `EXPO_PUBLIC_WEB_URL`)
+- Previews on LinkedIn only appear once the web pages below exist
+
 ### Extra — My Programs (built early)
 - [x] My Programs screen (`app/(app)/my-programs.tsx`), reached from the temporary More screen; Flow 9 puts it in the real More menu
 - Mock data: Youth Digital Skills (joined) · Elderly Care (under review) · Beach Clean-up (not approved) · Vaccine Equity + Food Bank (favourites)
@@ -336,3 +342,16 @@ Rules that live on the server; the app only displays the result.
 - **Volunteer limit (decision 17):** optional `maxVolunteers`; joins return 409 `program_full` when approved count ≥ limit; approving past the limit is blocked on the web.
 - **Ratings (decision 15):** POST only if the caller's participation is `completed`; one per participation, editable 14 days; send a "Rate your experience" push when a program completes; `program.averageRating/ratingsCount` and `organization.averageRating/ratingsCount` are aggregates of the same ratings (organization = all its programs' ratings combined); comments private.
 - **Reports (decision 13):** go to the iVoluntia team, one open report per volunteer per organization (409 `already_reported`).
+
+### Sharing & LinkedIn (decision 19)
+
+**Web portal**
+- **Public pages** (no login) for shared links: `/programs/{id}`, `/badges/{shareId}`, `/certificates/{shareId}`, `/organizations/{id}/impact`. Each has **Open Graph tags** (`og:title`, `og:description`, `og:image` 1200×627, `og:url`) so LinkedIn shows a preview card, plus "Open in the app / Get the app" buttons.
+- **Organization sharing** (web only): share a program; share a **rating/impact card** generated as an image, e.g. "★ 4.5 on Women Empowerment · 1,200 volunteers". Needs the organization's rating **per cause** = average of all ratings of its programs tagged with that cause (decision 15).
+- Later: **universal links / app links** so a shared link opens the app if installed (needs `apple-app-site-association` and `assetlinks.json` on the website, and `associatedDomains` / intent filters in `app.json`).
+- Later: LinkedIn **"Add to profile"** for certificates (pre-filled certification form via `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=…&organizationName=…&issueYear=…&certUrl=…`).
+
+**API**
+- `POST /api/share-links { targetType: program|badge|certificate|organizationImpact, targetId, channel: linkedin|other }` → `{ url }` with a unique `ref` token per sharer.
+- Track `share_created`, `link_clicked`, `signed_up_via_ref`, `joined_via_ref`; stats per program / organization / volunteer (useful for impact and badges, e.g. "Recruited 5 volunteers").
+- Badge / certificate pages are public **only when the volunteer shares them** (share token, not the raw ID) and respect profile visibility.

@@ -31,3 +31,9 @@ export async function mockRequest<T>(produce: () => T | Promise<T>): Promise<T> 
 
 /** Placeholder for the real API base URL (read from app config later). */
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://api.ivoluntia.com';
+
+/**
+ * Public website (shared links, program pages with LinkedIn previews). Placeholder until
+ * the real domain is confirmed; set EXPO_PUBLIC_WEB_URL to override.
+ */
+export const WEB_BASE_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://ivoluntia.com';
