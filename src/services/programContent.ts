@@ -1,6 +1,6 @@
 /**
  * Program content for joined volunteers: the Updates, Events and Resources tabs (mocked).
- * Planned endpoints (all 403 `not_participant` unless my participation is approved):
+ * Planned endpoints (403 `not_participant` unless my participation is approved, or I donated to a donation program):
  *   GET  /api/programs/{id}/updates?page=&pageSize=   → Paginated<ProgramUpdate> (pinned first, then newest)
  *   POST /api/programs/{id}/updates/read              → 204, marks every update read
  *   GET  /api/programs/{id}/events                    → ProgramEvent[] (by start time)
@@ -11,13 +11,16 @@ import { ApiError, type ID, type Program, type ProgramEvent, type ProgramResourc
 import { mockRequest } from './client';
 import { db, findProgram } from './mockDb';
 
-/** Only approved volunteers see program content (it stays readable after the program ends). */
-export const canSeeProgramContent = (p: Pick<Program, 'myParticipation'>) =>
-  p.myParticipation?.status === 'approved' || p.myParticipation?.status === 'completed';
+/**
+ * Who sees Updates / Resources (and Events): approved volunteers (it stays readable after the
+ * program ends), and on donation programs, anyone who has donated (decision 26).
+ */
+export const canSeeProgramContent = (p: Pick<Program, 'myParticipation' | 'kind' | 'hasDonated'>) =>
+  p.myParticipation?.status === 'approved' || p.myParticipation?.status === 'completed' || (p.kind === 'donation' && p.hasDonated);
 
 function contentFor(programId: ID) {
   const p = findProgram(programId);
-  if (!canSeeProgramContent(p)) throw new ApiError('Only participants can see this.', 403, 'not_participant');
+  if (!canSeeProgramContent(p)) throw new ApiError('Only participants and donors can see this.', 403, 'not_participant');
   return { program: p, content: db.content[programId] };
 }
 

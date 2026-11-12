@@ -160,6 +160,10 @@ export interface Program {
   /** Approved volunteers. */
   participantsCount: number;
   participantAvatars: string[];
+  /** Donation programs: people who gave (shown instead of "already joined", decision 26). */
+  donorsCount: number;
+  /** I've made a successful donation to this program (unlocks Updates / Resources on donation programs). */
+  hasDonated: boolean;
   /** Optional limit set by the admin (decision 17). Only approved volunteers count. */
   maxVolunteers?: number;
   closure?: ProgramClosure;

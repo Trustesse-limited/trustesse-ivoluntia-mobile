@@ -167,6 +167,8 @@ export const mockPrograms: Program[] = [
     requiresMeeting: true,
     acceptsDonations: false,
     unreadUpdatesCount: 0,
+    donorsCount: 0,
+    hasDonated: false,
     isFavourite: true,
   },
   {
@@ -199,6 +201,8 @@ export const mockPrograms: Program[] = [
     donationRaised: { amount: 1_250_000, currency: 'NGN' },
     acceptsDonations: true,
     unreadUpdatesCount: 0,
+    donorsCount: 0,
+    hasDonated: false,
     isFavourite: false,
   },
   {
@@ -234,6 +238,8 @@ export const mockPrograms: Program[] = [
     donationGoal: { amount: 500_000, currency: 'NGN' },
     donationRaised: { amount: 180_000, currency: 'NGN' },
     unreadUpdatesCount: 0,
+    donorsCount: 0,
+    hasDonated: false,
     isFavourite: false,
   },
   {
@@ -264,6 +270,8 @@ export const mockPrograms: Program[] = [
     ratingsCount: 14,
     acceptsDonations: false,
     unreadUpdatesCount: 0,
+    donorsCount: 0,
+    hasDonated: false,
     isFavourite: false,
   },
 ];
@@ -344,6 +352,8 @@ EXTRA.forEach((x, i) => {
     donationGoal: x.kind === 'donation' || x.donations ? { amount: 1_500_000, currency: 'NGN' } : undefined,
     donationRaised: x.kind === 'donation' || x.donations ? { amount: 420_000, currency: 'NGN' } : undefined,
     unreadUpdatesCount: 0,
+    donorsCount: 0,
+    hasDonated: false,
   });
 });
 
@@ -374,6 +384,12 @@ const walk = mockPrograms.find((x) => x.id === 'prg-extra-8')!;
 walk.maxVolunteers = walk.participantsCount;
 // Books for Change: every goal was achieved before the planned end date.
 mockPrograms.find((x) => x.id === 'prg-books')!.closure = { kind: 'goals_achieved', at: at(-14) };
+// Donation programs (decision 26): donors instead of "already joined". I've already given to
+// Clean Water (so its Updates / Resources are open); Flood Relief is still locked until I donate.
+const water = mockPrograms.find((x) => x.id === 'prg-water')!;
+water.donorsCount = 25;
+water.hasDonated = true;
+mockPrograms.find((x) => x.id === 'prg-extra-6')!.donorsCount = 9;
 // Boosting is Release 2 (decision 23): no program is promoted in v1, so `isPromoted` stays false.
 // Books for Change has just 2 photos; Food Bank has a single photo (no swiping).
 const books = mockPrograms.find((x) => x.id === 'prg-books')!;
@@ -419,6 +435,7 @@ const fromStart = (p: Program, days: number, hour: number) => {
 
 /** The same sample content for every program, adjusted to its title and dates. */
 export function mockProgramContent(p: Program): { updates: ProgramUpdate[]; events: ProgramEvent[]; resources: ProgramResource[] } {
+  if (p.kind === 'donation') return donationProgramContent(p);
   const place = p.location.address ?? `${p.location.city}, ${p.location.state}`;
   // Youth Digital Skills (the joined program) starts with two unread updates.
   const unread = p.id === 'prg-extra-2' ? 2 : 0;
@@ -522,8 +539,44 @@ export function mockProgramContent(p: Program): { updates: ProgramUpdate[]; even
   return { updates, events, resources };
 }
 
+/** Donation programs: progress news for donors, no events (decision 26). */
+function donationProgramContent(p: Program): { updates: ProgramUpdate[]; events: ProgramEvent[]; resources: ProgramResource[] } {
+  return {
+    updates: [
+      {
+        id: `${p.id}-du1`,
+        title: '4 of 10 boreholes drilled',
+        body: 'Thanks to your donations, four communities now have clean water close to home. Drilling at the fifth site starts next week.',
+        imageUrl: p.coverImageUrl,
+        pinned: false,
+        postedAt: ago(5),
+        isRead: false,
+      },
+      {
+        id: `${p.id}-du2`,
+        title: 'Where the money goes',
+        body: 'We publish a breakdown of every naira raised. See the budget in Resources.',
+        pinned: true,
+        postedAt: ago(24 * 8),
+        isRead: true,
+      },
+    ],
+    events: [],
+    resources: [
+      {
+        id: `${p.id}-dr1`,
+        kind: 'file',
+        title: 'Project budget',
+        description: 'How donations are spent, site by site.',
+        addedAt: ago(24 * 8),
+        file: { name: 'project-budget.pdf', url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', mimeType: 'application/pdf', sizeBytes: 420_000 },
+      },
+    ],
+  };
+}
+
 for (const p of mockPrograms) {
-  p.unreadUpdatesCount = p.myParticipation?.status === 'approved' ? mockProgramContent(p).updates.filter((u) => !u.isRead).length : 0;
+  p.unreadUpdatesCount = p.myParticipation?.status === 'approved' || (p.kind === 'donation' && p.hasDonated) ? mockProgramContent(p).updates.filter((u) => !u.isRead).length : 0;
 }
 
 // ---------- Joined volunteers (Program details → "10+ already joined") ----------

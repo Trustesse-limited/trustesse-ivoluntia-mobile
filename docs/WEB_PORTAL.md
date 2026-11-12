@@ -66,7 +66,7 @@ For programs that require a meeting:
 - **Missed meetings** (D21): the admin marks the meeting as *missed*. The volunteer sees "You missed the meeting on …" in the app. Nothing happens automatically; the admin then approves, declines, or offers new times (the card goes back to "being scheduled").
 
 ### 2.5 Program content for participants (D11, D12)
-Only **approved** volunteers see these in the app (including approved waiting-list people before the start).
+Only **approved** volunteers see these in the app (including approved waiting-list people before the start). On **donation programs**, **everyone who has donated** sees Updates and Resources (there are no Events), so post progress news there (D26).
 - **Updates** (broadcasts): title, text, **at most one image and one link**.
   - Posting one sends a push notification. Volunteers can't reply.
   - **Pin to top** when posting, or Pin / Unpin from the update's menu. **Max 3 pinned** per program (pinning a 4th unpins the oldest). Optional **"Pin until"** date. Pinning does **not** re-send a push.

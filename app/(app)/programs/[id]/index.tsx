@@ -105,7 +105,7 @@ export default function ProgramDetails() {
             <TabBar options={tabOptions(p)} value={tab} onChange={setTab} />
             {tab === 'overview' && <OverviewTab program={p} />}
             {tab === 'updates' && <UpdatesTab program={p} />}
-            {tab === 'events' && <EventsTab program={p} />}
+            {tab === 'events' && p.kind !== 'donation' && <EventsTab program={p} />}
             {tab === 'resources' && <ResourcesTab program={p} />}
           </View>
         )}
@@ -160,11 +160,12 @@ function ClosureBanner({ program: p }: { program: Program }) {
   return <InfoBanner tone="error" title={`Cancelled on ${on}`} message={c.reason ?? 'The organizer cancelled this program.'} />;
 }
 
+/** Donation programs have no Events tab (nothing to attend, decision 26). */
 function tabOptions(p: Program): TabOption<Tab>[] {
   return [
     { value: 'overview', label: 'Overview' },
     { value: 'updates', label: 'Updates', badge: p.unreadUpdatesCount },
-    { value: 'events', label: 'Events' },
+    ...(p.kind === 'donation' ? [] : [{ value: 'events' as const, label: 'Events' }]),
     { value: 'resources', label: 'Resources' },
   ];
 }

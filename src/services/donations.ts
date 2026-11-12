@@ -63,6 +63,8 @@ export function verifyDonation(reference: string): Promise<Donation> {
       if (d.status === 'successful' && d.program) {
         const p = findProgram(d.program.id);
         p.donationRaised = { amount: (p.donationRaised?.amount ?? 0) + d.amount.amount, currency: 'NGN' };
+        if (!p.hasDonated) p.donorsCount += 1; // first gift from me
+        p.hasDonated = true;
       }
     }
     return d;

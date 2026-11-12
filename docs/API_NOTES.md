@@ -62,6 +62,7 @@ Endpoints: `POST /api/auth/login`, `/register`, `/social` (Google, Apple), `/otp
 - `requiredQualifications[]` (D8), `requiresMeeting` (D9), `maxVolunteers?` (D17), `participantsCount` (approved only).
 - `averageRating?`, `ratingsCount` (D15); `closure? { kind: goals_achieved | ended_early | cancelled, reason?, at }` (D16).
 - `coverImageUrl` (first photo) and `images[]` (1–5 highlight photos, ordered) (D22).
+- `donorsCount` (people with a successful donation) and per-user `hasDonated` (D26). Donation programs show donors instead of `participantsCount`.
 - `isPromoted`: true while a paid boost is live (D23). The Home feed returns promoted programs **first** (ongoing/upcoming only).
 
 ## 6. Participation: join, waiting list, withdraw (D7, D14, D17)
@@ -92,7 +93,7 @@ Endpoints: `POST /api/auth/login`, `/register`, `/social` (Google, Apple), `/otp
 - The app treats a scheduled meeting whose slot has ended as "held".
 
 ## 8. Program content: Updates, Events, Resources (D11, D12)
-All return 403 `not_participant` unless the caller's participation is `approved` or `completed`.
+All return 403 `not_participant` unless the caller's participation is `approved` or `completed`, **or** the program is a donation program and the caller has a successful donation to it (D26). Donation programs have no events.
 - `GET /api/programs/{id}/updates?page=&pageSize=` → `ProgramUpdate { id, title, body, imageUrl?, link? { title, url }, pinned, postedAt, isRead }`, pinned first (newest pin on top), then newest.
 - `POST /api/programs/{id}/updates/read` → 204; marks all read and sets `unreadUpdatesCount = 0`.
 - `GET /api/programs/{id}/events` → `ProgramEvent { id, title, description?, startsAt, endsAt, isOnline, address?, joinUrl?, myAttendance?: attended | missed }`, sorted by start.
@@ -162,7 +163,7 @@ Mocked in the app for v1 (D5); the mock service (`src/services/donations.ts`) be
 | Request approved / declined | The volunteer | push + in-app (+ email ❓) |
 | Meeting offered / scheduled | The volunteer | email (offer), push + in-app (scheduled) |
 | Program starting (start date or "Start now") | Everyone on the waiting list | email + push + in-app |
-| New update posted (not on pin) | Approved volunteers | push + in-app |
+| New update posted (not on pin) | Approved volunteers; **donors** on donation programs (D26) | push + in-app |
 | Event reminder (a day and an hour before) | Approved volunteers | push |
 | Program completed early: all goals achieved | Everyone involved | push + in-app |
 | Program ended early (with reason) / cancelled (with reason) | Everyone involved | email + push + in-app |

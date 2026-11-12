@@ -17,6 +17,8 @@ const STATUS: Record<Program['status'], { label: string; tone: PillTone }> = {
 };
 
 /** "10+ already joined" (Figma rounds down to the nearest 10). */
+/** Donation programs count donors, not volunteers (decision 26). */
+const donorsLabel = (n: number) => (n === 0 ? 'Be the first to donate' : `${n.toLocaleString('en-NG')} donor${n === 1 ? '' : 's'}`);
 const joinedLabel = (n: number) => (n === 0 ? 'Be the first to join' : n < 10 ? `${n} already joined` : `${Math.floor(n / 10) * 10}+ already joined`);
 
 /**
@@ -73,6 +75,9 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
           </Text>
         </View>
         <View style={styles.rowBetween}>
+          {program.kind === 'donation' ? (
+            <AvatarStack uris={program.donorsCount ? program.participantAvatars : []} label={donorsLabel(program.donorsCount)} />
+          ) : (
           <Pressable
             onPress={onPressVolunteers}
             disabled={program.participantsCount === 0}
@@ -82,6 +87,7 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
           >
             <AvatarStack uris={program.participantsCount ? program.participantAvatars : []} label={joinedLabel(program.participantsCount)} />
           </Pressable>
+          )}
           <Pill label={status.label} tone={status.tone} onSurface="grey" />
         </View>
         <SpotsLine program={program} />
