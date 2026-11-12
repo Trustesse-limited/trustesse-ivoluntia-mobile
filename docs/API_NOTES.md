@@ -118,7 +118,7 @@ All return 403 `not_participant` unless the caller's participation is `approved`
 - `GET /api/me/badges` → every catalogue badge `{ id, name, description, category, imageUrl?, earnedAt? | progress? { current, target } }`.
 - Certificates: list, details, download (Flow 10) ❓ routes.
 - Hours = the length of the events the volunteer attended (attendance is marked by the admin). A goal's `current` = the sum of contributions.
-- **Corrections after the program ends** (D21): require a `reason`; write an audit record `{ participationId, field, before, after, reason, changedBy, changedAt }`; notify the volunteer; re-issue the certificate and re-run the badge engine. ❓ Super-admin approval after a set period.
+- **Corrections after the program ends** (D21): require a `reason`; write an audit record `{ participationId, field, before, after, reason, changedBy, changedAt }`; notify the volunteer; re-issue the certificate and re-run the badge engine. **More than 30 days after the program ends**, the change is stored as a correction request (`pending_review`) and only applies once the iVoluntia team approves it.
 
 ## 12. Sharing (D19)
 - `POST /api/share-links { targetType: program | badge | certificate | organizationImpact, targetId, channel: linkedin | other }` → `{ url }`.

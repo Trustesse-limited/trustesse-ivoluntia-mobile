@@ -83,7 +83,7 @@ Only **approved** volunteers see these in the app (including approved waiting-li
   - every change is kept in an **audit trail** (who, when, before → after), visible to the iVoluntia team;
   - the volunteer is **notified** of the change;
   - a certificate already issued is **re-issued** with the new figures, and badges are re-checked.
-  - ❓ Should changes after some period (e.g. 30 days) need super-admin approval?
+  - **More than 30 days after the program ends**, a change is only a **request**: it goes to the iVoluntia team for **review** (approve / reject) before it applies.
 
 ### 2.7 Ratings received (D15)
 - Read-only: the program's average, the count, and **private comments** from volunteers who completed it.
@@ -101,6 +101,7 @@ Only **approved** volunteers see these in the app (including approved waiting-li
 
 - **Lookups:** countries / states / cities (D: countries come from an endpoint), interests (causes), skills, **qualification types** (D8), **upload rules** (allowed file types + max size, D8), **impact metrics** (D20).
 - **Badge catalogue** (D20): one fixed list for everyone. Each badge has a name, description, image, category (milestone, hours, impact, cause, recruiter, donor, recognition), rule + threshold, and active / inactive. Badges are awarded automatically by the system; organizations can't create badges.
+- **Impact correction reviews** (D21): queue of changes requested more than 30 days after a program ended (volunteer, program, before → after, reason, requested by); approve or reject; the organization is told the outcome.
 - **Reports** (D13): queue of organization reports from volunteers (reason, details, reporter, date). Reports are reviewed by the iVoluntia team, not by the reported organization. One open report per volunteer per organization.
 - **Ratings** (D15, D21): the team can read all ratings and comments. Comments **can't be hidden** by anyone.
 - Organizations: verification (the `verified` flag), suspension.
@@ -122,4 +123,3 @@ These are the pages that shared links open. Each needs **Open Graph tags** (`og:
 
 ## 5. Open questions (portal)
 1. Portal URL / domain (needed by the app).
-2. Impact corrections: should changes after a certain period need super-admin approval?
