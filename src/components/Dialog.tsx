@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { colors, radii, shadows, sizes, spacing } from '@/theme';
 import { Button, type ButtonVariant } from './Button';
-import { Icon } from './icons/Icon';
+import { Icon, type IconName } from './icons/Icon';
+import type { ColorToken } from '@/theme';
 import { Text } from './Text';
 
 export interface DialogAction {
@@ -23,6 +24,8 @@ export interface DialogProps {
   actions: DialogAction[];
   /** Tapping the backdrop closes it (default true). */
   dismissable?: boolean;
+  /** Icon above the title, e.g. the red log-out icon (Figma 4987:8272). */
+  icon?: { name: IconName; color: ColorToken };
 }
 
 /**
@@ -30,13 +33,14 @@ export interface DialogProps {
  * centred 18px semibold title, italic grey message, then buttons.
  * Implemented with RN's built-in <Modal>, so no extra library is needed.
  */
-export function Dialog({ visible, onClose, title, message, success, actions, dismissable = true }: DialogProps) {
+export function Dialog({ visible, onClose, title, message, success, actions, dismissable = true, icon }: DialogProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <Pressable style={styles.backdrop} onPress={dismissable ? onClose : undefined} accessibilityLabel="Close dialog">
         {/* Inner Pressable stops taps on the card from closing the dialog. */}
         <Pressable style={styles.card} onPress={() => {}} accessibilityViewIsModal>
           {success && <Icon name="check-circle" size={56} color="success" style={styles.icon} />}
+          {icon && !success && <Icon name={icon.name} size={40} color={icon.color} style={styles.icon} />}
           <Text variant="titleModal" align="center">
             {title}
           </Text>

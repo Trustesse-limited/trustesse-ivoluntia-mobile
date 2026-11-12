@@ -131,6 +131,9 @@ Organizations pay iVoluntia to promote a program with **paid posts on LinkedIn, 
 - **Boost review queue** (D23, Release 2): approve or reject boost posts (reason required; rejection refunds), mark live and ended, enter or import results from each ad platform.
 - **Impact correction reviews** (D21): queue of changes requested more than 30 days after a program ended (volunteer, program, before → after, reason, requested by); approve or reject; the organization is told the outcome.
 - **Reports** (D13): queue of organization reports from volunteers (reason, details, reporter, date). Reports are reviewed by the iVoluntia team, not by the reported organization. One open report per volunteer per organization.
+- **Help content** (D27): manage **FAQs** (question, answer, category, order) and the **legal documents** (Terms & Conditions, Privacy Policy, Community Guidelines: sections + "last updated"), shown in the app without an app update.
+- **Support inbox** (D27): messages from Contact Support (subject, message, user) and **problem reports** (category, description, app version / device ❓); reply by email; status open / resolved.
+- **Data requests** (D27): "Download My Data" exports (generated and emailed within 48 h) and **account deletions** (what is erased vs kept, e.g. donation records for tax/legal reasons ❓ retention period).
 - **Ratings** (D15, D21): the team can read all ratings and comments. Comments **can't be hidden** by anyone.
 - Organizations: verification (the `verified` flag), suspension.
 

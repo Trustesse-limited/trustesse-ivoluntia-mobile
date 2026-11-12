@@ -1,4 +1,4 @@
-import type { Availability, ID, Money, PaymentMethod, Program, ReportReason, User, WithdrawReason } from './models';
+import type { Availability, ID, Location, Money, PaymentMethod, ProblemCategory, Program, ReportReason, User, WithdrawReason } from './models';
 
 /** Standard paginated list envelope (mirrors the planned ASP.NET Core response). */
 export interface Paginated<T> {
@@ -91,6 +91,31 @@ export interface ChangePasswordRequest {
 }
 
 export type SocialProvider = 'google' | 'apple';
+
+// ---------- More / account (Flow 9) ----------
+
+/** Edit Profile (Figma 4339:1130). Email is read-only here (changing it needs verification). */
+export interface UpdateProfileRequest {
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  location?: Location;
+  bio?: string;
+  /** Local file URI of a new photo; becomes a multipart upload on the real API. */
+  avatarUri?: string;
+  interestIds: ID[];
+  skillIds: ID[];
+}
+
+export interface SupportMessageRequest {
+  subject: string;
+  message: string;
+}
+
+export interface ReportProblemRequest {
+  category: ProblemCategory;
+  description: string;
+}
 
 // ---------- Onboarding payloads ----------
 

@@ -35,6 +35,19 @@ Endpoints: `POST /api/auth/login`, `/register`, `/social` (Google, Apple), `/otp
 `PATCH /api/me` (bio data, location, bio) · `PUT /api/me/interests { ids }` · `PUT /api/me/skills { ids }` · `POST /api/me/avatar` (multipart) · `POST /api/me/onboarding/complete`.
 - Each onboarding step saves as it goes.
 
+## 2b. Settings, security, support (D27)
+- `PUT /api/me/profile { firstName, lastName, phone?, location?, bio?, interestIds, skillIds }` (Edit Profile; email is not editable here) · avatar via `POST /api/me/avatar`.
+- `GET` / `PATCH /api/me/preferences` → `UserPreferences { darkMode, emailNotifications, pushNotifications, smsNotifications, language, locationPreference: nearby | any | remote, showDonationPrograms, showVolunteerPrograms }`.
+  - **The Home feed honours** `showDonationPrograms` / `showVolunteerPrograms` (and, server-side, `locationPreference`: nearby = the user's state ❓ radius).
+  - Notification sending honours the email / push / SMS switches.
+- `GET` / `PATCH /api/me/privacy` → `PrivacySettings { profileVisibility: public | volunteers | private, twoFactorEnabled, showJoinedPrograms, shareActivityProgress }`.
+  - `profileVisibility` and `showJoinedPrograms` decide what other volunteers see (e.g. the joined-volunteers list, shared badge pages).
+  - ❓ Turning 2FA on: confirm with an OTP first? Login then asks for an OTP when 2FA is on.
+- `POST /api/me/password { currentPassword, newPassword }` → 204. Errors: 400 `wrong_password` · 422 `weak_password`. Revoke other sessions' refresh tokens.
+- `POST /api/me/data-export` → 202; email a download link within 48 hours.
+- `DELETE /api/me` → 204; revoke tokens; erase personal data; keep what the law requires (donation records) ❓.
+- `GET /api/faqs` · `POST /api/support/messages { subject, message }` · `POST /api/support/problems { category: bug | account | payment | program | other, description }` · `GET /api/legal/{terms|privacy|guidelines}` → `{ slug, title, updatedAt, sections[] { heading, body } }`.
+
 ## 3. Lookups
 - `GET /api/lookups/countries`, `/countries/{code}/states`, `/countries/{code}/states/{state}/cities`
 - `GET /api/lookups/interests`, `/skills`
@@ -120,7 +133,7 @@ All return 403 `not_participant` unless the caller's participation is `approved`
 - `GET /api/me/impact` → `ImpactStats { programsCount, donationsTotal, certificatesCount, hoursTotal, badgesCount, topVolunteer, totals[] { metric, amount } }`.
 - `GET /api/me/impact/history?page=` → per program: impact record `{ hours, eventsAttended, eventsTotal, contributions[] { goalId, metric, amount }, summary, topVolunteer }`; per donation: amount + program.
 - `GET /api/me/badges` → every catalogue badge `{ id, name, description, category, imageUrl?, earnedAt? | progress? { current, target } }`.
-- Certificates: list, details, download (Flow 10) ❓ routes.
+- `GET /api/me/certificates` · `GET /api/me/certificates/{id}` → `Certificate { id, program, recipientName, hours, issuedAt, previewUrl?, downloadUrl (PDF) }`. The PDF is generated when the program ends (and re-issued after impact corrections, D21).
 - Hours = the length of the events the volunteer attended (attendance is marked by the admin). A goal's `current` = the sum of contributions.
 - **Corrections after the program ends** (D21): require a `reason`; write an audit record `{ participationId, field, before, after, reason, changedBy, changedAt }`; notify the volunteer; re-issue the certificate and re-run the badge engine. **More than 30 days after the program ends**, the change is stored as a correction request (`pending_review`) and only applies once the iVoluntia team approves it.
 

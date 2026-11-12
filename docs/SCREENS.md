@@ -243,6 +243,7 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 | 24 | **Donations (Flow 6).** Donate to a program (donation programs and volunteer programs that accept donations) or to **iVoluntia** (Home header). Preset amounts or a custom amount (minimum **₦100**), optional message to the organization, payment method (Paystack, Bank Transfer, Flutterwave, Interswitch; all mocked in v1). Flow: Continue → "You're almost there… redirecting to <provider>" → **Donation Successful** (Close / View my donations) or **Payment Not Completed** (Close / Try again; not charged). Real payments: the API returns a checkout URL opened in an in-app browser (`expo-web-browser`, to approve then), and the app verifies on return. Ended or cancelled programs: "Donations closed" |
 | 25 | **Availability when joining.** Every join asks **how many hours** the volunteer can give, **per day / week / month / year** (required; at least 1 hour, no more than the hours in that period). So **Join Now always opens the Join Program screen**: availability first, then documents if the program needs them, then the confirm popup. The organizer sees it when reviewing. Also: tapping a preset donation amount **fills the amount box** (one amount, editable) |
 | 26 | **Donation programs and donors.** Donation-only programs show **"25 donors"** instead of "already joined". **Anyone who has donated** to a donation program can see its **Updates and Resources** (no Events tab on donation programs) and gets **push notifications for new updates**; before donating, those tabs say "Make a donation to see updates…". Volunteer programs that also accept donations keep their tabs for approved volunteers only |
+| 27 | **More, profile, settings, impact (Flows 9–10, built from the Figma exports).** More menu: "Favourites" → **My Programs** (D10), **Qualifications** added (D8). **Edit Profile:** one "Full Name" field (first word = first name), **email read-only** (change via support), location as country → state → city. **Preferences** save instantly; **dark mode is saved but applied in a later release**; the **content preference filters the Home feed** (at least one of donation / volunteering stays on). **Security:** 2FA toggle, profile visibility, joined-programs and activity sharing, **Download My Data** (emailed link within 48 h), **Delete Account** (confirm popup improvised; signs out). **Support & Legal:** FAQs (search + expand), Contact Support and Report a Problem forms, Terms / Privacy / Guidelines shown in the app from the API. **My Impact:** tabs **Achievement** (impact totals + badges), **Certification** (certificates), **Activity** (impact history); certificate popup → Preview screen; **Download opens the PDF** (saving files needs `expo-file-system` / `expo-sharing`, not approved yet); Share → LinkedIn sheet |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -331,14 +332,16 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 ### Flow 8 — Activity
 - [ ] 8.1–8.2 My activity · [ ] 8.3–8.6 Activity details · [ ] 8.7 Rate · [ ] Impact report* · [ ] Directions*
 
-### Flow 9 — More
-- [ ] 9.1 More · [ ] 9.2 Profile · [ ] 9.3 Edit profile · [ ] 9.4 Favourites · [ ] 9.5 Preferences · [ ] Language*
-- [ ] 9.6 Security · [ ] 9.7 Change password · [ ] 2FA* · [ ] Privacy*
-- [ ] 9.8 Support & legal · [ ] FAQ* · [ ] Contact* · [ ] Report problem* · [ ] Terms/Privacy*
-- [ ] 9.9 Log out · [ ] 9.10 Delete account · [ ] Account deleted*
+### Flow 9 — More ✅ (decision 27)
+- [x] 9.1 More · [x] 9.2 Profile · [x] 9.3 Edit profile · ~~9.4 Favourites~~ (My Programs, D10) · [x] Qualifications* (D8) · [x] 9.5 Preferences · [ ] Language* (not in v1)
+- [x] 9.6 Security · [x] 9.7 Change password · [x] 2FA toggle* · [x] Privacy settings*
+- [x] 9.8 Support & legal · [x] FAQ* · [x] Contact* · [x] Report problem* · [x] Terms / Privacy / Guidelines*
+- [x] 9.9 Log out · [x] 9.10 Delete account (improvised popup) · [x] Download my data*
+- Mock rules: current password `wrongpass` is rejected; turning both content preferences off keeps the other one on
 
-### Flow 10 — Impact
-- [ ] 10.1 My impact · [ ] Achievements* · [ ] 10.2 Certificates · [ ] 10.3 Certificate · [ ] 10.4 Preview
+### Flow 10 — Impact ✅ (decision 27)
+- [x] 10.1 My impact (Achievement / Certification / Activity) · [x] Badges* · [x] 10.2 Certificates · [x] 10.3 Certificate popup · [x] 10.4 Preview (certificate drawn in the app)
+- Changes vs Figma: Achievement shows impact totals + badges; the history moved to the Activity tab; the certificate is drawn from real data instead of the placeholder drawing
 
 ### Global states
 - [ ] Skeleton loaders · [ ] Empty states · [ ] Error/retry · [ ] Offline banner · [ ] Session expired*

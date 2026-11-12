@@ -55,18 +55,48 @@ export interface User {
   createdAt: ISODate;
 }
 
+/** More → Preferences (Figma 4610:8279). */
 export interface UserPreferences {
+  /** Saved, but dark mode itself comes in a later release (decision 27). */
   darkMode: boolean;
   emailNotifications: boolean;
   pushNotifications: boolean;
+  smsNotifications: boolean;
   language: string; // BCP-47, e.g. "en"
   locationPreference: 'nearby' | 'any' | 'remote';
+  /** Content preference: which program kinds appear on Home. */
+  showDonationPrograms: boolean;
+  showVolunteerPrograms: boolean;
 }
 
+/** More → Security & Privacy (Figma 4686:1220). */
 export interface PrivacySettings {
   profileVisibility: 'public' | 'volunteers' | 'private';
   twoFactorEnabled: boolean;
+  /** Other volunteers can see which programs I've joined. */
+  showJoinedPrograms: boolean;
+  /** My activity progress (hours, badges) can appear to others, e.g. on volunteer lists. */
+  shareActivityProgress: boolean;
 }
+
+export interface Faq {
+  id: ID;
+  question: string;
+  answer: string;
+  category: string;
+}
+
+export type LegalSlug = 'terms' | 'privacy' | 'guidelines';
+
+/** Terms, Privacy Policy, Community Guidelines: managed by the iVoluntia team, shown in the app. */
+export interface LegalDocument {
+  slug: LegalSlug;
+  title: string;
+  updatedAt: ISODate;
+  sections: { heading: string; body: string }[];
+}
+
+export type ProblemCategory = 'bug' | 'account' | 'payment' | 'program' | 'other';
 
 // ---------- Organizations ----------
 
@@ -423,12 +453,27 @@ export interface Badge {
   progress?: { current: number; target: number };
 }
 
+/** Issued when a volunteer completes a program (decisions 16, 20). Figma 10.2–10.4. */
 export interface Certificate {
   id: ID;
   program: ProgramSummary;
+  recipientName: string;
+  /** From the impact record (attended events). */
+  hours: number;
   issuedAt: ISODate;
   previewUrl?: string;
+  /** PDF. */
   downloadUrl?: string;
+}
+
+/** My Impact → history (Figma 3861:1256): one row per program volunteered in or donated to. */
+export interface ImpactHistoryItem {
+  id: ID;
+  kind: 'volunteered' | 'donation';
+  program: Pick<ProgramSummary, 'id' | 'title' | 'organization' | 'coverImageUrl'>;
+  /** "Helped plant 10 trees" / "Contributed ₦5,000 towards boreholes". */
+  summary: string;
+  date: ISODate;
 }
 
 // ---------- Notifications ----------
@@ -465,14 +510,4 @@ export interface OrganizationReport {
   details?: string;
 }
 
-export interface SupportTicket {
-  subject: string;
-  message: string;
-  category?: 'bug' | 'account' | 'payment' | 'other';
-}
-
-export interface Faq {
-  id: ID;
-  question: string;
-  answer: string;
-}
+// Support requests and FAQs: see Faq, SupportMessageRequest, ReportProblemRequest (Flow 9).
