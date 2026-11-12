@@ -204,7 +204,8 @@ export type ParticipationStatus = 'pending' | 'approved' | 'rejected' | 'withdra
  * the app only displays it.
  */
 export interface Meeting {
-  status: 'awaiting_schedule' | 'scheduled' | 'completed';
+  /** `missed` = the admin marked that the volunteer didn't attend; the organizer then decides (no auto action). */
+  status: 'awaiting_schedule' | 'scheduled' | 'completed' | 'missed';
   scheduledAt?: ISODate;
   durationMinutes?: number;
   /** Google Meet (or similar) link, set once scheduled. */

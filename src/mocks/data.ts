@@ -295,7 +295,7 @@ const EXTRA: {
   /** A volunteer program that also accepts donations. */
   donations?: boolean;
 }[] = [
-  { title: 'Community Health Outreach – Ibadan', org: 'org-gates', image: 'programHealth', state: 'Oyo', city: 'Ibadan', interests: ['Health & Wellness'], days: [0, 0] },
+  { title: 'Community Health Outreach – Ibadan', org: 'org-gates', image: 'programHealth', state: 'Oyo', city: 'Ibadan', interests: ['Health & Wellness'], days: [0, 0], meeting: true },
   { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [-3, 5], donations: true },
   { title: 'Beach Clean-up: Elegushi to Lekki', org: 'org-greenearth', image: 'programTrees', state: 'Lagos', city: 'Lekki', interests: ['Environment', 'Climate Change'], days: [-12, 10] },
   { title: 'Food Bank Packing Day', org: 'org-hopespring', image: 'programWater', state: 'FCT - Abuja', city: 'Abuja', interests: ['Food', 'Community Development'], days: [5, 5] },
@@ -339,8 +339,14 @@ const participate = (id: string, p: NonNullable<Program['myParticipation']>) => 
   mockPrograms.find((x) => x.id === id)!.myParticipation = p;
 };
 participate('prg-extra-2', { id: 'part-1', status: 'approved', requestedAt: at(-12), joinedAt: at(-10) });
-// Community Health Outreach (started today): request under review.
-participate('prg-extra-1', { id: 'part-5', status: 'pending', requestedAt: at(0, 8) });
+// Community Health Outreach (started today): request under review; the meeting was missed.
+participate('prg-extra-1', {
+  id: 'part-5',
+  status: 'pending',
+  requestedAt: at(-3),
+  // The admin marked the meeting as missed.
+  meeting: { status: 'missed', scheduledAt: at(-1, 15), durationMinutes: 30 },
+});
 // Food Bank Packing Day (not started): on the waiting list, already approved.
 participate('prg-extra-4', { id: 'part-6', status: 'approved', requestedAt: at(-4), joinedAt: at(-1) });
 // Lagos City Marathon Water Station: joined, then the organizer cancelled it (decision 16).

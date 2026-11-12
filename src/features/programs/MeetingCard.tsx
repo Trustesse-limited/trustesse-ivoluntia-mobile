@@ -19,9 +19,11 @@ export const isMeetingOver = (m: Meeting, now = Date.now()) =>
  * - being scheduled → "the organizer will email you times"
  * - scheduled       → date, time and "Join meeting" until the slot ends
  * - over            → "Meeting held on Nov 12 · waiting for the organizer's decision" (no button)
+ * - missed          → "You missed the meeting on Nov 12" (marked by the admin; the organizer decides)
  * Once the request is approved or rejected, the card leaves Program details.
  */
 export function MeetingCard({ meeting }: { meeting: Meeting }) {
+  if (meeting.status === 'missed') return <MissedMeeting meeting={meeting} />;
   const over = isMeetingOver(meeting);
   const scheduled = meeting.status === 'scheduled' && !!meeting.scheduledAt && !over;
   const subtitle = over ? 'Held' : scheduled ? 'Scheduled' : 'Being scheduled';
@@ -66,10 +68,34 @@ export function MeetingCard({ meeting }: { meeting: Meeting }) {
   );
 }
 
+/** The admin marked the meeting as missed. Nothing is decided automatically: the organizer reviews the request. */
+function MissedMeeting({ meeting }: { meeting: Meeting }) {
+  return (
+    <Card style={styles.card}>
+      <View style={styles.header}>
+        <View style={[styles.iconWrap, styles.iconMissed]}>
+          <Icon name="alert" size={20} color="error" />
+        </View>
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">Meeting with the organizer</Text>
+          <Text variant="caption" color="error">
+            Missed
+          </Text>
+        </View>
+      </View>
+      <Text variant="body" color="textSecondary">
+        {meeting.scheduledAt ? `You missed the meeting on ${formatShortDate(meeting.scheduledAt)}. ` : 'You missed the meeting. '}
+        The organizer will decide on your request. Use Contact admin on the organization’s page if you’d like to explain.
+      </Text>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   iconWrap: { width: 40, height: 40, borderRadius: radii.full, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
   iconDone: { backgroundColor: colors.successTint },
+  iconMissed: { backgroundColor: colors.errorTint },
   flex: { flex: 1 },
 });

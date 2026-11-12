@@ -4,7 +4,7 @@
  *   /password/forgot, /password/reset, /logout
  *
  * Mock rules, for testing failure paths on device:
- *   - OTP code is always MOCK_OTP ("1234").
+ *   - OTP code is always MOCK_OTP ("123456").
  *   - fail@ivoluntia.com   → login fails (invalid credentials)
  *   - taken@ivoluntia.com  → sign-up fails (email already registered)
  */
@@ -22,8 +22,8 @@ import {
 } from '@/types';
 import { mockRequest } from './client';
 
-export const MOCK_OTP = '1234';
-export const OTP_LENGTH = 4;
+export const MOCK_OTP = '123456';
+export const OTP_LENGTH = 6;
 
 const tokens = () => ({
   accessToken: `mock-access-${Date.now()}`,

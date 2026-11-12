@@ -7,7 +7,7 @@
  *   channel      "email" | "phone"
  *   destination  the email or phone number the code was sent to
  *
- * Mock: the code is always 1234 (shown as a dev hint).
+ * Mock: the code is always 123456 (shown as a dev hint).
  */
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';

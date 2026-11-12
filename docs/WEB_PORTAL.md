@@ -63,7 +63,7 @@ For programs that require a meeting:
 - The admin syncs with **Google Calendar**, then from a request clicks **"Offer times"**. The volunteer receives the available slots **by email / on the web** and picks one.
 - The meeting is then scheduled and the **link is shared with everyone involved**.
 - The app only shows the status: *being scheduled* → *date, time, "Join meeting"* → after the slot, *"Meeting held · waiting for the organizer's decision"*.
-- ❓ What happens to a missed meeting: reschedule (the card goes back to "being scheduled") or decline?
+- **Missed meetings** (D21): the admin marks the meeting as *missed*. The volunteer sees "You missed the meeting on …" in the app. Nothing happens automatically; the admin then approves, declines, or offers new times (the card goes back to "being scheduled").
 
 ### 2.5 Program content for participants (D11, D12)
 Only **approved** volunteers see these in the app (including approved waiting-list people before the start).
@@ -78,7 +78,12 @@ Only **approved** volunteers see these in the app (including approved waiting-li
 - **Contributions:** per volunteer, enter amounts against each measurable goal (e.g. *Amaka: 10 trees*), or one value applied to all attendees. A goal's progress = the sum of contributions.
 - Mark a goal **achieved** (simple goals) or let measurable goals complete when the target is reached.
 - **Top Volunteer:** mark standout volunteers in a program (any number, optional note). It shows as a badge on the volunteer's profile in the app.
-- Corrections are allowed until N days after the program ends ❓ (N to be decided). Then the impact record is final, and certificates use it.
+- **Corrections after the program ends** (D21) are allowed **with caution and regulation**:
+  - each change needs a **reason**;
+  - every change is kept in an **audit trail** (who, when, before → after), visible to the iVoluntia team;
+  - the volunteer is **notified** of the change;
+  - a certificate already issued is **re-issued** with the new figures, and badges are re-checked.
+  - ❓ Should changes after some period (e.g. 30 days) need super-admin approval?
 
 ### 2.7 Ratings received (D15)
 - Read-only: the program's average, the count, and **private comments** from volunteers who completed it.
@@ -97,7 +102,7 @@ Only **approved** volunteers see these in the app (including approved waiting-li
 - **Lookups:** countries / states / cities (D: countries come from an endpoint), interests (causes), skills, **qualification types** (D8), **upload rules** (allowed file types + max size, D8), **impact metrics** (D20).
 - **Badge catalogue** (D20): one fixed list for everyone. Each badge has a name, description, image, category (milestone, hours, impact, cause, recruiter, donor, recognition), rule + threshold, and active / inactive. Badges are awarded automatically by the system; organizations can't create badges.
 - **Reports** (D13): queue of organization reports from volunteers (reason, details, reporter, date). Reports are reviewed by the iVoluntia team, not by the reported organization. One open report per volunteer per organization.
-- **Ratings moderation** (D15): see comments; the ability to hide abusive ones ❓.
+- **Ratings** (D15, D21): the team can read all ratings and comments. Comments **can't be hidden** by anyone.
 - Organizations: verification (the `verified` flag), suspension.
 
 ---
@@ -117,6 +122,4 @@ These are the pages that shared links open. Each needs **Open Graph tags** (`og:
 
 ## 5. Open questions (portal)
 1. Portal URL / domain (needed by the app).
-2. Missed meetings: reschedule or decline?
-3. Impact corrections window (N days after the program ends).
-4. Hiding abusive rating comments.
+2. Impact corrections: should changes after a certain period need super-admin approval?

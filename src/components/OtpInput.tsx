@@ -19,7 +19,7 @@ export interface OtpInputProps {
  * One hidden TextInput drives N visible boxes. This keeps paste and SMS/email
  * autofill working (textContentType="oneTimeCode") and avoids juggling focus between inputs.
  */
-export function OtpInput({ value, onChange, length = 4, error, autoFocus = true, onComplete }: OtpInputProps) {
+export function OtpInput({ value, onChange, length = 6, error, autoFocus = true, onComplete }: OtpInputProps) {
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
 
@@ -67,10 +67,12 @@ export function OtpInput({ value, onChange, length = 4, error, autoFocus = true,
 
 const styles = StyleSheet.create({
   wrapper: { gap: spacing.sm },
-  row: { flexDirection: 'row', justifyContent: 'center', gap: spacing.md },
+  // Boxes share the width (up to 64px each) so 6 fit on small phones.
+  row: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
   box: {
-    width: 64,
-    height: 64,
+    flex: 1,
+    maxWidth: 64,
+    aspectRatio: 1,
     borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.borderInput,

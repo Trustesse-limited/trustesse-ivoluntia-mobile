@@ -28,8 +28,8 @@ Status: ✅ decided · ❓ open question. "Me" = the logged-in volunteer.
 Endpoints: `POST /api/auth/login`, `/register`, `/social` (Google, Apple), `/otp/send`, `/otp/verify`, `/password/forgot`, `/password/reset`, `/logout`; token refresh.
 - No account approval after sign-up. Volunteers are `active` once onboarding is complete (D7). `AccountStatus`: `pending_verification | active | suspended`.
 - New social-login users go through onboarding.
-- ❓ OTP length: the app uses 4 digits today. Should it be 6?
-- ❓ Minimum age: 13?
+- OTP codes are **6 digits** (D21).
+- Minimum age **13**: validate `dateOfBirth` on the server too (D21).
 
 ## 2. Profile & onboarding
 `PATCH /api/me` (bio data, location, bio) · `PUT /api/me/interests { ids }` · `PUT /api/me/skills { ids }` · `POST /api/me/avatar` (multipart) · `POST /api/me/onboarding/complete`.
@@ -84,7 +84,8 @@ Endpoints: `POST /api/auth/login`, `/register`, `/social` (Google, Apple), `/otp
 
 ## 7. Meetings (D9)
 - Created and scheduled on the web (Google Calendar sync; the volunteer picks a slot by email or on the web).
-- Returned on `myParticipation.meeting { status: awaiting_schedule | scheduled | completed, scheduledAt?, durationMinutes?, joinUrl? }`.
+- Returned on `myParticipation.meeting { status: awaiting_schedule | scheduled | completed | missed, scheduledAt?, durationMinutes?, joinUrl? }`.
+- `missed` is set by the admin. No automatic action follows; the request stays `pending` until the admin decides (D21).
 - The app treats a scheduled meeting whose slot has ended as "held".
 
 ## 8. Program content: Updates, Events, Resources (D11, D12)
@@ -107,7 +108,7 @@ All return 403 `not_participant` unless the caller's participation is `approved`
 - `POST` / `PUT` a rating `{ stars 1–5, comment? }` for a participation. Exact route ❓ (e.g. `PUT /api/participations/{id}/rating`).
   - Only allowed when the participation is `completed`.
   - One per participation; editable for 14 days.
-- Comments are private (organization + iVoluntia team).
+- Comments are private (organization + iVoluntia team) and **can't be hidden or deleted** by moderators (D21).
 - Aggregates: `program.averageRating/ratingsCount`; `organization.averageRating/ratingsCount` = all its programs' ratings combined; also **per cause** for organization sharing (D19).
 - The app shows an average only when `ratingsCount ≥ 3`.
 
@@ -117,6 +118,7 @@ All return 403 `not_participant` unless the caller's participation is `approved`
 - `GET /api/me/badges` → every catalogue badge `{ id, name, description, category, imageUrl?, earnedAt? | progress? { current, target } }`.
 - Certificates: list, details, download (Flow 10) ❓ routes.
 - Hours = the length of the events the volunteer attended (attendance is marked by the admin). A goal's `current` = the sum of contributions.
+- **Corrections after the program ends** (D21): require a `reason`; write an audit record `{ participationId, field, before, after, reason, changedBy, changedAt }`; notify the volunteer; re-issue the certificate and re-run the badge engine. ❓ Super-admin approval after a set period.
 
 ## 12. Sharing (D19)
 - `POST /api/share-links { targetType: program | badge | certificate | organizationImpact, targetId, channel: linkedin | other }` → `{ url }`.
