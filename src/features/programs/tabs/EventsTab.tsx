@@ -93,6 +93,11 @@ function EventCard({ event: e, next, past, now }: { event: ProgramEvent; next?: 
           </Text>
         </View>
         <View style={styles.text}>
+          {past && e.myAttendance && (
+            <View style={styles.pillRow}>
+              <Pill label={e.myAttendance === 'attended' ? 'Attended' : 'Missed'} tone={e.myAttendance === 'attended' ? 'success' : 'neutral'} onSurface="grey" />
+            </View>
+          )}
           {(next || live) && (
             <View style={styles.pillRow}>
               <Pill label={live ? 'Happening now' : 'Next'} tone={live ? 'success' : 'primary'} onSurface="grey" />

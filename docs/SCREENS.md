@@ -234,6 +234,7 @@ You said I can improvise these. Each one will match the existing style (same hea
 | 17 | **Optional volunteer limit** set by the admin when creating a program (checkbox + number; unchecked = no limit). Only approved volunteers count. App: "6 of 40 spots left" on details; when full, a disabled **"Program full"** button. Joining stays open at any time until the program ends (no registration close date) |
 | 18 | **Activity vs My Programs.** **Activity** tab = what I'm doing: approved programs (Active / History) + my donations. **My Programs** (More) = everything I'm connected to: joined, waiting list, under review, favourites, not approved |
 | 19 | **LinkedIn sharing (to bring people in).** **Mobile (volunteers):** share a program from Program details (share icon in the header → "Share on LinkedIn" or "More options" = the phone's share menu); share **badges** (and certificates) once the badge system exists. **Web portal (organizations):** share their programs, and share their **rating / impact** (e.g. "We have a 4.5 rating on Women Empowerment"). Every share uses a **tracked public link** to a web page with a LinkedIn preview; clicks, sign-ups and joins through it are credited to the sharer. No LinkedIn SDK or login: LinkedIn's share page + React Native `Share` |
+| 20 | **Volunteer impact & badges.** Measurable goals use a standard **impact metric** (fixed lookup: trees planted, people reached, doses delivered...) so totals add up on My Impact. The **admin records on the web** each volunteer's **contribution** to goals ("Amaka: 10 trees"; goal progress = sum of contributions) and **attendance per event** (hours = attended events' length). When the program ends, each completed volunteer gets an **impact record** (hours, contributions, auto sentence "Helped plant 10 trees") → My Impact, certificates, badges. **Badges** come from a **fixed catalogue managed by iVoluntia**, awarded automatically: milestones, hours, impact, cause specialist, recruiter (via shared links), donor, and **Top Volunteer** (awarded by organizations per program). Earning one shows the "Badge earned" popup (7.3) with Share → LinkedIn. App now: past events show **Attended / Missed** |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -355,3 +356,23 @@ Rules that live on the server; the app only displays the result.
 - `POST /api/share-links { targetType: program|badge|certificate|organizationImpact, targetId, channel: linkedin|other }` → `{ url }` with a unique `ref` token per sharer.
 - Track `share_created`, `link_clicked`, `signed_up_via_ref`, `joined_via_ref`; stats per program / organization / volunteer (useful for impact and badges, e.g. "Recruited 5 volunteers").
 - Badge / certificate pages are public **only when the volunteer shares them** (share token, not the raw ID) and respect profile visibility.
+
+### Volunteer impact & badges (decision 20)
+
+**Web portal (organization admin)**
+- When creating a measurable goal, pick the **impact metric** from the lookup (no free-text units).
+- **Attendance:** after each event/session, tick who attended (bulk "mark all present").
+- **Contributions:** per volunteer, enter amounts against each measurable goal (or one value applied to all attendees); goal `current` = sum.
+- **Top Volunteer:** mark standout volunteers in a program (any number, optional note).
+- Corrections allowed until N days after the program ends, then the impact record is final (certificates use it).
+
+**Web portal (iVoluntia super admin)**
+- Manage the **impact metrics** lookup and the **badge catalogue** (name, description, image, category, rule + threshold, active/inactive).
+
+**API**
+- `GET /api/lookups/impact-metrics`
+- `GET /api/me/impact` → `ImpactStats` (totals per metric, hours, programs, donations, certificates, badges, topVolunteer)
+- `GET /api/me/impact/history?page=` → per program: impact record (summary, hours, contributions) and per donation: amount + program
+- `GET /api/me/badges` → all catalogue badges with `earnedAt` or `progress`
+- Badge engine: re-evaluate rules on events (participation completed, attendance saved, contribution saved, donation succeeded, referral joined, top volunteer awarded); on award → notification type `badge` (push + in-app) opening the Badge earned popup.
+- Events: include `myAttendance` for the caller.

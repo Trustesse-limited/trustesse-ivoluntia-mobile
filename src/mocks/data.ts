@@ -440,6 +440,8 @@ export function mockProgramContent(p: Program): { updates: ProgramUpdate[]; even
       endsAt: fromStart(p, -1, 12),
       isOnline: false,
       address: place,
+      // Marked by the admin after the event (decision 20).
+      myAttendance: p.myParticipation?.status === 'approved' && new Date(fromStart(p, -1, 12)) < new Date() ? 'attended' : undefined,
     },
     {
       id: `${p.id}-e2`,

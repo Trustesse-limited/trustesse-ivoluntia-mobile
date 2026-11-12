@@ -112,8 +112,11 @@ export interface ProgramGoal {
   status: 'not_started' | 'in_progress' | 'achieved' | 'closed';
   /** Measurable goals only, e.g. target 1000, current 640, unit "vaccines". */
   target?: number;
+  /** Sum of the volunteers' recorded contributions (decision 20). */
   current?: number;
   unit?: string;
+  /** Standard metric the admin picks for measurable goals, so My Impact can total it across programs. */
+  metricId?: ID;
   achievedAt?: ISODate;
 }
 
@@ -222,7 +225,8 @@ export interface Participation {
   meeting?: Meeting;
   withdrawnAt?: ISODate;
   withdrawReason?: string;
-  impactSummary?: string; // e.g. "Delivered 200 doses of vaccine"
+  /** Filled in by the admin on the web; final when the program ends (decision 20). */
+  impact?: ImpactRecord;
   rating?: ProgramRating;
   certificateId?: ID;
 }
@@ -261,6 +265,8 @@ export interface ProgramEvent {
   address?: string;
   /** Online events. */
   joinUrl?: string;
+  /** My attendance, marked by the admin after the event (decision 20). Hours come from attended events. */
+  myAttendance?: 'attended' | 'missed';
 }
 
 /** A file or link the organizer shared with participants. */
@@ -344,20 +350,57 @@ export type ActivityItem =
   | { type: 'participation'; id: ID; participation: Participation }
   | { type: 'donation'; id: ID; donation: Donation };
 
+/**
+ * A standard impact unit from a fixed lookup (decision 20), e.g. { id: 'trees_planted',
+ * name: 'Trees Planted', unit: 'trees' }. Measurable goals use one so totals add up.
+ */
+export interface ImpactMetric {
+  id: ID;
+  name: string;
+  unit: string;
+  icon?: string;
+}
+
+/**
+ * One volunteer's impact in one program (decision 20). The admin records contributions
+ * ("10 trees") and attendance on the web; the summary sentence is generated from them.
+ */
+export interface ImpactRecord {
+  hours: number;
+  eventsAttended: number;
+  eventsTotal: number;
+  contributions: { goalId: ID; metric: ImpactMetric; amount: number }[];
+  /** e.g. "Helped plant 10 trees" (Figma My Impact history). */
+  summary?: string;
+  /** Awarded by the organization for this program. */
+  topVolunteer: boolean;
+}
+
+/** My Impact header (Figma 3861:1256). */
 export interface ImpactStats {
   programsCount: number;
   donationsTotal: Money;
   certificatesCount: number;
-  title?: string; // e.g. "Top Volunteer"
-  goals: { label: string; value: string; icon: 'tree' | 'family' | 'vaccine' | string }[];
+  hoursTotal: number;
+  badgesCount: number;
+  /** Shows the "Top Volunteer" badge on the profile card if awarded in any program. */
+  topVolunteer: boolean;
+  /** "Trees Planted: 50", "Families Reached: 200"... */
+  totals: { metric: ImpactMetric; amount: number }[];
 }
+
+/** Fixed catalogue managed by the iVoluntia team (decision 20); awarded automatically. */
+export type BadgeCategory = 'milestone' | 'hours' | 'impact' | 'cause' | 'recruiter' | 'donor' | 'recognition';
 
 export interface Badge {
   id: ID;
-  name: string; // e.g. "Volunteer Star"
-  description: string;
+  name: string; // e.g. "Eco Champion"
+  description: string; // e.g. "Complete 3 Environment programs"
+  category: BadgeCategory;
   imageUrl?: string;
   earnedAt?: ISODate; // undefined = locked
+  /** Locked badges: how close I am, e.g. { current: 2, target: 3 }. */
+  progress?: { current: number; target: number };
 }
 
 export interface Certificate {
