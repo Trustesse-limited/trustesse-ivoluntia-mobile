@@ -1,4 +1,4 @@
-import type { ID, Program, ReportReason, User, WithdrawReason } from './models';
+import type { ID, Money, PaymentMethod, Program, ReportReason, User, WithdrawReason } from './models';
 
 /** Standard paginated list envelope (mirrors the planned ASP.NET Core response). */
 export interface Paginated<T> {
@@ -20,6 +20,14 @@ export interface MyProgramsPage extends Paginated<Program> {
 export interface ReportOrganizationRequest {
   reason: ReportReason;
   details?: string;
+}
+
+/** Make a donation (Flow 6). No `programId` = a donation to iVoluntia itself. */
+export interface CreateDonationRequest {
+  programId?: ID;
+  amount: Money;
+  message?: string;
+  paymentMethod: PaymentMethod;
 }
 
 export interface PageParams {

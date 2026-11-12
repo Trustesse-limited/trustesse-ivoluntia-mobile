@@ -4,13 +4,15 @@
  * Deleted when the real API arrives.
  */
 import { mockProgramContent, mockPrograms, mockQualifications, mockVolunteers } from '@/mocks/data';
-import { ApiError, type ID } from '@/types';
+import { ApiError, type Donation, type ID } from '@/types';
 import { clone } from './client';
 
 export const db = {
   programs: clone(mockPrograms),
   qualifications: clone(mockQualifications),
   volunteers: clone(mockVolunteers),
+  /** Donations made in this session (Activity / My donations come in Flow 8). */
+  donations: [] as Donation[],
   /** Updates / events / resources per program id. */
   content: Object.fromEntries(mockPrograms.map((p) => [p.id, clone(mockProgramContent(p))])),
 };

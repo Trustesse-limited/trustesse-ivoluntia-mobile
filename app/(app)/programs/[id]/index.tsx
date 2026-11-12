@@ -101,7 +101,7 @@ export default function ProgramDetails() {
           <ParticipationFooter
             program={program}
             onJoin={startJoin}
-            onDonate={() => router.push('/donate')}
+            onDonate={() => router.push({ pathname: '/donate', params: { programId: id } })}
             onCancelRequest={() => setCancelOpen(true)}
             onLeave={() => router.push({ pathname: '/programs/[id]/withdraw', params: { id } })}
           />

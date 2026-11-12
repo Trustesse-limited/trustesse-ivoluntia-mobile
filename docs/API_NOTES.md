@@ -127,7 +127,7 @@ All return 403 `not_participant` unless the caller's participation is `approved`
   - The URL is public and has a unique `ref` token per sharer.
 - Track `share_created`, `link_clicked`, `signed_up_via_ref`, `joined_via_ref`; stats per program, organization and volunteer.
 
-## 12b. Boosts (D23, web portal only)
+## 12b. Boosts (D23, web portal only) — Release 2
 Not called by the mobile app; the app only reads `program.isPromoted`.
 - `GET /api/boost-packages` → `{ id, name, platforms[]: linkedin | facebook | instagram | whatsapp, durationDays, estimatedReach, price: Money, isPopular }`.
 - `POST /api/programs/{id}/boosts { packageId, headline, text, imageUrl? }` → boost `{ id, status: awaiting_payment, ... }`.
@@ -139,9 +139,16 @@ Not called by the mobile app; the app only reads `program.isPromoted`.
 - **Status:** `awaiting_payment → in_review → live → ended`, or `rejected` / `cancelled`. `program.isPromoted = true` only while `live`.
 - **Background job:** start and end boosts on their dates; stop a live boost if its program is cancelled or completed.
 
-## 13. Donations (Flow 6, not designed yet)
-- Paystack, mocked in the app for now (D5). Available on donation programs and on volunteer programs with `acceptsDonations`.
-- ❓ Endpoints, payment initialisation and verification, webhooks, receipts: to be filled in during Flow 6.
+## 13. Donations (D24)
+Mocked in the app for v1 (D5); the mock service (`src/services/donations.ts`) behaves like this.
+- `POST /api/donations { programId?, amount: Money, message?, paymentMethod: paystack | bank_transfer | flutterwave | interswitch }` → `DonationIntent { donationId, checkoutUrl, reference }`.
+  - No `programId` = a donation to iVoluntia.
+  - Errors: 422 `amount_too_low` (minimum ₦100) · 409 `donations_closed` (program ended, cancelled, or `acceptsDonations = false`).
+- The app opens `checkoutUrl` in an in-app browser, then calls `GET /api/donations/{reference}/verify` → `Donation { id, program?, amount, message?, paymentMethod, status: pending | successful | failed | cancelled, reference, createdAt }`.
+- The provider's **webhook** is the source of truth (the payment may complete after the app closes); verify reads the stored status, or asks the provider if still pending.
+- On success: add to `program.donationRaised`; notify the donor (type `donation`); the donation counts towards impact (`ImpactStats.donationsTotal`) and donor badges (D20).
+- `GET /api/me/donations?page=` (My donations, Flow 8) · `GET /api/donations/{id}/receipt` (receipt PDF or data, Flow 8) ❓.
+- Each provider needs a server-side integration (initialise + verify + webhook): Paystack, Flutterwave, Interswitch; bank transfer = dedicated virtual account or transfer instructions ❓.
 
 ## 14. Notifications
 - `GET /api/me/notifications/unread-count` (the bell dot). The list, details, mark-read and delete endpoints come with Flow 7 ❓.

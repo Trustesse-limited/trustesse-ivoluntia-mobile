@@ -90,7 +90,8 @@ Only **approved** volunteers see these in the app (including approved waiting-li
 - The organization's overall rating = all ratings of all its programs combined (weighted).
 - Rating **per cause** (e.g. "4.5 on Women Empowerment") = the ratings of its programs tagged with that cause.
 
-### 2.8 Boosting a program (paid, D23)
+### 2.8 Boosting a program (paid, D23) — Release 2
+**Not in v1.** Recorded now so Release 2 can pick it up.
 Organizations pay iVoluntia to promote a program with **paid posts on LinkedIn, Facebook, Instagram and WhatsApp**. iVoluntia creates and runs the posts; the price includes iVoluntia's fee.
 
 **Pages (follow the portal's design system: same cards, buttons, steps as the program forms)**
@@ -108,7 +109,13 @@ Organizations pay iVoluntia to promote a program with **paid posts on LinkedIn, 
 - While a boost is live, the app shows the program as **"Promoted"** and features it at the top of Home (D23).
 - If the program is cancelled while a boost is live, the boost stops ❓ refund of the unused part.
 
-### 2.9 Sharing (D19)
+### 2.9 Donations received (D24)
+- List of donations to the organization's programs: date, amount, program, donor name, message, payment method, reference, status.
+- Totals per program (the "raised so far" shown in the app) and export (CSV).
+- ❓ Anonymous donations (hide the donor's name)? Not in Figma.
+- ❓ Payouts: how and when iVoluntia transfers program donations to the organization, and any iVoluntia fee on donations.
+
+### 2.10 Sharing (D19)
 - Share a program to LinkedIn (tracked link).
 - Share a **rating / impact card**: a generated image such as "★ 4.5 on Women Empowerment · 1,200 volunteers".
 - Stats: shares, clicks, sign-ups and joins that came through shared links, per program.
@@ -119,8 +126,9 @@ Organizations pay iVoluntia to promote a program with **paid posts on LinkedIn, 
 
 - **Lookups:** countries / states / cities (D: countries come from an endpoint), interests (causes), skills, **qualification types** (D8), **upload rules** (allowed file types + max size, D8), **impact metrics** (D20).
 - **Badge catalogue** (D20): one fixed list for everyone. Each badge has a name, description, image, category (milestone, hours, impact, cause, recruiter, donor, recognition), rule + threshold, and active / inactive. Badges are awarded automatically by the system; organizations can't create badges.
-- **Boost packages** (D23): create and edit packages (name, platforms, duration, estimated reach, price, iVoluntia fee share, active / inactive, "most popular").
-- **Boost review queue** (D23): approve or reject boost posts (reason required; rejection refunds), mark live and ended, enter or import results from each ad platform.
+- **Donations to iVoluntia** (D24): list and totals of donations made to iVoluntia itself (Home → Donate), with messages.
+- **Boost packages** (D23, Release 2): create and edit packages (name, platforms, duration, estimated reach, price, iVoluntia fee share, active / inactive, "most popular").
+- **Boost review queue** (D23, Release 2): approve or reject boost posts (reason required; rejection refunds), mark live and ended, enter or import results from each ad platform.
 - **Impact correction reviews** (D21): queue of changes requested more than 30 days after a program ended (volunteer, program, before → after, reason, requested by); approve or reject; the organization is told the outcome.
 - **Reports** (D13): queue of organization reports from volunteers (reason, details, reporter, date). Reports are reviewed by the iVoluntia team, not by the reported organization. One open report per volunteer per organization.
 - **Ratings** (D15, D21): the team can read all ratings and comments. Comments **can't be hidden** by anyone.
@@ -143,5 +151,6 @@ These are the pages that shared links open. Each needs **Open Graph tags** (`og:
 
 ## 5. Open questions (portal)
 1. Portal URL / domain (needed by the app).
-2. Boosts: VAT on the price, refunds when cancelled before going live or when a program is cancelled mid-boost, one active boost per program?
-3. Boosts on WhatsApp: WhatsApp has no "paid post" as such; options are Click-to-WhatsApp ads (run through Meta Ads) or broadcasts via the WhatsApp Business API to opted-in contacts. Which one?
+2. Donations: anonymous giving? Payout schedule and fees for organizations?
+3. Boosts (Release 2): VAT on the price, refunds when cancelled before going live or when a program is cancelled mid-boost, one active boost per program?
+4. Boosts on WhatsApp (Release 2): WhatsApp has no "paid post" as such; options are Click-to-WhatsApp ads (run through Meta Ads) or broadcasts via the WhatsApp Business API to opted-in contacts. Which one?

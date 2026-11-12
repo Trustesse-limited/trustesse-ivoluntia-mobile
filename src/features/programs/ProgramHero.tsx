@@ -24,7 +24,8 @@ const joinedLabel = (n: number) => (n === 0 ? 'Be the first to join' : n < 10 ? 
  * dates, location, joined volunteers and status.
  */
 export function ProgramHero({ program, onPressVolunteers }: { program: Program; onPressVolunteers: () => void }) {
-  const status = STATUS[program.status];
+  const open = program.status === 'active' || program.status === 'upcoming';
+  const status = program.kind === 'donation' && open ? { label: 'Donation Needed', tone: 'warning' as PillTone } : STATUS[program.status];
   /** Index of the photo open in the full-screen viewer. */
   const [viewer, setViewer] = useState<number | null>(null);
   return (

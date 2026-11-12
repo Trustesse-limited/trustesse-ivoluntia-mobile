@@ -31,7 +31,12 @@ export function ParticipationFooter({
   onCancelRequest: () => void;
   onLeave: () => void;
 }) {
-  if (program.kind === 'donation') return <Button title="Donate" leftIcon="donation" onPress={onDonate} />;
+  if (program.kind === 'donation')
+    return program.status === 'completed' || program.status === 'cancelled' ? (
+      <Button title="Donations closed" disabled />
+    ) : (
+      <Button title="Donate" leftIcon="donation" onPress={onDonate} />
+    );
   if (program.status === 'cancelled') return <Button title="Program cancelled" disabled />;
 
   const canDonate = program.acceptsDonations && program.status !== 'completed';

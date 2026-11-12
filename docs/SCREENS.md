@@ -239,7 +239,8 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 | 20 | **Volunteer impact & badges.** Measurable goals use a standard **impact metric** (fixed lookup: trees planted, people reached, doses delivered...) so totals add up on My Impact. The **admin records on the web** each volunteer's **contribution** to goals ("Amaka: 10 trees"; goal progress = sum of contributions) and **attendance per event** (hours = attended events' length). When the program ends, each completed volunteer gets an **impact record** (hours, contributions, auto sentence "Helped plant 10 trees") → My Impact, certificates, badges. **Badges** come from a **fixed catalogue managed by iVoluntia**, awarded automatically: milestones, hours, impact, cause specialist, recruiter (via shared links), donor, and **Top Volunteer** (awarded by organizations per program). Earning one shows the "Badge earned" popup (7.3) with Share → LinkedIn. App now: past events show **Attended / Missed** |
 | 21 | **Settled open questions (2026-11-12).** OTP is **6 digits** (mock code `123456`). Minimum age **13** (already enforced in onboarding). **Missed meetings:** the admin marks the meeting as missed; the volunteer just sees "You missed the meeting on …" and the organizer decides (no automatic reschedule or decline). **Rating comments can't be hidden** by anyone. **Impact corrections after a program ends** are allowed with caution and regulation (reason, audit trail, volunteer notified; **after 30 days the iVoluntia team must review and approve** the change; see WEB_PORTAL.md) |
 | 22 | **Program photo gallery.** A program has **1–5 highlight photos** (the first is the cover). The program picture **swipes wherever it appears**: Home / My Programs cards and Program details, with white page dots. On details, tapping a photo opens a full-screen viewer ("2 / 5", swipe, close). Thumbnails (organization page rows, share previews) use the cover |
-| 23 | **Boosting a program (paid).** **Organizations only, on the web.** They buy a **package** (platforms, duration, estimated reach; the price includes iVoluntia's fee); iVoluntia creates and runs **paid posts on LinkedIn, Facebook, Instagram and WhatsApp** pointing to the program's public page. In the app, a boosted program shows **"Promoted"** on its card and is **featured at the top of Home** while the boost runs. No boost screens in the app |
+| 23 | **Boosting a program (paid) — Release 2.** Not in v1. **Organizations only, on the web.** They buy a **package** (platforms, duration, estimated reach; the price includes iVoluntia's fee); iVoluntia creates and runs **paid posts on LinkedIn, Facebook, Instagram and WhatsApp** pointing to the program's public page. In the app, a boosted program shows **"Promoted"** on its card and is **featured at the top of Home** while the boost runs. No boost screens in the app. The app's "Promoted" label and Home ordering are already built and stay dormant (`isPromoted` is always false in v1) |
+| 24 | **Donations (Flow 6).** Donate to a program (donation programs and volunteer programs that accept donations) or to **iVoluntia** (Home header). Preset amounts or a custom amount (minimum **₦100**), optional message to the organization, payment method (Paystack, Bank Transfer, Flutterwave, Interswitch; all mocked in v1). Flow: Continue → "You're almost there… redirecting to <provider>" → **Donation Successful** (Close / View my donations) or **Payment Not Completed** (Close / Try again; not charged). Real payments: the API returns a checkout URL opened in an in-app browser (`expo-web-browser`, to approve then), and the app verifies on return. Ended or cancelled programs: "Donations closed" |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -294,8 +295,11 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 - Changes vs Figma: **Contact admin** button (sheet: WhatsApp / Email / Call, opens the phone's apps) · **"See all programs (N)"** after the first 3 programs · the email row is tappable · "Other" makes the details box required · reports go to the iVoluntia team, and reporting the same organization twice shows "already reported"
 - Mock data: HopeSpring (4 programs) and The Gates Foundation (5) show "See all programs"; Green Earth has 3
 
-### Flow 6 — Donations
-- [ ] 6.1 Donation details · [ ] 6.2–6.4 Donate forms · [ ] 6.5 Redirect · [ ] 6.6 Success · [ ] Payment failed* · [ ] My donations* · [ ] Receipt*
+### Flow 6 — Donations ✅
+- [x] 6.1 Donation details ("Donation Needed" + progress; "Donations closed" once ended) · [x] 6.2–6.3 Make a donation (program) · [x] 6.4 Donate to iVoluntia · [x] 6.5 Redirecting · [x] 6.6 Success · [x] Payment failed* · [ ] My donations* and [ ] Receipt* → Flow 8 (Activity)
+- Route: `app/(app)/donate.tsx` (`?programId=` for a program; none = iVoluntia)
+- Changes vs Figma: presets ₦500 / 1,000 / 2,000 / 5,000 / 10,000 / 20,000 (Figma repeats ₦5,000); payment logos left out until we have the brand assets; Continue shows the amount ("Continue · ₦5,000")
+- Mock rules: minimum ₦100; **₦4,040 fails** (to see "Payment Not Completed"); every method goes through the same mocked redirect, no browser opens
 
 ### Flow 7 — Notifications
 - [ ] 7.1 List · [ ] 7.2 Details · [ ] 7.3 Badge modal
@@ -315,8 +319,8 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 - Previews on LinkedIn only appear once the web pages below exist
 
 ### Decisions 22–23 — Gallery & Promoted ✅
-- [x] `ImageGallery` (swipe, dots) on program cards and details · [x] `PhotoViewer` full screen from details · [x] "Promoted" label on cards + promoted programs first on Home
-- Mock data: most programs have 4 photos; **Books for Change** 2; **Food Bank** 1 (no swiping). Promoted: **Greening the Future**, **Community Health Outreach**
+- [x] `ImageGallery` (swipe, dots) on program cards and details · [x] `PhotoViewer` full screen from details · [x] "Promoted" label on cards + promoted programs first on Home (**dormant until Release 2**)
+- Mock data: most programs have 4 photos; **Books for Change** 2; **Food Bank** 1 (no swiping). No promoted programs in v1
 
 ### Extra — My Programs (built early)
 - [x] My Programs screen (`app/(app)/my-programs.tsx`), reached from the temporary More screen; Flow 9 puts it in the real More menu

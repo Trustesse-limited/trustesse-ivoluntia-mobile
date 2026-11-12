@@ -374,9 +374,7 @@ const walk = mockPrograms.find((x) => x.id === 'prg-extra-8')!;
 walk.maxVolunteers = walk.participantsCount;
 // Books for Change: every goal was achieved before the planned end date.
 mockPrograms.find((x) => x.id === 'prg-books')!.closure = { kind: 'goals_achieved', at: at(-14) };
-// Boosted by their organizations (decision 23): "Promoted" + top of Home.
-mockPrograms.find((x) => x.id === 'prg-trees')!.isPromoted = true;
-mockPrograms.find((x) => x.id === 'prg-extra-1')!.isPromoted = true;
+// Boosting is Release 2 (decision 23): no program is promoted in v1, so `isPromoted` stays false.
 // Books for Change has just 2 photos; Food Bank has a single photo (no swiping).
 const books = mockPrograms.find((x) => x.id === 'prg-books')!;
 books.images = books.images.slice(0, 2);

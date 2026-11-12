@@ -19,9 +19,10 @@ export const clone = <T,>(v: T): T => (v === undefined ? v : JSON.parse(JSON.str
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function mockRequest<T>(produce: () => T | Promise<T>): Promise<T> {
+/** `extraDelayMs` simulates slower steps (e.g. coming back from a payment page). */
+export async function mockRequest<T>(produce: () => T | Promise<T>, extraDelayMs = 0): Promise<T> {
   const { min, max } = MOCK_LATENCY_MS;
-  await sleep(min + Math.random() * (max - min));
+  await sleep(min + Math.random() * (max - min) + extraDelayMs);
   if (Math.random() < mockFailureRate) {
     throw new ApiError('Something went wrong. Please try again.', 500, 'mock_failure');
   }
