@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, gutter, sizes, spacing } from '@/theme';
 import { Icon } from './icons/Icon';
+import { OfflineNotice } from './OfflineNotice';
 import { Text } from './Text';
 
 export interface ScreenHeaderProps {
@@ -27,6 +28,7 @@ export function ScreenHeader({ title, back, align = 'center', right, transparent
   const onBack = typeof back === 'function' ? back : () => router.back();
 
   return (
+    <>
     <View
       style={[
         styles.container,
@@ -54,6 +56,8 @@ export function ScreenHeader({ title, back, align = 'center', right, transparent
         <View style={[styles.side, styles.right]}>{right}</View>
       </View>
     </View>
+    <OfflineNotice />
+    </>
   );
 }
 

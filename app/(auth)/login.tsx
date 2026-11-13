@@ -10,6 +10,7 @@ import {
   AuthHeading,
   Button,
   FormError,
+  InfoBanner,
   OrDivider,
   PromptLink,
   Screen,
@@ -27,7 +28,7 @@ import type { SocialProvider } from '@/types';
 import { validators } from '@/utils/validation';
 
 export default function Login() {
-  const { signIn } = useAuth();
+  const { signIn, sessionExpired, dismissSessionExpired } = useAuth();
   const passwordRef = useRef<TextInputRef>(null);
   const form = useForm({ email: '', password: '' }, { email: validators.email, password: validators.password });
 
@@ -40,6 +41,15 @@ export default function Login() {
     <Screen keyboard background="surface" padding="auth" header={<ScreenHeader back={router.canGoBack()} transparent />}>
       <View style={styles.body}>
         <AuthHeading title="Login" subtitle="You’re welcome, enter your details below!" />
+
+        {sessionExpired && (
+          <InfoBanner
+            tone="warning"
+            title="Your session has expired"
+            message="For your security, please log in again to continue."
+            onDismiss={dismissSessionExpired}
+          />
+        )}
 
         <View style={styles.form}>
           <View style={styles.fields}>

@@ -16,5 +16,7 @@ export * as activityService from './activity';
 export type { ShareTarget } from './sharing';
 export type { Country } from './lookups';
 export { MOCK_OTP, OTP_LENGTH, type OtpPurpose } from './auth';
-export { setMockFailureRate } from './client';
+export { setMockFailureRate, getMockFailureRate, expireSessionOnNextRequest } from './client';
+export { useIsOnline, setForcedOffline, isForcedOffline } from './network';
+export { onSessionExpired } from './session';
 export { queryClient, queryKeys } from './queryClient';

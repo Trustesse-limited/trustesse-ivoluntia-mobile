@@ -45,6 +45,8 @@ export function FilterBar({ filters, onChange }: { filters: HomeFilters; onChang
         onClose={close}
         title="Location"
         loading={locations.isPending}
+        error={locations.error}
+        onRetry={() => locations.refetch()}
         options={(locations.data ?? []).map((s) => ({ value: s, label: s }))}
         selected={filters.location ? [filters.location] : []}
         onApply={([location]) => onChange({ ...filters, location })}
@@ -55,6 +57,8 @@ export function FilterBar({ filters, onChange }: { filters: HomeFilters; onChang
         title="Interest"
         multiple
         loading={interests.isPending}
+        error={interests.error}
+        onRetry={() => interests.refetch()}
         options={(interests.data ?? []).map((i) => ({ value: i.id, label: i.name }))}
         selected={filters.interestIds}
         onApply={(interestIds) => onChange({ ...filters, interestIds })}
@@ -65,6 +69,8 @@ export function FilterBar({ filters, onChange }: { filters: HomeFilters; onChang
         title="Foundation"
         multiple
         loading={orgs.isPending}
+        error={orgs.error}
+        onRetry={() => orgs.refetch()}
         options={(orgs.data ?? []).map((o) => ({ value: o.id, label: o.name }))}
         selected={filters.organizationIds}
         onApply={(organizationIds) => onChange({ ...filters, organizationIds })}

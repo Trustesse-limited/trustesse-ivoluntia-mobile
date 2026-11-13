@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 import { Dialog, Icon, MenuRow, MenuSection, Screen, ScreenHeader, Text } from '@/components';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { useAuth } from '@/providers/AuthProvider';
+import { expireSessionOnNextRequest, getMockFailureRate, isForcedOffline, queryClient, setForcedOffline, setMockFailureRate } from '@/services';
 import { spacing } from '@/theme';
 
 export default function More() {
@@ -42,6 +43,8 @@ export default function More() {
           <MenuRow icon="file-document" label="Support & Legal" onPress={() => router.push('/support')} />
         </MenuSection>
 
+        {__DEV__ && <DevTools />}
+
         <Pressable onPress={() => setLogoutOpen(true)} accessibilityRole="button" style={styles.logout} hitSlop={8}>
           <Icon name="logout" color="danger" />
           <Text variant="body" color="danger">
@@ -62,6 +65,50 @@ export default function More() {
         ]}
       />
     </Screen>
+  );
+}
+
+/**
+ * DEV ONLY (never in store builds: __DEV__ is false there). Tries the global states
+ * without changing phone settings: offline, failing requests, expired session.
+ */
+function DevTools() {
+  const [offline, setOffline] = useState(isForcedOffline);
+  const [failing, setFailing] = useState(() => getMockFailureRate() > 0);
+  return (
+    <MenuSection title="Developer tools">
+      <MenuRow
+        icon="wifi-off"
+        label="Simulate offline"
+        toggle={{
+          value: offline,
+          onChange: (v) => {
+            setOffline(v);
+            setForcedOffline(v);
+          },
+        }}
+      />
+      <MenuRow
+        icon="alert"
+        label="Make 30% of requests fail"
+        toggle={{
+          value: failing,
+          onChange: (v) => {
+            setFailing(v);
+            setMockFailureRate(v ? 0.3 : 0);
+          },
+        }}
+      />
+      <MenuRow
+        icon="lock"
+        label="Expire my session"
+        onPress={() => {
+          expireSessionOnNextRequest();
+          void queryClient.invalidateQueries(); // the refetch gets the 401
+        }}
+      />
+      <MenuRow icon="more-grid" label="Component gallery" onPress={() => router.push('/dev/gallery')} />
+    </MenuSection>
   );
 }
 

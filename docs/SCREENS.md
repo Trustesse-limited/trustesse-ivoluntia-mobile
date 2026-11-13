@@ -196,17 +196,17 @@ You said I can improvise these. Each one will match the existing style (same hea
 ### Missing states (apply across screens)
 | ✔ | State | Where | Proposed design |
 |---|---|---|---|
-| ☐ | **Loading (skeletons)** | Programs, details, activity, notifications, profile, impact, certificates | Grey (#E6E0E9) shimmering placeholder blocks shaped like the cards |
-| ☐ | **Empty** | No programs / no search results / no activity / no history / no notifications / no favourites / no certificates / no volunteers joined | Centred icon + title + one-line hint + optional CTA (e.g. "Browse programs") |
-| ☐ | **Error + retry** | Every data screen | Icon, "Something went wrong", Retry button (primary outline) |
-| ☐ | **No internet** | Global | Top banner "You're offline" + cached data where available |
-| ☐ | **Form validation errors** | All forms | Red border (#EF5350) + 12px helper text under the field |
-| ☐ | **Wrong / expired OTP** | Verification screens | Red boxes + "Invalid code" + resend countdown |
-| ☐ | **Login failed** | Login | Inline error above the button |
-| ☐ | **Button loading** | All submit buttons | Spinner replaces the label; button disabled |
-| ☐ | **Disabled button** | Donation Continue (already in design), forms | Grey fill, grey text (as in 3014-1189) |
-| ☐ | **Pull-to-refresh** | Lists | Native RefreshControl in primary blue |
-| ☐ | **Payment failed / cancelled** | After the Paystack redirect | Error modal mirroring Donation Successful: "Try again" / "Close" |
+| ✔ | **Loading (skeletons)** | Programs, details, activity, notifications, profile, impact, certificates | Grey (#E6E0E9) shimmering placeholder blocks shaped like the cards |
+| ✔ | **Empty** | No programs / no search results / no activity / no history / no notifications / no favourites / no certificates / no volunteers joined | Centred icon + title + one-line hint + optional CTA (e.g. "Browse programs") |
+| ✔ | **Error + retry** | Every data screen | Icon, "Something went wrong", Retry button (primary outline) |
+| ✔ | **No internet** | Global | Built (D30): strip under the header "You're offline. Showing saved information." + saved data; "You're offline" screen when nothing was loaded |
+| ✔ | **Form validation errors** | All forms | Red border (#EF5350) + 12px helper text under the field |
+| ✔ | **Wrong / expired OTP** | Verification screens | Red boxes + "Invalid code" + resend countdown |
+| ✔ | **Login failed** | Login | Inline error above the button |
+| ✔ | **Button loading** | All submit buttons | Spinner replaces the label; button disabled |
+| ✔ | **Disabled button** | Donation Continue (already in design), forms | Grey fill, grey text (as in 3014-1189) |
+| ✔ | **Pull-to-refresh** | Lists | Native RefreshControl in primary blue |
+| ✔ | **Payment failed / cancelled** | After the Paystack redirect | Error modal mirroring Donation Successful: "Try again" / "Close" |
 | ☐ | **Permission prompts** | Photo upload, push notifications | Native OS prompts; short explainer before asking |
 
 ---
@@ -246,6 +246,7 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 | 27 | **More, profile, settings, impact (Flows 9–10, built from the Figma exports).** More menu: "Favourites" → **My Programs** (D10), **Qualifications** added (D8). **Edit Profile:** one "Full Name" field (first word = first name), **email read-only** (change via support), location as country → state → city. **Preferences** save instantly; **dark mode is saved but applied in a later release**; the **content preference filters the Home feed** (at least one of donation / volunteering stays on). **Security:** 2FA toggle, profile visibility, joined-programs and activity sharing, **Download My Data** (emailed link within 48 h), **Delete Account** (confirm popup improvised; signs out). **Support & Legal:** FAQs (search + expand), Contact Support and Report a Problem forms, Terms / Privacy / Guidelines shown in the app from the API. **My Impact:** tabs **Achievement** (impact totals + badges), **Certification** (certificates), **Activity** (impact history); certificate popup → Preview screen; **Download opens the PDF** (saving files needs `expo-file-system` / `expo-sharing`, not approved yet); Share → LinkedIn sheet |
 | 28 | **Notifications (Flow 7, from the Figma exports).** List grouped **Today / Yesterday / Last week / Earlier**, blue icon per type, green dot = unread. Each card's **⋮ or a long press** → Mark as read / unread, Delete; header ⋮ → Mark all as read, Delete read. **Details:** icon (medal for badges), title, time, full message + a **main button per type** (View badge → "Badge earned" popup, View program, Read update, Rate program, View certificate...), "marked as read", **Delete Notification**; opening marks it read. **Badge earned popup** with **Share Achievements** (LinkedIn sheet); also opens when tapping an earned badge in My Impact. Organization-only notifications (e.g. "5 new volunteers have joined your program") stay on the web. **Push notifications** (`expo-notifications`) come with the API integration: remote push doesn't work in Expo Go and needs a development build |
 | 29 | **Activity (Flow 8, from the Figma exports).** **Active** = approved programs that are running ("Active") or about to start ("Upcoming") + donations to programs still running; **History** = Completed, **Left** (approved, then withdrew), Cancelled + other donations (incl. to iVoluntia). Pending, waiting-list-under-review and not-approved requests stay in My Programs (D18). Header: **Total Programs** (ongoing + upcoming + completed) and **Total Donations**. **Activity details** by status: *ongoing / upcoming* → participation (role, date & time, location, hours offered), meeting card, About, **Directions & Preparations** (sheet: address + Open in Maps, directions, checklist), **Chat with Organizers** (WhatsApp / email / call sheet), **Withdraw from program**; *completed* → Your Impact (hours, events, Top Volunteer), Your Rating, **Download Certificate**, **Rate Experience** (or Edit Rating within 14 days); *left* → **Join again** (Figma "Join": rejoin a program you left, while it's still open and not full; a new request is reviewed as usual; answers open question 5); *cancelled* → the organizer's reason; *donation* → amount, date, recipient, payment method, message, **View Impact Report** (= the program's Updates, which donors can read, D26), **Download receipt** (receipt drawn in the app + Share; the PDF comes with the API and expo-file-system). Every details screen also has **View program**. **Rate screen** (2991:1053): stars + optional private comment, Submit / Skip for now; editing keeps the original date so the 14-day window doesn't restart |
+| 30 | **Global states.** **Offline:** detected with `expo-network` (an Expo module that works in Expo Go; the netinfo library isn't needed). A dark strip **"You're offline. Showing saved information."** under every header (not a top banner over the header, which would cover the title and back arrow). Screens keep what's already loaded; a screen that never loaded shows **"You're offline"** (wifi icon) with Try again; everything on screen **reloads by itself** when the connection returns. Actions (join, donate, save...) **fail straight away** with "You're offline…" instead of spinning; nothing is queued. **Session expired:** when the API says the session is over (after a failed token refresh), the app signs out, clears cached data and Login shows **"Your session has expired"**. A wrong password on Login is not treated as an expired session. Offline and expired-session errors are not retried. **Developer tools** (More, debug builds only): Simulate offline, Make 30% of requests fail, Expire my session, Component gallery |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -349,8 +350,10 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 - [x] 10.1 My impact (Achievement / Certification / Activity) · [x] Badges* · [x] 10.2 Certificates · [x] 10.3 Certificate popup · [x] 10.4 Preview (certificate drawn in the app)
 - Changes vs Figma: Achievement shows impact totals + badges; the history moved to the Activity tab; the certificate is drawn from real data instead of the placeholder drawing
 
-### Global states
-- [ ] Skeleton loaders · [ ] Empty states · [ ] Error/retry · [ ] Offline banner · [ ] Session expired*
+### Global states ✅ (decision 30)
+- [x] Skeleton loaders · [x] Empty states · [x] Error/retry (offline version included) · [x] Offline strip · [x] Session expired* · [x] Developer tools (debug builds)
+- Consistency pass: every data screen has loading / empty / error states; filter sheets and the Edit Profile country list now show errors too (they looked empty before)
+- Still open: permission prompts with a short explainer (photo upload asks the OS directly today; push comes with expo-notifications)
 
 ---
 

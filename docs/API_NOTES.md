@@ -21,6 +21,8 @@ Status: ✅ decided · ❓ open question. "Me" = the logged-in volunteer.
 - **Errors:** RFC 7807 ProblemDetails, plus a machine-readable `code` and optional `fieldErrors { field: message }`. The app shows the `title`/`detail` text and branches on `code`. Codes used so far are listed per area below.
 - **Per-user fields** are resolved for the caller on program responses: `isFavourite`, `myParticipation { id, status, requestedAt, joinedAt?, meeting? }`, `unreadUpdatesCount`.
 - **Visibility:** draft programs are never returned to mobile.
+- **Expired sessions (D30):** on a 401 the app calls `POST /api/auth/refresh { refreshToken }` once and retries. If refresh fails, the API must answer **401 with `code: "session_expired"`**; the app then signs out and Login shows "Your session has expired". Other 401s (e.g. `invalid_credentials` on Login) don't sign out, so keep the codes distinct. Revoked or suspended accounts can use `session_expired` too, or a 403 `account_suspended` ❓.
+- **Offline (D30):** no server code; the app turns a failed `fetch` (no network) into a local `offline` error. Requests that change data are **not queued** offline; they fail with "You're offline" and the user retries. Endpoints should still be **idempotent where possible** (join, favourite, mark read), so a retry after a lost response is safe.
 
 ---
 

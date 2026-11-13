@@ -135,6 +135,7 @@ function EditProfileForm({ user }: { user: User }) {
           <ChipSelector options={skills.data ?? []} selected={skillIds} onChange={setSkillIds} searchPlaceholder="Search skills" />
         </Card>
 
+        {countries.isError && <FormError message="Couldn’t load the list of countries. Check your connection and try again." />}
         {save.isError && <FormError message={save.error.message} />}
       </View>
     </Screen>

@@ -8,9 +8,10 @@
  * Storage: in memory for now, so a full app reload logs you out (handy while testing).
  * With the real API, tokens move to expo-secure-store and are refreshed automatically.
  */
-import { createContext, use, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { queryClient } from '@/services/queryClient';
 import { logout as logoutRequest } from '@/services/auth';
+import { onSessionExpired } from '@/services/session';
 import type { AuthSession, User, UserRole } from '@/types';
 
 interface AuthContextValue {
@@ -28,6 +29,9 @@ interface AuthContextValue {
   updateUser: (patch: Partial<User>) => void;
   markIntroSeen: () => void;
   setPendingRole: (role: UserRole) => void;
+  /** Signed out because the session expired: Login explains why (global states). */
+  sessionExpired: boolean;
+  dismissSessionExpired: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -36,8 +40,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [hasSeenIntro, setHasSeenIntro] = useState(false);
   const [pendingRole, setPendingRole] = useState<UserRole>('volunteer');
+  const [sessionExpired, setSessionExpired] = useState(false);
 
-  const signIn = useCallback((s: AuthSession) => setSession(s), []);
+  const signIn = useCallback((s: AuthSession) => {
+    setSessionExpired(false);
+    setSession(s);
+  }, []);
+
+  // Any request answering "session expired" signs the user out (no logout call: the
+  // session is already gone). setTimeout: don't clear the cache while it's reporting the error.
+  useEffect(
+    () =>
+      onSessionExpired(() =>
+        setTimeout(() => {
+          queryClient.clear();
+          setSession(null);
+          setSessionExpired(true);
+        }, 0),
+      ),
+    [],
+  );
+  const dismissSessionExpired = useCallback(() => setSessionExpired(false), []);
   const signOut = useCallback(async () => {
     try {
       await logoutRequest();
@@ -67,8 +90,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updateUser,
       markIntroSeen,
       setPendingRole,
+      sessionExpired,
+      dismissSessionExpired,
     }),
-    [session, hasSeenIntro, pendingRole, signIn, signOut, updateUser, markIntroSeen],
+    [session, hasSeenIntro, pendingRole, signIn, signOut, updateUser, markIntroSeen, sessionExpired, dismissSessionExpired],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

@@ -76,7 +76,7 @@ export default function Notifications() {
           <ListCardSkeleton />
         </View>
       );
-    if (query.isError) return <ErrorState message={query.error.message} onRetry={() => query.refetch()} />;
+    if (query.isError) return <ErrorState message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
     return <EmptyState icon="bell" title="No notifications yet" message="Updates about your programs, donations and badges will show up here." />;
   };
 

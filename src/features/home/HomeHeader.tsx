@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Avatar, Button, Icon, Text } from '@/components';
+import { Avatar, Button, Icon, Text, OfflineNotice } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
 import { notificationService, queryKeys } from '@/services';
 import { colors, fonts, gutter, radii, sizes, spacing } from '@/theme';
@@ -28,6 +28,7 @@ export function HomeHeader({ search, onSearch }: { search: string; onSearch: (q:
   const submit = () => onSearch(text.trim());
 
   return (
+    <>
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.topRow}>
         <Pressable style={styles.greeting} onPress={() => router.push('/more')} accessibilityRole="button" accessibilityLabel="Open profile">
@@ -71,6 +72,8 @@ export function HomeHeader({ search, onSearch }: { search: string; onSearch: (q:
         </Pressable>
       </View>
     </View>
+    <OfflineNotice />
+    </>
   );
 }
 

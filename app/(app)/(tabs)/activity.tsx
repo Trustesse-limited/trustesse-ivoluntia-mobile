@@ -41,7 +41,7 @@ export default function Activity() {
           <ListCardSkeleton />
         </View>
       );
-    if (query.isError) return <ErrorState message={query.error.message} onRetry={() => query.refetch()} />;
+    if (query.isError) return <ErrorState message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
     return tab === 'active' ? (
       <EmptyState
         icon="calendar"

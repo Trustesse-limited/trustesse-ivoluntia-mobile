@@ -50,7 +50,7 @@ export function TagStep({
       {options.isPending ? (
         <ProgramCardSkeleton />
       ) : options.isError ? (
-        <ErrorState onRetry={() => options.refetch()} />
+        <ErrorState error={options.error} onRetry={() => options.refetch()} />
       ) : (
         <ChipSelector
           label={label}

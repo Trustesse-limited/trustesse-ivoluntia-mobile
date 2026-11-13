@@ -32,7 +32,7 @@ export default function OrganizationPrograms() {
           ))}
         </View>
       );
-    if (query.isError) return <ErrorState message={query.error.message} onRetry={() => query.refetch()} />;
+    if (query.isError) return <ErrorState message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
     return <EmptyState icon="hand-heart" title="No programs yet" message="This organization hasn’t posted any programs." />;
   };
 

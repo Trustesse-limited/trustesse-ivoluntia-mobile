@@ -42,7 +42,7 @@ export default function Volunteers() {
           ))}
         </View>
       );
-    if (query.isError) return <ErrorState message={query.error.message} onRetry={() => query.refetch()} />;
+    if (query.isError) return <ErrorState message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
     return term ? (
       <EmptyState title="No volunteers found" message={`No one matches “${term}”.`} />
     ) : (

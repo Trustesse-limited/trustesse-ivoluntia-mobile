@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors, radii, spacing } from '@/theme';
+import { ApiError } from '@/types';
 import { Button } from './Button';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
@@ -40,13 +41,30 @@ export function EmptyState(props: Omit<StateViewProps, 'tone' | 'icon'> & { icon
   return <StateView {...props} icon={props.icon ?? 'search'} />;
 }
 
+/** No connection: the screen says "You're offline" instead of a generic error. */
+const isOffline = (e: unknown) => e instanceof ApiError && e.code === 'offline';
+
 export function ErrorState({
   message = 'Something went wrong. Check your connection and try again.',
+  error,
   onRetry,
 }: {
   message?: string;
+  /** The failed request's error; picks the offline version when there's no connection. */
+  error?: unknown;
   onRetry?: () => void;
 }) {
+  if (isOffline(error))
+    return (
+      <StateView
+        tone="error"
+        icon="wifi-off"
+        title="You’re offline"
+        message="Connect to the internet to see this. It loads by itself when you’re back online."
+        actionLabel="Try again"
+        onAction={onRetry}
+      />
+    );
   return <StateView tone="error" icon="alert" title="Couldn't load this" message={message} actionLabel="Try again" onAction={onRetry} />;
 }
 
@@ -70,7 +88,7 @@ export function QueryState<T>({
   if (query.isPending) return <>{loading}</>;
   if (query.isError || query.data === undefined) {
     const msg = query.error instanceof Error ? query.error.message : undefined;
-    return <ErrorState message={msg} onRetry={() => query.refetch()} />;
+    return <ErrorState message={msg} error={query.error} onRetry={() => query.refetch()} />;
   }
   if (empty && isEmpty(query.data)) return <>{empty}</>;
   return <>{children(query.data)}</>;

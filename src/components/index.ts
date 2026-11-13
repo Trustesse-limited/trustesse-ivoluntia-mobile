@@ -34,3 +34,4 @@ export { TabBar, type TabOption } from './TabBar';
 export { ImageGallery, MAX_PROGRAM_IMAGES } from './ImageGallery';
 export { PhotoViewer } from './PhotoViewer';
 export { PopoverMenu, type PopoverItem } from './PopoverMenu';
+export { OfflineNotice } from './OfflineNotice';

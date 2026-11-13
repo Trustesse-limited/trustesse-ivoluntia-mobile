@@ -1,5 +1,5 @@
 /**
- * DEV ONLY: component gallery (route /dev/gallery), reachable from the placeholder home screen.
+ * DEV ONLY: component gallery (route /dev/gallery), reachable from More → Developer tools (dev builds only).
  * Open it in Expo Go to check every shared component against Figma.
  */
 import { useState } from 'react';

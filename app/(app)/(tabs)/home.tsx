@@ -63,7 +63,7 @@ export default function Home() {
           <ProgramCardSkeleton />
         </View>
       );
-    if (query.isError) return <ErrorState message={query.error.message} onRetry={() => query.refetch()} />;
+    if (query.isError) return <ErrorState message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
     return filtering ? (
       <EmptyState
         title="No programs match"

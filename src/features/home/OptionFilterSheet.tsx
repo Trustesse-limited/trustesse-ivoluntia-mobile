@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
-import { BottomSheet, Button, Checkbox, Icon, Text, TextField } from '@/components';
+import { BottomSheet, Button, Checkbox, Icon, Text, TextField, ErrorState } from '@/components';
 import { colors, spacing } from '@/theme';
 
 export interface FilterOption {
@@ -21,6 +21,8 @@ export function OptionFilterSheet({
   selected,
   multiple,
   loading,
+  error,
+  onRetry,
   onApply,
 }: {
   visible: boolean;
@@ -30,6 +32,9 @@ export function OptionFilterSheet({
   selected: string[];
   multiple?: boolean;
   loading?: boolean;
+  /** The options failed to load (offline...): shows the error with Try again. */
+  error?: unknown;
+  onRetry?: () => void;
   onApply: (values: string[]) => void;
 }) {
   const [draft, setDraft] = useState(selected);
@@ -80,7 +85,9 @@ export function OptionFilterSheet({
           <TextField placeholder="Search…" leftIcon="search" value={query} onChangeText={setQuery} autoCorrect={false} />
         </View>
       )}
-      {loading ? (
+      {error ? (
+        <ErrorState error={error} message="Couldn’t load the options." onRetry={onRetry} />
+      ) : loading ? (
         <Text variant="body" color="textTertiary" align="center" style={styles.empty}>
           Loading…
         </Text>
