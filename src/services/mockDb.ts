@@ -3,7 +3,7 @@
  * in another (program details, activity, ...). It resets when the app reloads.
  * Deleted when the real API arrives.
  */
-import { mockPreferences, mockPrivacy } from '@/mocks/account';
+import { mockNotifications, mockPreferences, mockPrivacy } from '@/mocks/account';
 import { mockProgramContent, mockPrograms, mockQualifications, mockVolunteers } from '@/mocks/data';
 import { ApiError, type Donation, type ID } from '@/types';
 import { clone } from './client';
@@ -12,6 +12,7 @@ export const db = {
   programs: clone(mockPrograms),
   qualifications: clone(mockQualifications),
   volunteers: clone(mockVolunteers),
+  notifications: clone(mockNotifications),
   preferences: clone(mockPreferences),
   privacy: clone(mockPrivacy),
   /** Donations made in this session (Activity / My donations come in Flow 8). */

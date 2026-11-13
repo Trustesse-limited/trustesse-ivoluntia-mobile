@@ -83,3 +83,28 @@ export const formatRelative = (iso: string, now = Date.now()) => {
 
 /** "1,000" */
 export const formatNumber = (n: number) => n.toLocaleString('en-NG');
+
+/** "Just now", "5 minutes ago", "1 hour ago", "Yesterday", "3 days ago", then "Nov 2" (notifications). */
+export const formatTimeAgo = (iso: string, now: number) => {
+  const minutes = Math.floor((now - parse(iso).getTime()) / 60_000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days} days ago`;
+  return formatShortDate(iso);
+};
+
+const ordinal = (n: number) => {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
+};
+
+/** "October 10th 2025" (Figma badge popup). */
+export const formatDateOrdinal = (iso: string) => {
+  const d = parse(iso);
+  return `${MONTHS_LONG[d.getMonth()]} ${ordinal(d.getDate())} ${d.getFullYear()}`;
+};

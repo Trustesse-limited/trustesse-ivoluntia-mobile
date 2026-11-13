@@ -90,6 +90,9 @@ Only **approved** volunteers see these in the app (including approved waiting-li
 - The organization's overall rating = all ratings of all its programs combined (weighted).
 - Rating **per cause** (e.g. "4.5 on Women Empowerment") = the ratings of its programs tagged with that cause.
 
+### 2.7b Notifications for organization admins (D28)
+Not in the volunteer app: e.g. "5 new volunteers have joined your program", new join requests to review, new reports of meetings to schedule, donations received. Shown in the portal (and by email).
+
 ### 2.8 Boosting a program (paid, D23) — Release 2
 **Not in v1.** Recorded now so Release 2 can pick it up.
 Organizations pay iVoluntia to promote a program with **paid posts on LinkedIn, Facebook, Instagram and WhatsApp**. iVoluntia creates and runs the posts; the price includes iVoluntia's fee.

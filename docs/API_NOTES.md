@@ -166,9 +166,12 @@ Mocked in the app for v1 (D5); the mock service (`src/services/donations.ts`) be
 - Each provider needs a server-side integration (initialise + verify + webhook): Paystack, Flutterwave, Interswitch; bank transfer = dedicated virtual account or transfer instructions ❓.
 
 ## 14. Notifications
-- `GET /api/me/notifications/unread-count` (the bell dot). The list, details, mark-read and delete endpoints come with Flow 7 ❓.
-- Push tokens: register and unregister the device's Expo push token ❓ route.
-- `NotificationType` today: `badge | participation_approved | participation_rejected | program_update | program_reminder | donation | system`. The types needed by the triggers below are to be added.
+- `GET /api/me/notifications?page=&pageSize=` (newest first) · `GET /api/me/notifications/unread-count` · `GET /api/me/notifications/{id}`
+- `POST /api/me/notifications/{id}/read` · `/{id}/unread` · `POST /api/me/notifications/read-all` · `DELETE /api/me/notifications/{id}` · `DELETE /api/me/notifications?read=true`
+- `AppNotification { id, type, title, body, read, createdAt, link?, actionLabel?, badge? }`: `link` is an app path (e.g. `/programs/{id}?tab=updates`, `/certificates/{id}`); `actionLabel` is the details button text; `badge` is set for `badge` notifications (D28).
+- `NotificationType`: `badge | certificate | participation_approved | participation_rejected | meeting_scheduled | program_starting | program_update | program_reminder | program_impact | program_ended | program_cancelled | rate_reminder | donation | security | system`.
+- Push: `POST /api/me/push-tokens { token, platform }` / `DELETE` on logout (Expo push token); the push payload carries the notification `id` and `link` so tapping it opens the right screen. Honour the user's push / email / SMS preferences (D27).
+- Also send: **password changed** (`security`), **certificate issued** (`certificate`), **goal progress milestones** (`program_impact`, e.g. "200 trees planted").
 
 **Triggers**
 | Event | Who | Channels |

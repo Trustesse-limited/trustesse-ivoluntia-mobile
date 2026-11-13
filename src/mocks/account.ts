@@ -3,6 +3,7 @@
  * Shapes match src/types; the real API replaces all of this.
  */
 import type {
+  AppNotification,
   Badge,
   Certificate,
   Faq,
@@ -76,7 +77,17 @@ export const mockImpactHistory: ImpactHistoryItem[] = [
   { id: 'ih-4', kind: 'volunteered', program: summary('prg-books'), summary: 'Tutored 6 students in reading', date: '2026-06-30T16:00:00Z' },
 ];
 
+/** From the Figma badge popup (5403:8536). */
+export const volunteerStar: Badge = {
+  id: 'b-star',
+  name: 'Volunteer Star',
+  description: 'Awarded for exceptional volunteer commitment',
+  category: 'recognition',
+  earnedAt: '2025-10-10T12:00:00Z',
+};
+
 export const mockBadges: Badge[] = [
+  volunteerStar,
   { id: 'b-first', name: 'First Step', description: 'Complete your first program', category: 'milestone', earnedAt: '2026-06-30T16:00:00Z' },
   { id: 'b-top', name: 'Top Volunteer', description: 'Recognised by an organization for outstanding work', category: 'recognition', earnedAt: '2026-08-21T10:00:00Z' },
   { id: 'b-hours-100', name: 'Century', description: 'Volunteer 100 hours', category: 'hours', earnedAt: '2026-09-07T10:00:00Z' },
@@ -145,3 +156,64 @@ export const mockLegal: Record<LegalDocument['slug'], LegalDocument> = {
     ],
   },
 };
+
+// ---------- Notifications (Flow 7, decision 28) ----------
+const HOUR = 60 * 60 * 1000;
+const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
+
+export const mockNotifications: AppNotification[] = [
+  // Today
+  {
+    id: 'n-1', type: 'badge', title: 'New Badge Unlocked', read: false, createdAt: ago(1),
+    body: 'You’ve unlocked the Volunteer Star badge for exceptional volunteer commitment. Keep it up!',
+    actionLabel: 'View badge', badge: volunteerStar,
+  },
+  {
+    id: 'n-2', type: 'donation', title: 'Donation confirmed', read: false, createdAt: ago(1.2),
+    body: 'Thank you for your donation of ₦5,000 to Clean Water for Rural Communities.',
+    link: '/programs/prg-water', actionLabel: 'View program',
+  },
+  {
+    id: 'n-3', type: 'program_update', title: 'New update: Clean Water', read: true, createdAt: ago(5),
+    body: '4 of 10 boreholes drilled. Thanks to your donations, four communities now have clean water close to home.',
+    link: '/programs/prg-water?tab=updates', actionLabel: 'Read update',
+  },
+  // Yesterday
+  {
+    id: 'n-4', type: 'security', title: 'Password Updated', read: true, createdAt: ago(26),
+    body: 'Your account password was successfully changed. If this wasn’t you, contact support right away.',
+    link: '/support/contact', actionLabel: 'Contact support',
+  },
+  {
+    id: 'n-5', type: 'certificate', title: 'Certificate earned', read: false, createdAt: ago(28),
+    body: 'You’ve earned a certificate for completing Greening the Future: Community Tree Planting Drive.',
+    link: '/certificates/cert-3', actionLabel: 'View certificate',
+  },
+  // Last week
+  {
+    id: 'n-6', type: 'program_impact', title: 'Program Impact', read: true, createdAt: ago(24 * 3),
+    body: 'Greening the Future has successfully planted 200 trees. Thank you for being part of it!',
+    link: '/programs/prg-trees', actionLabel: 'View program',
+  },
+  {
+    id: 'n-7', type: 'participation_approved', title: 'Request approved', read: true, createdAt: ago(24 * 4),
+    body: 'You’re now a volunteer in Youth Digital Skills Bootcamp. Check the Updates and Events tabs to get ready.',
+    link: '/programs/prg-extra-2', actionLabel: 'View program',
+  },
+  {
+    id: 'n-8', type: 'rate_reminder', title: 'How was Books for Change?', read: true, createdAt: ago(24 * 5),
+    body: 'The program has ended. Rate your experience to help other volunteers and the organizer.',
+    link: '/programs/prg-books', actionLabel: 'Rate program',
+  },
+  // Earlier
+  {
+    id: 'n-9', type: 'program_cancelled', title: 'Program cancelled', read: true, createdAt: ago(24 * 9),
+    body: 'Lagos City Marathon Water Station was cancelled: the marathon has been postponed by the state government.',
+    link: '/programs/prg-extra-9', actionLabel: 'View details',
+  },
+  {
+    id: 'n-10', type: 'participation_rejected', title: 'Request not approved', read: true, createdAt: ago(24 * 12),
+    body: 'Your request to join Beach Clean-up wasn’t approved this time. There are many other programs looking for volunteers.',
+    link: '/home', actionLabel: 'Browse programs',
+  },
+];

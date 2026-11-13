@@ -7,12 +7,13 @@
  * "Join more programs" goes back to Home.
  */
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { Avatar, Button, Card, EmptyState, Icon, ListCardSkeleton, Pill, ProgressBar, QueryState, Screen, ScreenHeader, SegmentedControl, Skeleton, Text, type IconName } from '@/components';
 import { CertificateList } from '@/features/impact/CertificateList';
+import { BadgeEarnedDialog, BadgeMedal } from '@/features/notifications/BadgeEarnedDialog';
 import { useAuth } from '@/providers/AuthProvider';
 import { impactService, queryKeys } from '@/services';
 import { colors, radii, sizes, spacing } from '@/theme';
@@ -104,6 +105,7 @@ function Stats({ stats: s }: { stats: ImpactStats }) {
 
 function Achievements({ stats }: { stats: ImpactStats }) {
   const badges = useQuery({ queryKey: queryKeys.badges, queryFn: impactService.getMyBadges });
+  const [open, setOpen] = useState<Badge>();
   return (
     <View style={styles.body}>
       <Card style={styles.section}>
@@ -127,23 +129,29 @@ function Achievements({ stats }: { stats: ImpactStats }) {
           {(list) => (
             <View style={styles.badges}>
               {list.map((b) => (
-                <BadgeItem key={b.id} badge={b} />
+                <BadgeItem key={b.id} badge={b} onPress={b.earnedAt ? () => setOpen(b) : undefined} />
               ))}
             </View>
           )}
         </QueryState>
       </Card>
+      {/* Tap an earned badge for the "Badge earned" popup with Share (Figma 5403:8536). */}
+      <BadgeEarnedDialog badge={open} visible={!!open} onClose={() => setOpen(undefined)} />
     </View>
   );
 }
 
-function BadgeItem({ badge: b }: { badge: Badge }) {
+function BadgeItem({ badge: b, onPress }: { badge: Badge; onPress?: () => void }) {
   const earned = !!b.earnedAt;
   return (
-    <View style={styles.badge} accessible accessibilityLabel={`${b.name}. ${b.description}. ${earned ? 'Earned' : 'Locked'}`}>
-      <View style={[styles.badgeIcon, !earned && styles.badgeLocked]}>
-        <Icon name={earned ? 'badge' : 'lock'} size={24} color={earned ? 'primary' : 'textTertiary'} />
-      </View>
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      style={styles.badge}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={`${b.name}. ${b.description}. ${earned ? 'Earned' : 'Locked'}`}
+    >
+      <BadgeMedal size={52} earned={earned} />
       <Text variant="labelSmall" align="center" numberOfLines={1} color={earned ? 'textPrimary' : 'textTertiary'}>
         {b.name}
       </Text>
@@ -161,7 +169,7 @@ function BadgeItem({ badge: b }: { badge: Badge }) {
           </View>
         )
       )}
-    </View>
+    </Pressable>
   );
 }
 
@@ -219,8 +227,6 @@ const styles = StyleSheet.create({
   metric: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   badges: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.lg },
   badge: { width: '25%', alignItems: 'center', gap: spacing.xxs, paddingHorizontal: spacing.xxs },
-  badgeIcon: { width: 52, height: 52, borderRadius: radii.full, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
-  badgeLocked: { backgroundColor: colors.background },
   badgeProgress: { alignSelf: 'stretch', gap: 2 },
   list: { gap: spacing.sm },
   historyCard: { flexDirection: 'row', gap: spacing.md },

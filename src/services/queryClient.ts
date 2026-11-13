@@ -43,6 +43,8 @@ export const queryKeys = {
   organizationPrograms: (id: string, pageSize: number) => ['programs', 'organization', id, pageSize] as const,
   programLocations: ['programs', 'locations'] as const,
   unreadCount: ['notifications', 'unread'] as const,
+  notifications: ['notifications', 'list'] as const,
+  notification: (id: string) => ['notifications', 'item', id] as const,
   countries: ['lookups', 'countries'] as const,
   states: (country: string) => ['lookups', 'states', country] as const,
   cities: (country: string, state: string) => ['lookups', 'cities', country, state] as const,

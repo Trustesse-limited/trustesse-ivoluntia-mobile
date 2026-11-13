@@ -478,13 +478,22 @@ export interface ImpactHistoryItem {
 
 // ---------- Notifications ----------
 
+/** Every notification a volunteer can get (decision 28; triggers in API_NOTES §14). */
 export type NotificationType =
-  | 'badge'
-  | 'participation_approved'
+  | 'badge' // a badge was earned → "Badge earned" popup
+  | 'certificate' // a certificate was issued
+  | 'participation_approved' // request / waiting-list entry approved
   | 'participation_rejected'
-  | 'program_update'
-  | 'program_reminder'
-  | 'donation'
+  | 'meeting_scheduled'
+  | 'program_starting' // waiting list: the program starts
+  | 'program_update' // organizer posted an update
+  | 'program_reminder' // event reminder
+  | 'program_impact' // goal progress, e.g. "200 trees planted"
+  | 'program_ended' // ended early (with reason) or completed early
+  | 'program_cancelled'
+  | 'rate_reminder' // "Rate your experience"
+  | 'donation' // donation confirmed
+  | 'security' // password changed, new login...
   | 'system';
 
 export interface AppNotification {
@@ -494,8 +503,11 @@ export interface AppNotification {
   body: string;
   read: boolean;
   createdAt: ISODate;
-  /** Optional deep link, e.g. "/programs/123". */
+  /** Where the main button / a tap goes, e.g. "/programs/123?tab=updates". */
   link?: string;
+  /** Main button on the details screen, e.g. "View badge", "Rate program". */
+  actionLabel?: string;
+  /** For `badge` notifications: opens the "Badge earned" popup. */
   badge?: Badge;
 }
 
