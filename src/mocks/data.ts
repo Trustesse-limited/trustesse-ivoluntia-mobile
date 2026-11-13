@@ -363,7 +363,9 @@ EXTRA.forEach((x, i) => {
 const participate = (id: string, p: NonNullable<Program['myParticipation']>) => {
   mockPrograms.find((x) => x.id === id)!.myParticipation = p;
 };
-participate('prg-extra-2', { id: 'part-1', status: 'approved', requestedAt: at(-12), joinedAt: at(-10) });
+participate('prg-extra-2', { id: 'part-1', status: 'approved', requestedAt: at(-12), joinedAt: at(-10), availability: { hours: 6, per: 'week' } });
+// Books for Change (ended): completed, so it can be rated and has a certificate (decisions 15, 16).
+participate('prg-books', { id: 'part-8', status: 'completed', requestedAt: at(-80), joinedAt: at(-72), availability: { hours: 5, per: 'week' } });
 // Community Health Outreach (started today): request under review; the meeting was missed.
 participate('prg-extra-1', {
   id: 'part-5',

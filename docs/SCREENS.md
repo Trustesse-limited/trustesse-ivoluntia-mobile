@@ -133,7 +133,7 @@ Root (Stack)
 | 8.1 | My activity: Active | [4341-1284](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4341-1284) | Stats card (programs, donations), segmented tabs, activity cards |
 | 8.2 | My activity: History | [4571-8979](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4571-8979) | |
 | 8.3 | Activity details: ongoing | [3731-8233](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3731-8233) | Role, date, location, directions, chat, Withdraw |
-| 8.4 | Activity details: upcoming | [3854-1625](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3854-1625) | "Join" CTA (meaning unclear, see questions) |
+| 8.4 | Activity details: left | [3854-1625](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3854-1625) | "Join" = rejoin a program you left (decision 29) |
 | 8.5 | Activity details: completed | [3854-1544](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3854-1544) | Rate Experience, Download Certificate |
 | 8.6 | Activity details: donation | [3854-1706](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=3854-1706) | View Impact Report, Download receipt |
 | 8.7 | Rate program | [2991-1053](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=2991-1053) | Stars + text |
@@ -173,11 +173,11 @@ You said I can improvise these. Each one will match the existing style (same hea
 | ☐ | **Password reset success** | The only success screen says "account created" | Reuse the success modal with "Password changed. Log in" |
 | ☐ | **Splash with logo** | The Figma splash frame is empty | Centred iVoluntia logo on white, Blue 500 accent |
 | ☐ | **Search results** | The search box has a "Search" action but no results screen | Reuse the program list with the query echoed; empty state when nothing matches |
-| ☐ | **My donations** | "View my donations" button has no target | Activity-card list filtered to donations |
-| ☐ | **Donation receipt** | "Download receipt" has no target | Receipt card (amount, ref, date, method) + Share/Download |
-| ☐ | **Impact report** | "View Impact Report" has no target | Program header + impact metric rows (as in My Impact) |
+| ✔ | **My donations** | "View my donations" button has no target | Built: donations are rows in the Activity tab (D29) |
+| ✔ | **Donation receipt** | "Download receipt" has no target | Built: receipt card + Share; PDF download later |
+| ✔ | **Impact report** | "View Impact Report" has no target | Opens the program's Updates tab (goal progress + organizer updates, D29) |
 | ☐ | **Achievements / badges list** | My Impact "Achievement" tab + badge modal | Grid of badge cards, locked badges greyed out |
-| ☐ | **Directions & preparations** | Link on activity details | Text sheet: address, map link (opens native maps), checklist |
+| ✔ | **Directions & preparations** | Link on activity details | Built: sheet with address, Open in Maps, directions, checklist |
 | ☐ | **Chat with organizers** | Link on activity details | **Suggest:** open email/WhatsApp link for v1 instead of building in-app chat (needs a decision) |
 | ☐ | **Change language** | Only exists in the RANDOM IDEAS strip ([4579-9062](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4579-9062)) | Use that design from Preferences |
 | ☐ | **Two-factor authentication setup** | Toggle exists in Security | Explainer → OTP verify → enabled confirmation |
@@ -245,6 +245,7 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 | 26 | **Donation programs and donors.** Donation-only programs show **"25 donors"** instead of "already joined". **Anyone who has donated** to a donation program can see its **Updates and Resources** (no Events tab on donation programs) and gets **push notifications for new updates**; before donating, those tabs say "Make a donation to see updates…". Volunteer programs that also accept donations keep their tabs for approved volunteers only |
 | 27 | **More, profile, settings, impact (Flows 9–10, built from the Figma exports).** More menu: "Favourites" → **My Programs** (D10), **Qualifications** added (D8). **Edit Profile:** one "Full Name" field (first word = first name), **email read-only** (change via support), location as country → state → city. **Preferences** save instantly; **dark mode is saved but applied in a later release**; the **content preference filters the Home feed** (at least one of donation / volunteering stays on). **Security:** 2FA toggle, profile visibility, joined-programs and activity sharing, **Download My Data** (emailed link within 48 h), **Delete Account** (confirm popup improvised; signs out). **Support & Legal:** FAQs (search + expand), Contact Support and Report a Problem forms, Terms / Privacy / Guidelines shown in the app from the API. **My Impact:** tabs **Achievement** (impact totals + badges), **Certification** (certificates), **Activity** (impact history); certificate popup → Preview screen; **Download opens the PDF** (saving files needs `expo-file-system` / `expo-sharing`, not approved yet); Share → LinkedIn sheet |
 | 28 | **Notifications (Flow 7, from the Figma exports).** List grouped **Today / Yesterday / Last week / Earlier**, blue icon per type, green dot = unread. Each card's **⋮ or a long press** → Mark as read / unread, Delete; header ⋮ → Mark all as read, Delete read. **Details:** icon (medal for badges), title, time, full message + a **main button per type** (View badge → "Badge earned" popup, View program, Read update, Rate program, View certificate...), "marked as read", **Delete Notification**; opening marks it read. **Badge earned popup** with **Share Achievements** (LinkedIn sheet); also opens when tapping an earned badge in My Impact. Organization-only notifications (e.g. "5 new volunteers have joined your program") stay on the web. **Push notifications** (`expo-notifications`) come with the API integration: remote push doesn't work in Expo Go and needs a development build |
+| 29 | **Activity (Flow 8, from the Figma exports).** **Active** = approved programs that are running ("Active") or about to start ("Upcoming") + donations to programs still running; **History** = Completed, **Left** (approved, then withdrew), Cancelled + other donations (incl. to iVoluntia). Pending, waiting-list-under-review and not-approved requests stay in My Programs (D18). Header: **Total Programs** (ongoing + upcoming + completed) and **Total Donations**. **Activity details** by status: *ongoing / upcoming* → participation (role, date & time, location, hours offered), meeting card, About, **Directions & Preparations** (sheet: address + Open in Maps, directions, checklist), **Chat with Organizers** (WhatsApp / email / call sheet), **Withdraw from program**; *completed* → Your Impact (hours, events, Top Volunteer), Your Rating, **Download Certificate**, **Rate Experience** (or Edit Rating within 14 days); *left* → **Join again** (Figma "Join": rejoin a program you left, while it's still open and not full; a new request is reviewed as usual; answers open question 5); *cancelled* → the organizer's reason; *donation* → amount, date, recipient, payment method, message, **View Impact Report** (= the program's Updates, which donors can read, D26), **Download receipt** (receipt drawn in the app + Share; the PDF comes with the API and expo-file-system). Every details screen also has **View program**. **Rate screen** (2991:1053): stars + optional private comment, Submit / Skip for now; editing keeps the original date so the 14-day window doesn't restart |
 | — | Missing screens/states in §3: **approved**, to be improvised in the existing style |
 
 ## 4a. Original questions (for reference)
@@ -253,7 +254,7 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 2. **Primary colour:** the style-guide swatch labelled PRIMARY is `#42A5F5`, but every screen uses `#0E68DC` (the "Blue 500" scale). I'm going with `#0E68DC`.
 3. **"Organization" option on Choose role:** this is a volunteer app. If someone picks Organization, should the app show a "Use the web dashboard" message, or should the option be removed?
 4. **Completed program (4.4)** shows a "Join Now" button. Should it be disabled, or replaced with "Program ended"?
-5. **Activity details "Join" (8.4):** does this mean an upcoming program the user saved but hasn't joined? Or is it an approved request that needs a final confirmation?
+5. **Activity details "Join" (8.4):** does this mean an upcoming program the user saved but hasn't joined? Or is it an approved request that needs a final confirmation? → **Answered:** it rejoins a program you left (decision 29).
 6. **Button height:** auth screens use 45 px and in-app screens use 48 px. Should I standardise on 48? *(Recommended for touch targets.)*
 7. **More tab icon:** the hamburger on Home vs the grid on More. Which one?
 8. **RANDOM IDEAS strip:** OK to ignore it, apart from borrowing the Change-language screen?
@@ -331,8 +332,11 @@ Each new decision gets a row here (what the volunteer sees), its web part in [WE
 - [x] My Programs screen (`app/(app)/my-programs.tsx`), reached from the temporary More screen; Flow 9 puts it in the real More menu
 - Mock data: Youth Digital Skills (joined) · Elderly Care (under review) · Beach Clean-up (not approved) · Vaccine Equity + Food Bank (favourites)
 
-### Flow 8 — Activity
-- [ ] 8.1–8.2 My activity · [ ] 8.3–8.6 Activity details · [ ] 8.7 Rate · [ ] Impact report* · [ ] Directions*
+### Flow 8 — Activity ✅ (decision 29)
+- [x] 8.1–8.2 My activity / My history · [x] 8.3–8.6 Activity details (ongoing, upcoming, completed, left, cancelled, donation) · [x] 8.7 Rate · [x] Receipt* · [x] Impact report* (program Updates) · [x] Directions*
+- Routes: `app/(app)/(tabs)/activity.tsx`, `app/(app)/activity/[id]/{index,receipt}.tsx`, `app/(app)/programs/[id]/rate.tsx`
+- Changes vs Figma: "Join" on a left program reads **Join again**; Activity details add **View program**, hours offered, the meeting card, Your Impact and Your Rating; donation "Payment Method" uses the provider's label; the "How was …?" notification opens the Rate screen
+- Mock: Active = Youth Digital Skills (ongoing), Food Bank (upcoming), Clean Water donation · History = Books for Change (completed, rate it), Greening the Future (left, Join again), Marathon (cancelled), donation to iVoluntia
 
 ### Flow 9 — More ✅ (decision 27)
 - [x] 9.1 More · [x] 9.2 Profile · [x] 9.3 Edit profile · ~~9.4 Favourites~~ (My Programs, D10) · [x] Qualifications* (D8) · [x] 9.5 Preferences · [ ] Language* (not in v1)

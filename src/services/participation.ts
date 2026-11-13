@@ -56,9 +56,26 @@ export function withdraw(programId: ID, request?: WithdrawRequest): Promise<Prog
   return mockRequest(() => {
     const p = findProgram(programId);
     if (!p.myParticipation || !isActive(p)) throw new ApiError('You are not part of this program.', 409, 'not_joined');
-    if (p.myParticipation.status === 'approved') p.participantsCount = Math.max(0, p.participantsCount - 1);
+    const mine = p.myParticipation;
+    if (mine.status === 'approved') {
+      p.participantsCount = Math.max(0, p.participantsCount - 1);
+      // Approved participations stay in Activity → History as "Left" (same id, so an open
+      // Activity details screen shows the new state). Cancelled requests just disappear.
+      db.leftParticipations.unshift({
+        id: mine.id,
+        program: { ...p, myParticipation: undefined },
+        status: 'withdrawn',
+        role: 'Volunteer',
+        requestedAt: mine.requestedAt,
+        joinedAt: mine.joinedAt,
+        qualificationIds: [],
+        availability: mine.availability ?? { hours: 0, per: 'week' },
+        meeting: mine.meeting,
+        withdrawnAt: new Date().toISOString(),
+        withdrawReason: request?.details ?? request?.reason,
+      });
+    }
     p.myParticipation = undefined; // back to "Join Now"
-    void request; // the API stores the reason on the withdrawn participation
     return p;
   });
 }

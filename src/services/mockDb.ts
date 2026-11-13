@@ -4,6 +4,7 @@
  * Deleted when the real API arrives.
  */
 import { mockNotifications, mockPreferences, mockPrivacy } from '@/mocks/account';
+import { mockDonations, mockLeftParticipations, mockParticipationRecords } from '@/mocks/activity';
 import { mockProgramContent, mockPrograms, mockQualifications, mockVolunteers } from '@/mocks/data';
 import { ApiError, type Donation, type ID } from '@/types';
 import { clone } from './client';
@@ -15,8 +16,12 @@ export const db = {
   notifications: clone(mockNotifications),
   preferences: clone(mockPreferences),
   privacy: clone(mockPrivacy),
-  /** Donations made in this session (Activity / My donations come in Flow 8). */
-  donations: [] as Donation[],
+  /** My donations, newest first (Activity tab shows the successful ones). */
+  donations: clone(mockDonations) as Donation[],
+  /** Impact, rating and certificate per participation id (current participations live on program.myParticipation). */
+  participationRecords: clone(mockParticipationRecords),
+  /** Approved participations I left (Activity → History "Left"). */
+  leftParticipations: clone(mockLeftParticipations),
   /** Updates / events / resources per program id. */
   content: Object.fromEntries(mockPrograms.map((p) => [p.id, clone(mockProgramContent(p))])),
 };

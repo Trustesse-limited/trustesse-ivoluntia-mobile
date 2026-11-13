@@ -17,7 +17,7 @@ import type {
 } from '@/types';
 import { mockPrograms, mockUser } from './data';
 
-const summary = (id: string): ProgramSummary => {
+export const programSummary = (id: string): ProgramSummary => {
   const p = mockPrograms.find((x) => x.id === id) as Program;
   return {
     id: p.id,
@@ -59,7 +59,7 @@ const metric = (id: string, name: string, unit: string, icon: string) => ({ id, 
 export const mockImpactStats: ImpactStats = {
   programsCount: 10,
   donationsTotal: { amount: 55_000, currency: 'NGN' },
-  certificatesCount: 4,
+  certificatesCount: 5,
   hoursTotal: 126,
   badgesCount: 5,
   topVolunteer: true,
@@ -71,10 +71,10 @@ export const mockImpactStats: ImpactStats = {
 };
 
 export const mockImpactHistory: ImpactHistoryItem[] = [
-  { id: 'ih-1', kind: 'donation', program: summary('prg-water'), summary: 'Contributed ₦5,000 towards boreholes', date: '2026-10-30T10:00:00Z' },
-  { id: 'ih-2', kind: 'volunteered', program: summary('prg-trees'), summary: 'Helped plant 10 trees', date: '2026-09-06T14:00:00Z' },
-  { id: 'ih-3', kind: 'volunteered', program: summary('prg-vaccine'), summary: 'Delivered 200 doses of vaccine', date: '2026-08-20T16:00:00Z' },
-  { id: 'ih-4', kind: 'volunteered', program: summary('prg-books'), summary: 'Tutored 6 students in reading', date: '2026-06-30T16:00:00Z' },
+  { id: 'ih-1', kind: 'donation', program: programSummary('prg-water'), summary: 'Contributed ₦5,000 towards boreholes', date: '2026-10-30T10:00:00Z' },
+  { id: 'ih-2', kind: 'volunteered', program: programSummary('prg-trees'), summary: 'Helped plant 10 trees', date: '2026-09-06T14:00:00Z' },
+  { id: 'ih-3', kind: 'volunteered', program: programSummary('prg-vaccine'), summary: 'Delivered 200 doses of vaccine', date: '2026-08-20T16:00:00Z' },
+  { id: 'ih-4', kind: 'volunteered', program: programSummary('prg-books'), summary: 'Tutored 6 students in reading', date: '2026-06-30T16:00:00Z' },
 ];
 
 /** From the Figma badge popup (5403:8536). */
@@ -102,10 +102,12 @@ const name = `${mockUser.firstName} ${mockUser.lastName}`;
 const SAMPLE_PDF = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
 
 export const mockCertificates: Certificate[] = [
-  { id: 'cert-1', program: summary('prg-extra-1'), recipientName: name, hours: 8, issuedAt: '2026-10-30T10:00:00Z', downloadUrl: SAMPLE_PDF },
-  { id: 'cert-2', program: summary('prg-water'), recipientName: name, hours: 24, issuedAt: '2026-10-12T10:00:00Z', downloadUrl: SAMPLE_PDF },
-  { id: 'cert-3', program: summary('prg-trees'), recipientName: name, hours: 6, issuedAt: '2026-09-07T10:00:00Z', downloadUrl: SAMPLE_PDF },
-  { id: 'cert-4', program: summary('prg-vaccine'), recipientName: name, hours: 88, issuedAt: '2026-08-21T10:00:00Z', downloadUrl: SAMPLE_PDF },
+  { id: 'cert-1', program: programSummary('prg-extra-1'), recipientName: name, hours: 8, issuedAt: '2026-10-30T10:00:00Z', downloadUrl: SAMPLE_PDF },
+  { id: 'cert-2', program: programSummary('prg-water'), recipientName: name, hours: 24, issuedAt: '2026-10-12T10:00:00Z', downloadUrl: SAMPLE_PDF },
+  { id: 'cert-3', program: programSummary('prg-trees'), recipientName: name, hours: 6, issuedAt: '2026-09-07T10:00:00Z', downloadUrl: SAMPLE_PDF },
+  { id: 'cert-4', program: programSummary('prg-vaccine'), recipientName: name, hours: 88, issuedAt: '2026-08-21T10:00:00Z', downloadUrl: SAMPLE_PDF },
+  // Books for Change (completed in the mock, decision 16): opened from its Activity details.
+  { id: 'cert-5', program: programSummary('prg-books'), recipientName: name, hours: 40, issuedAt: mockPrograms.find((x) => x.id === 'prg-books')!.endDate, downloadUrl: SAMPLE_PDF },
 ];
 
 export const mockFaqs: Faq[] = [
@@ -203,7 +205,7 @@ export const mockNotifications: AppNotification[] = [
   {
     id: 'n-8', type: 'rate_reminder', title: 'How was Books for Change?', read: true, createdAt: ago(24 * 5),
     body: 'The program has ended. Rate your experience to help other volunteers and the organizer.',
-    link: '/programs/prg-books', actionLabel: 'Rate program',
+    link: '/programs/prg-books/rate', actionLabel: 'Rate program',
   },
   // Earlier
   {

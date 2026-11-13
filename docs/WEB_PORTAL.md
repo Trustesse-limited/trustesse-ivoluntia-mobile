@@ -57,6 +57,7 @@ Every join request is reviewed; nobody joins instantly (D7).
 - **After the start**, requests are reviewed the same way.
 - **Review screen** per request: volunteer profile, **the hours they offered (e.g. 5 per week, D25)**, the documents they attached (D8), meeting status (D9), Approve / Decline. Approving is blocked when the volunteer limit is reached (D17).
 - Withdrawn and declined requests are **kept** (never deleted), so interest in programs and the organization can be reported.
+- Volunteers who left after approval can send a new request ("Join again" in the app, D29). Show the earlier participation (left on …, reason) next to the new request.
 
 ### 2.4 Meetings with volunteers (D9)
 For programs that require a meeting:
@@ -87,6 +88,7 @@ Only **approved** volunteers see these in the app (including approved waiting-li
 
 ### 2.7 Ratings received (D15)
 - Read-only: the program's average, the count, and **private comments** from volunteers who completed it.
+- A volunteer can change their rating for 14 days (D29); show the latest version and an "edited" mark.
 - The organization's overall rating = all ratings of all its programs combined (weighted).
 - Rating **per cause** (e.g. "4.5 on Women Empowerment") = the ratings of its programs tagged with that cause.
 

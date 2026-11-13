@@ -12,6 +12,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dialog, Icon, InfoBanner, QueryState, Screen, ScreenHeader, Skeleton, TabBar, type TabOption } from '@/components';
+import { ClosureBanner } from '@/features/programs/ClosureBanner';
 import { ParticipationFooter } from '@/features/programs/ParticipationFooter';
 import { ProgramHero } from '@/features/programs/ProgramHero';
 import { EventsTab } from '@/features/programs/tabs/EventsTab';
@@ -24,7 +25,6 @@ import { useToggleFavourite } from '@/hooks/useToggleFavourite';
 import { getProgram, queryKeys } from '@/services';
 import { radii, sizes, spacing } from '@/theme';
 import type { Program } from '@/types';
-import { formatDate } from '@/utils/format';
 import { isWaitlist } from '@/utils/participation';
 
 type Tab = 'overview' | 'updates' | 'events' | 'resources';
@@ -146,18 +146,6 @@ function shareMessage(p: Program) {
   return joined
     ? `I’m volunteering with ${p.organization.name} on “${p.title}”. Join me on iVoluntia!`
     : `Check out “${p.title}” by ${p.organization.name} on iVoluntia. Volunteers wanted!`;
-}
-
-/** Why a program ended before its end date, or was cancelled (decision 16). */
-function ClosureBanner({ program: p }: { program: Program }) {
-  const c = p.closure;
-  if (!c) return null;
-  const on = formatDate(c.at);
-  if (c.kind === 'goals_achieved')
-    return <InfoBanner tone="success" title="Completed early 🎉" message={`Every goal was achieved, so this program ended on ${on}. Thank you to everyone who took part.`} />;
-  if (c.kind === 'ended_early')
-    return <InfoBanner tone="warning" title={`This program ended early on ${on}`} message={c.reason ?? 'The organizer ended it before the planned date.'} />;
-  return <InfoBanner tone="error" title={`Cancelled on ${on}`} message={c.reason ?? 'The organizer cancelled this program.'} />;
 }
 
 /** Donation programs have no Events tab (nothing to attend, decision 26). */

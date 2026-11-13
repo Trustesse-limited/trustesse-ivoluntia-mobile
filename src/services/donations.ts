@@ -46,6 +46,7 @@ export function createDonation({ programId, amount, message, paymentMethod }: Cr
       amount,
       message: message?.trim() || undefined,
       paymentMethod,
+      paidWith: 'Card (•••• •••• •••• 4081)', // reported by the payment provider
       status: 'pending',
       reference,
       createdAt: new Date().toISOString(),

@@ -20,6 +20,11 @@ export const queryKeys = {
   program: (id: string) => ['program', id] as const,
   /** Under 'programs' so join / withdraw / favourite refreshes it too. */
   myPrograms: (filter: string) => ['programs', 'mine', filter] as const,
+  /** Under 'programs' so join / withdraw / donate / rate refresh the Activity tab too. */
+  activity: (tab: string) => ['programs', 'activity', tab] as const,
+  activityDetails: (id: string) => ['programs', 'activity', 'item', id] as const,
+  receipt: (id: string) => ['me', 'receipts', id] as const,
+  myRating: (programId: string) => ['program', programId, 'my-rating'] as const,
   programUpdates: (id: string) => ['program', id, 'updates'] as const,
   programEvents: (id: string) => ['program', id, 'events'] as const,
   programResources: (id: string) => ['program', id, 'resources'] as const,

@@ -122,12 +122,29 @@ All return 403 `not_participant` unless the caller's participation is `approved`
   - Reviewed by the iVoluntia team.
 
 ## 10. Ratings (D15)
-- `POST` / `PUT` a rating `{ stars 1–5, comment? }` for a participation. Exact route ❓ (e.g. `PUT /api/participations/{id}/rating`).
+- `GET /api/programs/{id}/my-rating` → `MyRating { canRate, reason?, rating?: { stars, comment?, createdAt }, editableUntil? }`.
+- `PUT /api/programs/{id}/my-rating { stars 1–5, comment? }` → `MyRating` (the app's mock uses these routes; one rating per volunteer per program).
+  - Errors: 403 `not_completed` · 409 `rating_locked` (more than 14 days after the first rating).
+  - Editing keeps the original `createdAt`, so the 14-day window doesn't restart.
+  - Recalculate `program.averageRating/ratingsCount` and the organization's aggregate on every change.
   - Only allowed when the participation is `completed`.
   - One per participation; editable for 14 days.
 - Comments are private (organization + iVoluntia team) and **can't be hidden or deleted** by moderators (D21).
 - Aggregates: `program.averageRating/ratingsCount`; `organization.averageRating/ratingsCount` = all its programs' ratings combined; also **per cause** for organization sharing (D19).
 - The app shows an average only when `ratingsCount ≥ 3`.
+
+## 10b. Activity (D18, D29)
+- `GET /api/me/activity?tab=active|history&page=&pageSize=` → `ActivityPage { items: ActivityItem[], …paging, totals: { programsCount, donationsTotal } }`.
+  - `ActivityItem { id, kind: volunteer | donation, status: ongoing | upcoming | completed | left | cancelled | donated, program?, summary, date }`.
+  - `id` = participation id or donation id. `program` missing = donation to iVoluntia.
+  - **active**: approved participations in `active` / `upcoming` programs + successful donations to programs not ended. Sorted by program start (soonest first).
+  - **history**: completed, withdrawn-after-approval (`left`), approved in a cancelled program, other successful donations. Newest first.
+  - Never included: pending, rejected, cancelled-before-approval requests, failed / pending donations.
+  - `summary`: the impact record's summary if any; else server-generated ("Starts Nov 20", "Giving 6 hours a week", "Contributed ₦25,000", "You left on …").
+  - `date`: joined (ongoing / upcoming), program end or closure (completed / cancelled), withdrawn (left), paid (donation).
+  - `totals.programsCount` = distinct programs with an ongoing, upcoming or completed participation; `donationsTotal` = all successful donations.
+- `GET /api/me/activity/{id}` → `ActivityDetails` = the item + full `program`, `participation` (role, availability, meeting, impact, rating, certificateId, withdrawnAt) or `donation`.
+- Withdrawing after approval keeps the participation (status `withdrawn`, same id) so it shows as **Left**; rejoining creates a **new** participation (pending, reviewed as usual).
 
 ## 11. Impact & badges (D20)
 - `GET /api/me/impact` → `ImpactStats { programsCount, donationsTotal, certificatesCount, hoursTotal, badgesCount, topVolunteer, totals[] { metric, amount } }`.
@@ -162,7 +179,9 @@ Mocked in the app for v1 (D5); the mock service (`src/services/donations.ts`) be
 - The app opens `checkoutUrl` in an in-app browser, then calls `GET /api/donations/{reference}/verify` → `Donation { id, program?, amount, message?, paymentMethod, status: pending | successful | failed | cancelled, reference, createdAt }`.
 - The provider's **webhook** is the source of truth (the payment may complete after the app closes); verify reads the stored status, or asks the provider if still pending.
 - On success: add to `program.donationRaised`; notify the donor (type `donation`); the donation counts towards impact (`ImpactStats.donationsTotal`) and donor badges (D20).
-- `GET /api/me/donations?page=` (My donations, Flow 8) · `GET /api/donations/{id}/receipt` (receipt PDF or data, Flow 8) ❓.
+- `paidWith` on `Donation`: the provider's label for the payment, e.g. "Card (•••• •••• •••• 1234)" or "Bank transfer" (Activity details, receipt). Never store full card numbers.
+- `GET /api/me/donations/{id}/receipt` → `Donation` (my successful donations only; 404 otherwise). Later: `receiptUrl` (PDF) on the same response.
+- My donations are rows in `GET /api/me/activity` (§10b).
 - Each provider needs a server-side integration (initialise + verify + webhook): Paystack, Flutterwave, Interswitch; bank transfer = dedicated virtual account or transfer instructions ❓.
 
 ## 14. Notifications

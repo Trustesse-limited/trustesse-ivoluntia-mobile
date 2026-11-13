@@ -1,4 +1,4 @@
-import type { Availability, ID, Location, Money, PaymentMethod, ProblemCategory, Program, ReportReason, User, WithdrawReason } from './models';
+import type { ActivityItem, Availability, ID, Location, Money, PaymentMethod, ProblemCategory, Program, ReportReason, User, WithdrawReason } from './models';
 
 /** Standard paginated list envelope (mirrors the planned ASP.NET Core response). */
 export interface Paginated<T> {
@@ -161,4 +161,18 @@ export interface UploadQualificationRequest {
   typeId: ID;
   title?: string;
   file: LocalFile;
+}
+
+// ---------- Activity (Flow 8) ----------
+
+export type ActivityTab = 'active' | 'history';
+
+export interface ActivityPage extends Paginated<ActivityItem> {
+  /** Header tiles: programs volunteered in (ongoing, upcoming, completed) and money given. */
+  totals: { programsCount: number; donationsTotal: Money };
+}
+
+export interface RateProgramRequest {
+  stars: 1 | 2 | 3 | 4 | 5;
+  comment?: string;
 }
