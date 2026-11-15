@@ -5,20 +5,21 @@
  */
 import { Tabs } from 'expo-router';
 import { Icon, type IconName } from '@/components';
-import { colors, fonts } from '@/theme';
+import { useTheme, fonts } from '@/theme';
 
 function tabIcon(name: IconName) {
   return function TabIcon({ focused }: { focused: boolean }) {
-    return <Icon name={name} color={focused ? 'primary' : 'textPrimary'} />;
+    return <Icon name={name} color={focused ? 'primaryText' : 'textPrimary'} />;
   };
 }
 
 export default function TabsLayout() {
+  const { colors } = useTheme();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primaryText,
         tabBarInactiveTintColor: colors.textPrimary,
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, letterSpacing: 0.1, marginTop: 2 },
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.divider, paddingTop: 6 },

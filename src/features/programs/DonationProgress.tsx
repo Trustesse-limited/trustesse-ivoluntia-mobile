@@ -15,7 +15,7 @@ export function DonationProgress({ program }: { program: Program }) {
     <DetailSection
       title="Donations"
       right={
-        <Text variant="labelSmall" color="primary">
+        <Text variant="labelSmall" color="primaryText">
           {pct}%
         </Text>
       }

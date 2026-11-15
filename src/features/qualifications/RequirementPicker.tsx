@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, Icon, Radio, Text } from '@/components';
 import { qualificationService, queryKeys } from '@/services';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import type { ID, Qualification, QualificationTypeRef, UploadRules } from '@/types';
 import { FileInfo } from './FileInfo';
 import { pickDocument } from './pickDocument';
@@ -26,6 +26,7 @@ export function RequirementPicker({
   onSelect: (id: ID) => void;
   rules: UploadRules;
 }) {
+  const styles = useStyles();
   const qc = useQueryClient();
   const [pickError, setPickError] = useState<string>();
   const upload = useMutation({
@@ -98,7 +99,7 @@ export function RequirementPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
@@ -114,4 +115,4 @@ const styles = StyleSheet.create({
   },
   optionSelected: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
   pressed: { opacity: 0.8 },
-});
+}));

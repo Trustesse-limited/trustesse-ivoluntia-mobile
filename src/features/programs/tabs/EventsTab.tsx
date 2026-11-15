@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { Button, Card, EmptyState, Icon, ListCardSkeleton, Pill, QueryState, Text, type IconName } from '@/components';
 import { programContentService, queryKeys } from '@/services';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { makeStyles, radii, sizes, spacing } from '@/theme';
 import type { Program, ProgramEvent } from '@/types';
 import { formatDate, formatTimeRange } from '@/utils/format';
 import { mapsUrl, openUrl } from '@/utils/openUrl';
@@ -16,6 +16,7 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
  * no RSVP. Upcoming first (the next one highlighted), then past ones without actions.
  */
 export function EventsTab({ program }: { program: Program }) {
+  const styles = useStyles();
   const allowed = programContentService.canSeeProgramContent(program);
   const query = useQuery({
     queryKey: queryKeys.programEvents(program.id),
@@ -68,6 +69,7 @@ export function EventsTab({ program }: { program: Program }) {
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.group}>
       <Text variant="labelSmall" color="textTertiary" accessibilityRole="header">
@@ -79,16 +81,17 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function EventCard({ event: e, next, past, now }: { event: ProgramEvent; next?: boolean; past?: boolean; now: number }) {
+  const styles = useStyles();
   const d = new Date(e.startsAt);
   const live = !past && d.getTime() <= now;
   return (
     <Card style={[styles.card, next && styles.cardNext, past && styles.cardPast]}>
       <View style={styles.row}>
         <View style={[styles.dateBox, past && styles.dateBoxPast]}>
-          <Text variant="overline" color={past ? 'textTertiary' : 'primary'}>
+          <Text variant="overline" color={past ? 'textTertiary' : 'primaryText'}>
             {MONTHS[d.getMonth()]}
           </Text>
-          <Text variant="titleLarge" color={past ? 'textTertiary' : 'primary'}>
+          <Text variant="titleLarge" color={past ? 'textTertiary' : 'primaryText'}>
             {d.getDate()}
           </Text>
         </View>
@@ -124,6 +127,7 @@ function EventCard({ event: e, next, past, now }: { event: ProgramEvent; next?: 
 }
 
 function Meta({ icon, text }: { icon: IconName; text: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.meta}>
       <Icon name={icon} size={sizes.iconSm} color="textTertiary" />
@@ -134,7 +138,7 @@ function Meta({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   list: { gap: spacing.xl },
   group: { gap: spacing.md },
   card: { gap: spacing.md },
@@ -147,4 +151,4 @@ const styles = StyleSheet.create({
   pillRow: { flexDirection: 'row' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   flex: { flex: 1 },
-});
+}));

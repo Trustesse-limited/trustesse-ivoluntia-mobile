@@ -2,18 +2,20 @@
  * All programs by an organization (added, not in Figma). Opened from "See all programs"
  * on Organization details. Same rows, loaded page by page.
  */
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Divider, EmptyState, ErrorState, ScreenHeader, Skeleton } from '@/components';
 import { OrgProgramRow } from '@/features/organizations/OrgProgramRow';
 import { organizationService, queryKeys } from '@/services';
-import { colors, gutter, spacing } from '@/theme';
+import { useTheme, makeStyles, gutter, spacing } from '@/theme';
 import type { Program } from '@/types';
 
 const PAGE_SIZE = 10;
 
 export default function OrganizationPrograms() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
   const query = useInfiniteQuery({
     queryKey: queryKeys.organizationPrograms(id, PAGE_SIZE),
@@ -50,15 +52,15 @@ export default function OrganizationPrograms() {
         ListEmptyComponent={renderEmpty}
         onEndReached={() => query.hasNextPage && !query.isFetchingNextPage && query.fetchNextPage()}
         onEndReachedThreshold={0.5}
-        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.footer} /> : undefined}
+        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator color={colors.primaryText} style={styles.footer} /> : undefined}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   list: { paddingHorizontal: gutter.app, paddingBottom: spacing.xxl, flexGrow: 1 },
   skeletons: { gap: spacing.md, paddingTop: spacing.lg },
   footer: { paddingVertical: spacing.lg },
-});
+}));

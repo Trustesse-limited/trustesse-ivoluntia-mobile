@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { useAuth } from '@/providers/AuthProvider';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 /**
  * Logged-in area: the bottom tabs, plus screens pushed on top of them
@@ -8,6 +8,7 @@ import { colors } from '@/theme';
  * while it's unfinished.
  */
 export default function AppLayout() {
+  const { colors } = useTheme();
   const { needsSetup } = useAuth();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'slide_from_right' }}>

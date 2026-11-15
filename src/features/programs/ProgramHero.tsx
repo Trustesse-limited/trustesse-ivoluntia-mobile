@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { AvatarStack, Icon, ImageGallery, PhotoViewer, Pill, RatingSummary, Text, type PillTone } from '@/components';
-import { sizes, spacing } from '@/theme';
+import { makeStyles, radii, sizes, spacing } from '@/theme';
 import type { Program } from '@/types';
 import { formatDate, formatDateRange, formatLocation, formatShortDate } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
@@ -26,6 +26,7 @@ const joinedLabel = (n: number) => (n === 0 ? 'Be the first to join' : n < 10 ? 
  * dates, location, joined volunteers and status.
  */
 export function ProgramHero({ program, onPressVolunteers }: { program: Program; onPressVolunteers: () => void }) {
+  const styles = useStyles();
   const open = program.status === 'active' || program.status === 'upcoming';
   const status = program.kind === 'donation' && open ? { label: 'Donation Needed', tone: 'warning' as PillTone } : STATUS[program.status];
   /** Index of the photo open in the full-screen viewer. */
@@ -51,10 +52,10 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
           {program.organization.logoUrl && (
             <Image source={imageSource(program.organization.logoUrl)} style={styles.logo} contentFit="contain" />
           )}
-          <Text variant="body" color="primary" style={styles.flex} numberOfLines={1}>
+          <Text variant="body" color="primaryText" style={styles.flex} numberOfLines={1}>
             {program.organization.name}
           </Text>
-          <Icon name="chevron-right-sm" size={16} color="primary" />
+          <Icon name="chevron-right-sm" size={16} color="primaryText" />
         </Pressable>
       </View>
 
@@ -62,14 +63,14 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
 
       <View style={styles.meta}>
         <View style={styles.row}>
-          <Icon name="calendar" size={sizes.iconSm} color="primary" />
+          <Icon name="calendar" size={sizes.iconSm} color="primaryText" />
           <Text variant="body" color="textSecondary">
             {formatDateRange(program.startDate, program.endDate)}
             {program.schedule ? ` · ${program.schedule}` : ''}
           </Text>
         </View>
         <View style={styles.row}>
-          <Icon name="map-pin" size={sizes.iconSm} color="primary" />
+          <Icon name="map-pin" size={sizes.iconSm} color="primaryText" />
           <Text variant="body" color="textSecondary" style={styles.flex}>
             {program.isRemote ? 'Remote' : formatLocation(program.location)}
           </Text>
@@ -100,11 +101,12 @@ export function ProgramHero({ program, onPressVolunteers }: { program: Program; 
 
 /** "6 of 40 spots left" / "Full · 40 volunteers" when the admin set a limit (decision 17). */
 function SpotsLine({ program }: { program: Program }) {
+  const styles = useStyles();
   if (program.maxVolunteers == null || program.status === 'completed' || program.status === 'cancelled') return null;
   const left = Math.max(0, program.maxVolunteers - program.participantsCount);
   return (
     <View style={styles.row}>
-      <Icon name="users" size={sizes.iconSm} color={left ? 'primary' : 'error'} />
+      <Icon name="users" size={sizes.iconSm} color={left ? 'primaryText' : 'error'} />
       <Text variant="body" color={left ? 'textSecondary' : 'error'}>
         {left ? `${left} of ${program.maxVolunteers} spots left` : `Full · ${program.maxVolunteers} volunteers`}
       </Text>
@@ -114,6 +116,7 @@ function SpotsLine({ program }: { program: Program }) {
 
 /** "Joined on Nov 2" / "Requested on Nov 2 · under review" / waiting-list lines (decision 14). */
 function ParticipationLine({ program }: { program: Program }) {
+  const styles = useStyles();
   const p = program.myParticipation;
   if (!p) return null;
   if (isWaitlist(program) && (p.status === 'pending' || p.status === 'approved')) {
@@ -149,12 +152,12 @@ function ParticipationLine({ program }: { program: Program }) {
   return null;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrap: { gap: spacing.md },
   titleBlock: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  logo: { width: 40, height: 15 },
+  logo: { width: 40, height: 15, borderRadius: radii.xs, backgroundColor: colors.logoTile },
   meta: { gap: spacing.md, marginBottom: spacing.sm },
   flex: { flexShrink: 1 },
-});
+}));

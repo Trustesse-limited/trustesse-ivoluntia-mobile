@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, EmptyState, Icon, ListCardSkeleton, Pill, QueryState, Text } from '@/components';
 import { programContentService, queryKeys } from '@/services';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import type { Program, ProgramUpdate } from '@/types';
 import { formatRelative } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
@@ -18,6 +18,7 @@ import { MembersOnly } from './MembersOnly';
  * next refresh so you can still see which ones were new.
  */
 export function UpdatesTab({ program }: { program: Program }) {
+  const styles = useStyles();
   const allowed = programContentService.canSeeProgramContent(program);
   const query = useQuery({
     queryKey: queryKeys.programUpdates(program.id),
@@ -68,6 +69,7 @@ function useMarkRead(program: Program, ready: boolean) {
 }
 
 function UpdateCard({ update: u }: { update: ProgramUpdate }) {
+  const styles = useStyles();
   return (
     <Card style={styles.card}>
       <View style={styles.meta}>
@@ -86,18 +88,18 @@ function UpdateCard({ update: u }: { update: ProgramUpdate }) {
           accessibilityRole="link"
           style={({ pressed }) => [styles.link, pressed && styles.pressed]}
         >
-          <Icon name="globe" size={18} color="primary" />
-          <Text variant="label" color="primary" style={styles.flex} numberOfLines={1}>
+          <Icon name="globe" size={18} color="primaryText" />
+          <Text variant="label" color="primaryText" style={styles.flex} numberOfLines={1}>
             {u.link.title}
           </Text>
-          <Icon name="arrow-forward" size={18} color="primary" />
+          <Icon name="arrow-forward" size={18} color="primaryText" />
         </Pressable>
       )}
     </Card>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   list: { gap: spacing.md },
   card: { gap: spacing.sm },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -113,4 +115,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryTint,
   },
   pressed: { opacity: 0.8 },
-});
+}));

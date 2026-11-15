@@ -3,16 +3,18 @@
  * The search is debounced so typing doesn't send a request per keystroke.
  */
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Avatar, Divider, EmptyState, ErrorState, ScreenHeader, Skeleton, Text, TextField } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { participationService, queryKeys } from '@/services';
-import { colors, gutter, radii, sizes, spacing } from '@/theme';
+import { useTheme, makeStyles, gutter, radii, sizes, spacing } from '@/theme';
 import type { Volunteer } from '@/types';
 
 export default function Volunteers() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [search, setSearch] = useState('');
   const term = useDebouncedValue(search.trim());
@@ -88,7 +90,7 @@ export default function Volunteers() {
         ListEmptyComponent={renderEmpty}
         onEndReached={() => query.hasNextPage && !query.isFetchingNextPage && query.fetchNextPage()}
         onEndReachedThreshold={0.5}
-        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.footer} /> : undefined}
+        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator color={colors.primaryText} style={styles.footer} /> : undefined}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
       />
@@ -96,7 +98,7 @@ export default function Volunteers() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.surface },
   searchWrap: { paddingHorizontal: gutter.app, gap: spacing.sm, paddingBottom: spacing.sm },
   list: { paddingHorizontal: gutter.app, paddingBottom: spacing.xxl, flexGrow: 1 },
@@ -105,4 +107,4 @@ const styles = StyleSheet.create({
   skeletons: { gap: spacing.xs },
   skeletonGap: { marginTop: spacing.sm },
   footer: { paddingVertical: spacing.lg },
-});
+}));

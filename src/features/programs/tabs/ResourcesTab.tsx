@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { Card, EmptyState, Icon, ListCardSkeleton, Pill, QueryState, Text, type IconName } from '@/components';
 import { programContentService, queryKeys } from '@/services';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import type { Program, ProgramResource } from '@/types';
 import { formatFileSize } from '@/utils/format';
 import { openUrl } from '@/utils/openUrl';
@@ -15,6 +15,7 @@ const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1000;
  * Tapping opens them with the phone (PDF viewer, browser, Maps).
  */
 export function ResourcesTab({ program }: { program: Program }) {
+  const styles = useStyles();
   const allowed = programContentService.canSeeProgramContent(program);
   const query = useQuery({
     queryKey: queryKeys.programResources(program.id),
@@ -49,6 +50,7 @@ export function ResourcesTab({ program }: { program: Program }) {
 }
 
 function Group({ title, items, now }: { title: string; items: ProgramResource[]; now: number }) {
+  const styles = useStyles();
   return (
     <View style={styles.group}>
       <Text variant="labelSmall" color="textTertiary" accessibilityRole="header">
@@ -65,6 +67,7 @@ function Group({ title, items, now }: { title: string; items: ProgramResource[];
 
 /** `now` = when the list was fetched, so "New" doesn't change between renders. */
 function ResourceRow({ resource: r, last, now }: { resource: ProgramResource; last: boolean; now: number }) {
+  const styles = useStyles();
   const isNew = now - new Date(r.addedAt).getTime() < NEW_FOR_MS;
   const icon: IconName = r.kind === 'link' ? 'globe' : r.file.mimeType.startsWith('image/') ? 'photo' : 'file-document';
   const fallback =
@@ -79,7 +82,7 @@ function ResourceRow({ resource: r, last, now }: { resource: ProgramResource; la
       style={({ pressed }) => [styles.row, !last && styles.rowBorder, pressed && styles.pressed]}
     >
       <View style={styles.icon}>
-        <Icon name={icon} size={20} color="primary" />
+        <Icon name={icon} size={20} color="primaryText" />
       </View>
       <View style={styles.text}>
         <View style={styles.titleRow}>
@@ -97,7 +100,7 @@ function ResourceRow({ resource: r, last, now }: { resource: ProgramResource; la
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   list: { gap: spacing.xl },
   group: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
@@ -107,4 +110,4 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   shrink: { flexShrink: 1 },
-});
+}));

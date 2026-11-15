@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { useTheme, makeStyles, radii, sizes, spacing } from '@/theme';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
 
@@ -31,6 +31,8 @@ export function FieldShell({
   onPress: () => void;
   children?: ReactNode;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.wrapper}>
       {label && (
@@ -50,7 +52,7 @@ export function FieldShell({
         <Text variant="body" color={value ? 'textPrimary' : 'textPlaceholder'} numberOfLines={1} style={styles.value}>
           {loading ? 'Loading…' : value || placeholder}
         </Text>
-        {loading ? <ActivityIndicator size="small" color={colors.primary} /> : <Icon name={icon} size={20} color="textSecondary" />}
+        {loading ? <ActivityIndicator size="small" color={colors.primaryText} /> : <Icon name={icon} size={20} color="textSecondary" />}
       </Pressable>
       {(error || helper) && (
         <Text variant="caption" color={error ? 'error' : 'textTertiary'}>
@@ -62,7 +64,7 @@ export function FieldShell({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrapper: { gap: 7, alignSelf: 'stretch' },
   box: {
     height: sizes.inputHeight,
@@ -79,4 +81,4 @@ const styles = StyleSheet.create({
   errored: { borderColor: colors.error, borderWidth: 1 },
   disabled: { backgroundColor: colors.backgroundAlt },
   pressed: { borderColor: colors.primary },
-});
+}));

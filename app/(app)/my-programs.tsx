@@ -4,13 +4,13 @@
  * separate Favourites screen (9.4): Favourites is one of the chips here.
  */
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorState, ProgramCard, ProgramCardSkeleton, ScreenHeader, Tag, type IconName } from '@/components';
 import { useToggleFavourite } from '@/hooks/useToggleFavourite';
 import { participationService, queryKeys } from '@/services';
-import { colors, gutter, spacing } from '@/theme';
+import { useTheme, makeStyles, gutter, spacing } from '@/theme';
 import type { MyProgramsFilter, Program } from '@/types';
 
 const FILTERS: { value: MyProgramsFilter; label: string; empty: { icon: IconName; title: string; message: string } }[] = [
@@ -23,6 +23,8 @@ const FILTERS: { value: MyProgramsFilter; label: string; empty: { icon: IconName
 ];
 
 export default function MyPrograms() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [filter, setFilter] = useState<MyProgramsFilter>('all');
   const toggleFavourite = useToggleFavourite();
 
@@ -85,15 +87,15 @@ export default function MyPrograms() {
         )}
         onEndReached={() => query.hasNextPage && !query.isFetchingNextPage && query.fetchNextPage()}
         onEndReachedThreshold={0.5}
-        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.footer} /> : undefined}
+        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator color={colors.primaryText} style={styles.footer} /> : undefined}
         refreshControl={
           <RefreshControl
             refreshing={query.isRefetching && !query.isFetchingNextPage}
             onRefresh={() => {
               query.refetch();
             }}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
+            tintColor={colors.primaryText}
+            colors={[colors.primaryText]}
           />
         }
         showsVerticalScrollIndicator={false}
@@ -102,7 +104,7 @@ export default function MyPrograms() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   // flexGrow/flexShrink 0: stops the horizontal bar being squashed by the list (see FilterBar).
   chipsBar: { flexGrow: 0, flexShrink: 0, backgroundColor: colors.surface, marginBottom: spacing.md },
@@ -111,4 +113,4 @@ const styles = StyleSheet.create({
   cards: { gap: spacing.sm },
   separator: { height: 9 },
   footer: { paddingVertical: spacing.lg },
-});
+}));

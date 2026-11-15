@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useIsOnline } from '@/services/network';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 import { Icon } from './icons/Icon';
 import { Text } from './Text';
 
@@ -10,6 +10,7 @@ import { Text } from './Text';
  * it all refreshes when the connection comes back.
  */
 export function OfflineNotice() {
+  const styles = useStyles();
   const online = useIsOnline();
   if (online) return null;
   return (
@@ -22,7 +23,7 @@ export function OfflineNotice() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   strip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -33,4 +34,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   text: { flexShrink: 1 },
-});
+}));

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
-import { colors, spacing } from '@/theme';
+import { FlatList, Pressable, View } from 'react-native';
+import { makeStyles, spacing } from '@/theme';
 import { BottomSheet } from './BottomSheet';
 import { FieldShell } from './FieldShell';
 import { Icon } from './icons/Icon';
@@ -42,6 +42,7 @@ export function SelectField<T extends string>({
   sheetTitle,
   searchable,
 }: SelectFieldProps<T>) {
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const showSearch = searchable ?? options.length > 8;
@@ -95,10 +96,10 @@ export function SelectField<T extends string>({
                 accessibilityState={{ checked: selected }}
                 style={({ pressed }) => [styles.option, pressed && styles.pressed]}
               >
-                <Text variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'primary' : 'textPrimary'}>
+                <Text variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'primaryText' : 'textPrimary'}>
                   {item.label}
                 </Text>
-                {selected && <Icon name="check" size={20} color="primary" />}
+                {selected && <Icon name="check" size={20} color="primaryText" />}
               </Pressable>
             );
           }}
@@ -108,7 +109,7 @@ export function SelectField<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   search: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   option: {
     minHeight: 52,
@@ -120,4 +121,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.background },
   separator: { height: 1, backgroundColor: colors.divider, marginHorizontal: spacing.lg },
   empty: { padding: spacing.xl },
-});
+}));

@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, spacing } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { makeStyles, radii, spacing } from '@/theme';
 import { Text } from './Text';
 
 export interface TabOption<T extends string> {
@@ -14,6 +14,7 @@ export interface TabOption<T extends string> {
  * The active tab is blue with a blue underline.
  */
 export function TabBar<T extends string>({ options, value, onChange }: { options: TabOption<T>[]; value: T; onChange: (v: T) => void }) {
+  const styles = useStyles();
   return (
     <View style={styles.bar} accessibilityRole="tablist">
       {options.map((o) => {
@@ -28,7 +29,7 @@ export function TabBar<T extends string>({ options, value, onChange }: { options
             style={styles.tab}
           >
             <View style={styles.labelRow}>
-              <Text variant="label" color={active ? 'primary' : 'textTertiary'} numberOfLines={1}>
+              <Text variant="label" color={active ? 'primaryText' : 'textTertiary'} numberOfLines={1}>
                 {o.label}
               </Text>
               {!!o.badge && (
@@ -47,7 +48,7 @@ export function TabBar<T extends string>({ options, value, onChange }: { options
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   bar: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.divider },
   tab: { flex: 1, alignItems: 'center', paddingTop: spacing.sm, gap: spacing.sm },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
@@ -62,4 +63,4 @@ const styles = StyleSheet.create({
   },
   underline: { height: 3, alignSelf: 'stretch', borderTopLeftRadius: radii.full, borderTopRightRadius: radii.full },
   underlineActive: { backgroundColor: colors.primary },
-});
+}));

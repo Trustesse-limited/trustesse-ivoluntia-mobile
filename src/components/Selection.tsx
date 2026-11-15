@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { makeStyles, radii, sizes, spacing } from '@/theme';
 import { Text } from './Text';
 
 /** Radio circle, as in Figma (703:15370): 20px, blue 20% ring, blue dot when selected. */
 export function Radio({ selected }: { selected: boolean }) {
+  const styles = useStyles();
   return (
     <View style={[styles.radio, selected && styles.radioSelected]}>
       {selected && <View style={styles.radioDot} />}
@@ -29,6 +30,7 @@ export function RadioOption({
   card?: boolean;
   right?: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -58,6 +60,7 @@ export function SegmentedControl<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.segments} accessibilityRole="tablist">
       {options.map((o) => {
@@ -80,13 +83,13 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   radio: {
     width: 20,
     height: 20,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(37,40,49,0.2)',
+    borderColor: colors.borderInput,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -108,4 +111,4 @@ const styles = StyleSheet.create({
   segment: { flex: 1, maxWidth: 150, padding: 10, borderRadius: radii.md, alignItems: 'center', borderWidth: 1 },
   segmentActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   segmentInactive: { backgroundColor: 'transparent', borderColor: colors.borderChip },
-});
+}));

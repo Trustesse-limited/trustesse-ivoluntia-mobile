@@ -1,18 +1,20 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Button, Icon, Text, OfflineNotice } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
 import { notificationService, queryKeys } from '@/services';
-import { colors, fonts, gutter, radii, sizes, spacing } from '@/theme';
+import { useTheme, makeStyles, fonts, gutter, radii, sizes, spacing } from '@/theme';
 
 /**
  * Figma: Home header (2128:5338). White, with avatar + "Hello, {name}!", Donate, bell
  * (red dot when there are unread notifications), and the search row.
  */
 export function HomeHeader({ search, onSearch }: { search: string; onSearch: (q: string) => void }) {
+  const styles = useStyles();
+  const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [text, setText] = useState(search);
@@ -50,6 +52,7 @@ export function HomeHeader({ search, onSearch }: { search: string; onSearch: (q:
         <View style={styles.searchBox}>
           <Icon name="search" size={20} color="textTertiary" />
           <TextInput
+          keyboardAppearance={scheme}
             value={text}
             onChangeText={(t) => {
               setText(t);
@@ -66,7 +69,7 @@ export function HomeHeader({ search, onSearch }: { search: string; onSearch: (q:
           />
         </View>
         <Pressable onPress={submit} hitSlop={8} accessibilityRole="button">
-          <Text variant="label" color="primary">
+          <Text variant="label" color="primaryText">
             Search
           </Text>
         </Pressable>
@@ -77,7 +80,7 @@ export function HomeHeader({ search, onSearch }: { search: string; onSearch: (q:
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { backgroundColor: colors.surface, paddingHorizontal: gutter.app, paddingBottom: spacing.lg, gap: 20 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   greeting: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flex: 1 },
@@ -107,4 +110,4 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
   },
   input: { flex: 1, fontFamily: fonts.regular, fontSize: 13, color: colors.textPrimary, paddingVertical: 0 },
-});
+}));

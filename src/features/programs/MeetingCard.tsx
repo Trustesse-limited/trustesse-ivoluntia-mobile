@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Button, Card, Icon, Text } from '@/components';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import type { Meeting } from '@/types';
 import { formatDateTime, formatShortDate } from '@/utils/format';
 import { openUrl } from '@/utils/openUrl';
@@ -23,6 +23,7 @@ export const isMeetingOver = (m: Meeting, now = Date.now()) =>
  * Once the request is approved or rejected, the card leaves Program details.
  */
 export function MeetingCard({ meeting }: { meeting: Meeting }) {
+  const styles = useStyles();
   if (meeting.status === 'missed') return <MissedMeeting meeting={meeting} />;
   const over = isMeetingOver(meeting);
   const scheduled = meeting.status === 'scheduled' && !!meeting.scheduledAt && !over;
@@ -32,7 +33,7 @@ export function MeetingCard({ meeting }: { meeting: Meeting }) {
     <Card style={styles.card}>
       <View style={styles.header}>
         <View style={[styles.iconWrap, over && styles.iconDone]}>
-          <Icon name={over ? 'check-circle' : scheduled ? 'calendar-fill' : 'clock'} size={20} color={over ? 'success' : 'primary'} />
+          <Icon name={over ? 'check-circle' : scheduled ? 'calendar-fill' : 'clock'} size={20} color={over ? 'success' : 'primaryText'} />
         </View>
         <View style={styles.flex}>
           <Text variant="bodyStrong">Meeting with the organizer</Text>
@@ -70,6 +71,7 @@ export function MeetingCard({ meeting }: { meeting: Meeting }) {
 
 /** The admin marked the meeting as missed. Nothing is decided automatically: the organizer reviews the request. */
 function MissedMeeting({ meeting }: { meeting: Meeting }) {
+  const styles = useStyles();
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
@@ -91,11 +93,11 @@ function MissedMeeting({ meeting }: { meeting: Meeting }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   iconWrap: { width: 40, height: 40, borderRadius: radii.full, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
   iconDone: { backgroundColor: colors.successTint },
   iconMissed: { backgroundColor: colors.errorTint },
   flex: { flex: 1 },
-});
+}));

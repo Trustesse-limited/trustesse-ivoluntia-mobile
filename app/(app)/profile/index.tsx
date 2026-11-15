@@ -3,14 +3,15 @@
  * personal information, skills and interests, "Edit".
  * The user comes from AuthProvider (already loaded at sign-in), so there's no loading state.
  */
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Avatar, Button, Card, Icon, ProgressBar, Screen, ScreenHeader, Tag, Text } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import { formatLocation } from '@/utils/format';
 
 export default function Profile() {
+  const styles = useStyles();
   const { user } = useAuth();
   if (!user) return null;
   const name = `${user.firstName} ${user.lastName}`.trim();
@@ -24,10 +25,10 @@ export default function Profile() {
           <Pressable onPress={edit} accessibilityRole="button" accessibilityLabel="Edit photo">
             <Avatar uri={user.avatarUrl} name={name} size={96} />
             <View style={styles.editChip}>
-              <Text variant="labelSmall" color="primary">
+              <Text variant="labelSmall" color="primaryText">
                 Edit
               </Text>
-              <Icon name="edit" size={12} color="primary" />
+              <Icon name="edit" size={12} color="primaryText" />
             </View>
           </Pressable>
           <Text variant="titleLarge">{name}</Text>
@@ -76,6 +77,7 @@ export default function Profile() {
 }
 
 function Field({ label, value }: { label: string; value?: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.field}>
       <Text variant="bodyStrong">{label}</Text>
@@ -86,7 +88,7 @@ function Field({ label, value }: { label: string; value?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   body: { gap: spacing.lg },
   top: { alignItems: 'center', gap: spacing.xs },
   editChip: {
@@ -106,4 +108,4 @@ const styles = StyleSheet.create({
   card: { gap: spacing.md },
   field: { gap: spacing.xxs },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-});
+}));

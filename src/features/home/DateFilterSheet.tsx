@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { BottomSheet, Button, Calendar, Icon, Text } from '@/components';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 import { DATE_PRESETS, type HomeFilters } from './filters';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -24,6 +24,7 @@ export function DateFilterSheet({
   value: HomeFilters['date'];
   onApply: (v: HomeFilters['date']) => void;
 }) {
+  const styles = useStyles();
   const [draft, setDraft] = useState<HomeFilters['date'] | 'custom'>(value);
   const [range, setRange] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
   const [wasVisible, setWasVisible] = useState(visible);
@@ -57,10 +58,10 @@ export function DateFilterSheet({
         accessibilityState={{ checked: on }}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
-        <Text variant={on ? 'bodyStrong' : 'body'} color={on ? 'primary' : 'textPrimary'}>
+        <Text variant={on ? 'bodyStrong' : 'body'} color={on ? 'primaryText' : 'textPrimary'}>
           {label}
         </Text>
-        {on && <Icon name="check" size={20} color="primary" />}
+        {on && <Icon name="check" size={20} color="primaryText" />}
       </Pressable>
     );
   };
@@ -99,7 +100,7 @@ export function DateFilterSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   footer: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },
   row: {
@@ -111,4 +112,4 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.background },
   calendar: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
-});
+}));

@@ -1,5 +1,5 @@
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { colors, radii, shadows, spacing } from '@/theme';
+import { makeStyles, radii, shadows, spacing } from '@/theme';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
 
@@ -29,6 +29,7 @@ export function PopoverMenu({
   items: PopoverItem[];
   onClose: () => void;
 }) {
+  const styles = useStyles();
   const { width, height } = useWindowDimensions();
   const menuHeight = items.length * ROW + spacing.sm * 2;
   const x = anchor?.x ?? width - spacing.lg;
@@ -62,7 +63,7 @@ export function PopoverMenu({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   menu: {
     position: 'absolute',
     width: WIDTH,
@@ -73,4 +74,4 @@ const styles = StyleSheet.create({
   },
   row: { height: ROW, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg },
   pressed: { backgroundColor: colors.backgroundAlt },
-});
+}));

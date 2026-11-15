@@ -5,14 +5,14 @@
  * Delete read notifications. Tapping opens the details (which marks it read).
  */
 import { useState } from 'react';
-import { Pressable, SectionList, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { Pressable, SectionList, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorState, Icon, ListCardSkeleton, PopoverMenu, ScreenHeader, Text, type PopoverItem } from '@/components';
 import { NotificationIcon } from '@/features/notifications/NotificationIcon';
 import { useNotificationActions } from '@/features/notifications/useNotificationActions';
 import { notificationService, queryKeys } from '@/services';
-import { colors, gutter, radii, spacing } from '@/theme';
+import { makeStyles, gutter, radii, spacing } from '@/theme';
 import type { AppNotification } from '@/types';
 import { formatTimeAgo } from '@/utils/format';
 
@@ -43,6 +43,7 @@ function group(list: AppNotification[], now: number) {
 type Menu = { anchor: { x: number; y: number }; items: PopoverItem[] } | null;
 
 export default function Notifications() {
+  const styles = useStyles();
   const query = useQuery({ queryKey: queryKeys.notifications, queryFn: notificationService.getNotifications });
   const actions = useNotificationActions();
   const [menu, setMenu] = useState<Menu>(null);
@@ -142,7 +143,7 @@ export default function Notifications() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   list: { paddingHorizontal: gutter.app, paddingBottom: spacing.xxl, flexGrow: 1 },
   skeletons: { gap: spacing.sm, paddingTop: spacing.lg },
@@ -153,4 +154,4 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: spacing.xxs },
   side: { alignSelf: 'stretch', justifyContent: 'space-between', alignItems: 'flex-end' },
   dot: { width: 10, height: 10, borderRadius: radii.full, backgroundColor: colors.success },
-});
+}));

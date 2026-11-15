@@ -1,12 +1,12 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, spacing, type ColorToken } from '@/theme';
+import { useTheme, radii, spacing, type ColorToken } from '@/theme';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
 
 type Tone = 'info' | 'warning' | 'error' | 'success';
 
 const TONES: Record<Tone, { bg: ColorToken; fg: ColorToken; icon: IconName }> = {
-  info: { bg: 'primaryTint', fg: 'primary', icon: 'info' },
+  info: { bg: 'primaryTint', fg: 'primaryText', icon: 'info' },
   warning: { bg: 'warningTint', fg: 'textStrong', icon: 'clock' },
   error: { bg: 'errorTint', fg: 'error', icon: 'alert' },
   success: { bg: 'successTint', fg: 'textStrong', icon: 'check-circle' },
@@ -28,6 +28,7 @@ export function InfoBanner({
   icon?: IconName;
   onDismiss?: () => void;
 }) {
+  const { colors } = useTheme();
   const t = TONES[tone];
   return (
     <View style={[styles.box, { backgroundColor: colors[t.bg] }]} accessibilityRole="alert">

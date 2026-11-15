@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Icon, ProgressBar, Text } from '@/components';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import type { ProgramGoal } from '@/types';
 import { formatNumber, formatShortDate } from '@/utils/format';
 import { DetailSection } from './DetailSection';
@@ -11,6 +11,7 @@ import { DetailSection } from './DetailSection';
  * ⊘ closed (the program ended before it was reached; grey, not counted as achieved).
  */
 export function GoalsSection({ goals }: { goals: ProgramGoal[] }) {
+  const styles = useStyles();
   if (!goals.length) return null;
   const achieved = goals.filter((g) => g.status === 'achieved').length;
   return (
@@ -32,6 +33,7 @@ export function GoalsSection({ goals }: { goals: ProgramGoal[] }) {
 }
 
 function GoalRow({ goal }: { goal: ProgramGoal }) {
+  const styles = useStyles();
   const measurable = goal.target != null && goal.target > 0;
   const count = measurable ? `${formatNumber(goal.current ?? 0)} / ${formatNumber(goal.target!)}${goal.unit ? ` ${goal.unit}` : ''}` : '';
   const caption =
@@ -53,7 +55,7 @@ function GoalRow({ goal }: { goal: ProgramGoal }) {
           {goal.title}
         </Text>
         {(goal.status === 'in_progress' || goal.status === 'closed') && measurable && (
-          <ProgressBar value={goal.current ?? 0} max={goal.target!} color={goal.status === 'closed' ? 'textTertiary' : 'primary'} />
+          <ProgressBar value={goal.current ?? 0} max={goal.target!} color={goal.status === 'closed' ? 'textTertiary' : 'primaryText'} />
         )}
         <Text variant="caption" color={goal.status === 'achieved' ? 'success' : 'textTertiary'}>
           {caption}
@@ -64,6 +66,7 @@ function GoalRow({ goal }: { goal: ProgramGoal }) {
 }
 
 function StatusIcon({ status }: { status: ProgramGoal['status'] }) {
+  const styles = useStyles();
   if (status === 'achieved') return <Icon name="check-circle" size={22} color="success" />;
   if (status === 'closed')
     return (
@@ -80,7 +83,7 @@ function StatusIcon({ status }: { status: ProgramGoal['status'] }) {
   return <View style={styles.circle} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   list: { gap: spacing.lg },
   row: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   text: { flex: 1, gap: spacing.xs },
@@ -89,4 +92,4 @@ const styles = StyleSheet.create({
   circleClosed: { borderColor: colors.textTertiary, alignItems: 'center', justifyContent: 'center' },
   slash: { width: 2, height: '120%', backgroundColor: colors.textTertiary, transform: [{ rotate: '45deg' }] },
   half: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: colors.primary },
-});
+}));

@@ -10,7 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
-import { colors, gutter, spacing, type ColorToken } from '@/theme';
+import { useTheme, gutter, spacing, type ColorToken } from '@/theme';
 
 export interface ScreenProps {
   children: ReactNode;
@@ -48,6 +48,7 @@ export function Screen({
   onRefresh,
   contentStyle,
 }: ScreenProps) {
+  const { colors } = useTheme();
   const horizontal = padding === 'none' ? 0 : gutter[padding];
   const inner = scroll ? (
     <ScrollView
@@ -57,7 +58,7 @@ export function Screen({
       showsVerticalScrollIndicator={false}
       refreshControl={
         onRefresh ? (
-          <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />
+          <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primaryText} colors={[colors.primaryText]} />
         ) : undefined
       }
     >

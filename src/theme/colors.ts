@@ -17,7 +17,8 @@ export const blue = {
   900: '#052C57',
 } as const;
 
-export const colors = {
+/** Light palette (the Figma design). Screens read the current palette with useTheme / makeStyles. */
+export const lightColors = {
   // Brand
   primary: blue[500],
   primaryPressed: blue[600],
@@ -55,6 +56,10 @@ export const colors = {
   /** Dark strip on a light screen (offline notice) and the reverse in dark mode. */
   inverseSurface: '#0D0D0D',
   textOnInverse: '#FFFFFF',
+  /** Behind organization logos: always white (logos are often dark on transparent). */
+  logoTile: '#FFFFFF',
+  /** Full-screen photo viewer: always black. */
+  photoBackdrop: '#000000',
 
   // Borders & dividers
   borderInput: '#C9C9C9',
@@ -79,11 +84,13 @@ export const colors = {
   disabledText: '#A1A1A1',
 } as const;
 
-export type ColorToken = keyof typeof colors;
+export type ColorToken = keyof typeof lightColors;
+
+/** A full set of colour values: light or dark. */
+export type Palette = Record<ColorToken, string>;
 
 /**
- * Dark palette (proposal, decision 31; NOT applied yet: dark mode is switched on later).
- * Not in Figma: derived from the light tokens. Contrast checked against WCAG AA:
+ * Dark palette (decision 31). Not in Figma: derived from the light tokens. Contrast checked against WCAG AA:
  * body text on cards ≥ 4.5:1, secondary text ≥ 4.5:1, white on buttons 5.2:1.
  * - Neutral near-black, not pure black (less glare, cards can sit "above" the page).
  * - Cards are lighter than the page (#1E1E22 on #121214), as shadows don't show in dark.
@@ -91,7 +98,7 @@ export type ColorToken = keyof typeof colors;
  * - Tints become dark, low-saturation versions so pills and icon circles don't glow.
  * - `black` is the default icon colour in headers, so it turns light here.
  */
-export const darkColors: Record<ColorToken, string> = {
+export const darkColors: Palette = {
   // Brand
   primary: blue[500],
   primaryPressed: blue[400],
@@ -127,6 +134,8 @@ export const darkColors: Record<ColorToken, string> = {
   overlay: 'rgba(0,0,0,0.7)',
   inverseSurface: '#ECEAF0',
   textOnInverse: '#121214',
+  logoTile: '#FFFFFF',
+  photoBackdrop: '#000000',
 
   // Borders & dividers
   borderInput: '#5E5A63',

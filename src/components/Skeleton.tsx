@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { useTheme, radii, sizes, spacing } from '@/theme';
 import { Card } from './Card';
 
 /**
@@ -20,6 +20,7 @@ export function Skeleton({
   style?: StyleProp<ViewStyle>;
 }) {
   // useState with an initializer creates the Animated.Value once and keeps it across renders.
+  const { colors } = useTheme();
   const [opacity] = useState(() => new Animated.Value(0.5));
   useEffect(() => {
     const loop = Animated.loop(

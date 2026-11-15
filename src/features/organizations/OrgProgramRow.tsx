@@ -1,8 +1,8 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Pill, Text, type PillTone } from '@/components';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import type { Program } from '@/types';
 import { imageSource } from '@/utils/imageSource';
 
@@ -15,6 +15,7 @@ const STATUS: Record<Program['status'], { label: string; tone: PillTone }> = {
 
 /** A program in "Programs by <organization>" (Figma 5083:8887): thumbnail, title, summary, status. */
 export const OrgProgramRow = memo(function OrgProgramRow({ program, onPress }: { program: Program; onPress: () => void }) {
+  const styles = useStyles();
   const status = STATUS[program.status];
   return (
     <Pressable
@@ -39,10 +40,10 @@ export const OrgProgramRow = memo(function OrgProgramRow({ program, onPress }: {
   );
 });
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.lg },
   pressed: { opacity: 0.7 },
   thumb: { width: 56, height: 56, borderRadius: radii.sm, backgroundColor: colors.imagePlaceholder },
   text: { flex: 1, gap: spacing.xs },
   pill: { flexDirection: 'row', marginTop: spacing.xs },
-});
+}));

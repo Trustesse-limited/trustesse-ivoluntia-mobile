@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import { Icon } from './icons/Icon';
 import { Text } from './Text';
 
@@ -23,6 +23,7 @@ export interface BottomSheetProps {
  * picker and, in Flow 3, the Home filters. Built on RN's <Modal>, so no extra library.
  */
 export function BottomSheet({ visible, onClose, title, children, footer, maxHeight = '80%', onDismiss }: BottomSheetProps) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   // A % max height has nothing to measure against inside the KeyboardAvoidingView (it sizes
@@ -54,7 +55,7 @@ export function BottomSheet({ visible, onClose, title, children, footer, maxHeig
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay },
   sheet: {
     backgroundColor: colors.surface,
@@ -72,4 +73,4 @@ const styles = StyleSheet.create({
   },
   content: { flexShrink: 1 },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-});
+}));

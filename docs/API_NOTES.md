@@ -39,7 +39,7 @@ Endpoints: `POST /api/auth/login`, `/register`, `/social` (Google, Apple), `/otp
 
 ## 2b. Settings, security, support (D27)
 - `PUT /api/me/profile { firstName, lastName, phone?, location?, bio?, interestIds, skillIds }` (Edit Profile; email is not editable here) · avatar via `POST /api/me/avatar`.
-- `GET` / `PATCH /api/me/preferences` → `UserPreferences { darkMode, emailNotifications, pushNotifications, smsNotifications, language, locationPreference: nearby | any | remote, showDonationPrograms, showVolunteerPrograms }`.
+- `GET` / `PATCH /api/me/preferences` → `UserPreferences { theme: system | light | dark (D32; replaces darkMode), emailNotifications, pushNotifications, smsNotifications, language, locationPreference: nearby | any | remote, showDonationPrograms, showVolunteerPrograms }`.
   - **The Home feed honours** `showDonationPrograms` / `showVolunteerPrograms` (and, server-side, `locationPreference`: nearby = the user's state ❓ radius).
   - Notification sending honours the email / push / SMS switches.
 - `GET` / `PATCH /api/me/privacy` → `PrivacySettings { profileVisibility: public | volunteers | private, twoFactorEnabled, showJoinedPrograms, shareActivityProgress }`.

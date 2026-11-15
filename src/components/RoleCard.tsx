@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, spacing } from '@/theme';
+import { Animated, Easing, Pressable, View } from 'react-native';
+import { makeStyles, radii, spacing } from '@/theme';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
 
@@ -29,6 +29,7 @@ export interface RoleCardProps {
  */
 export function RoleCard({ title, description, icon, selected, disabled, badge, footer, onPress, delay = 0 }: RoleCardProps) {
   // useState(() => ...) creates each Animated.Value once and keeps it across renders.
+  const styles = useStyles();
   const [appear] = useState(() => new Animated.Value(0));
   const [scale] = useState(() => new Animated.Value(1));
 
@@ -66,9 +67,9 @@ export function RoleCard({ title, description, icon, selected, disabled, badge, 
       >
         <View style={styles.topRow}>
           <View style={[styles.iconBadge, selected ? styles.iconBadgeSelected : disabled && styles.iconBadgeDisabled]}>
-            <Icon name={icon} size={28} color={selected ? 'textOnPrimary' : disabled ? 'textTertiary' : 'primary'} />
+            <Icon name={icon} size={28} color={selected ? 'textOnPrimary' : disabled ? 'textTertiary' : 'primaryText'} />
           </View>
-          {selected && <Icon name="check-circle" size={26} color="primary" />}
+          {selected && <Icon name="check-circle" size={26} color="primaryText" />}
           {disabled && badge && (
             <View style={styles.badge}>
               <Text variant="labelSmall" color="textSecondary">
@@ -93,7 +94,7 @@ export function RoleCard({ title, description, icon, selected, disabled, badge, 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     padding: spacing.lg + 2,
     gap: spacing.lg,
@@ -117,4 +118,4 @@ const styles = StyleSheet.create({
   iconBadgeDisabled: { backgroundColor: colors.divider },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.full, backgroundColor: colors.divider },
   copy: { gap: spacing.xs },
-});
+}));

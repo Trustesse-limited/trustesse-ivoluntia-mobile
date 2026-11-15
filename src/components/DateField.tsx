@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 import { formatDateLong } from '@/utils/format';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './Button';
@@ -34,6 +34,7 @@ const fromIsoDate = (s: string) => {
  * - iOS: a spinner wheel inside our bottom sheet, confirmed with "Done".
  */
 export function DateField({ label, placeholder = 'Select date', value, onChange, minimumDate, maximumDate, initialDate, error }: DateFieldProps) {
+  const { colors } = useTheme();
   const current = value ? fromIsoDate(value) : (initialDate ?? maximumDate ?? new Date());
   const [iosOpen, setIosOpen] = useState(false);
   const [draft, setDraft] = useState(current);

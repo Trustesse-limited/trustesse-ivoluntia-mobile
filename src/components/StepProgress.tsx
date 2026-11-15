@@ -1,5 +1,5 @@
-import { StyleSheet, View } from 'react-native';
-import { colors, radii, spacing } from '@/theme';
+import { View } from 'react-native';
+import { makeStyles, radii, spacing } from '@/theme';
 import { Text } from './Text';
 
 /**
@@ -7,6 +7,7 @@ import { Text } from './Text';
  * Completed and current segments are blue; upcoming ones are light grey.
  */
 export function StepProgress({ step, total, showLabel = true }: { step: number; total: number; showLabel?: boolean }) {
+  const styles = useStyles();
   return (
     <View style={styles.wrapper} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: total, now: step }} accessibilityLabel={`Step ${step} of ${total}`}>
       <View style={styles.row}>
@@ -23,9 +24,9 @@ export function StepProgress({ step, total, showLabel = true }: { step: number; 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrapper: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: 6 },
   segment: { flex: 1, height: 4, borderRadius: radii.full, backgroundColor: colors.divider },
   done: { backgroundColor: colors.primary },
-});
+}));

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Card, Dialog, EmptyState, Icon, ListCardSkeleton, QueryState, Text } from '@/components';
 import { ShareSheet } from '@/features/sharing/ShareSheet';
 import { impactService, queryKeys } from '@/services';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { makeStyles, radii, sizes, spacing } from '@/theme';
 import type { Certificate } from '@/types';
 import { formatDate } from '@/utils/format';
 import { openUrl } from '@/utils/openUrl';
@@ -18,6 +18,7 @@ import { CertificateView } from './CertificateView';
  * expo-sharing, not approved yet).
  */
 export function CertificateList() {
+  const styles = useStyles();
   const query = useQuery({ queryKey: queryKeys.certificates, queryFn: impactService.getMyCertificates });
   const [selected, setSelected] = useState<Certificate>();
   const [shown, setShown] = useState<Certificate>();
@@ -57,14 +58,14 @@ export function CertificateList() {
                 </Text>
                 <View style={styles.row}>
                   <View style={styles.meta}>
-                    <Icon name="calendar" size={sizes.iconXs} color="primary" />
+                    <Icon name="calendar" size={sizes.iconXs} color="primaryText" />
                     <Text variant="body">{formatDate(c.issuedAt)}</Text>
                   </View>
                   <View style={styles.meta}>
-                    <Text variant="label" color="primary">
+                    <Text variant="label" color="primaryText">
                       View
                     </Text>
-                    <Icon name="arrow-forward" color="primary" />
+                    <Icon name="arrow-forward" color="primaryText" />
                   </View>
                 </View>
               </Card>
@@ -136,7 +137,7 @@ export function CertificateList() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   list: { gap: spacing.sm },
   card: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xs },
@@ -152,4 +153,4 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     backgroundColor: colors.successTint,
   },
-});
+}));

@@ -60,7 +60,7 @@ function DetailRow({ icon, label, children }: { icon: IconName; label: string; c
   return (
     <View style={styles.row} accessible>
       <View style={styles.rowLabel}>
-        <Icon name={icon} size={sizes.iconSm} color="primary" />
+        <Icon name={icon} size={sizes.iconSm} color="primaryText" />
         <Text variant="body" color="textSecondary">
           {label}
         </Text>
@@ -116,8 +116,8 @@ function ParticipationSection({ activity: a, participation: part, program: p }: 
             </Text>
             {impact.topVolunteer && (
               <View style={styles.titleRow} accessibilityLabel="Top Volunteer in this program">
-                <Icon name="badge" size={sizes.iconSm} color="primary" />
-                <Text variant="labelSmall" color="primary">
+                <Icon name="badge" size={sizes.iconSm} color="primaryText" />
+                <Text variant="labelSmall" color="primaryText">
                   Top Volunteer
                 </Text>
               </View>

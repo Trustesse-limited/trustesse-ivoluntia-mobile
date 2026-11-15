@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { BottomSheet, Icon, RadioOption, Text } from '@/components';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { makeStyles, radii, sizes, spacing } from '@/theme';
 
 /**
  * A dropdown-looking field that opens a sheet of radio options (Figma: Profile Visibility
@@ -18,6 +18,7 @@ export function ChoiceField<T extends string>({
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.value === value)?.label ?? label;
   return (
@@ -52,7 +53,7 @@ export function ChoiceField<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   field: {
     height: sizes.inputHeight,
     flexDirection: 'row',
@@ -66,4 +67,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   flex: { flex: 1 },
   options: { gap: spacing.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-});
+}));

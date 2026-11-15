@@ -5,17 +5,18 @@
  *   logged out  → intro carousel (first time) or login
  */
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Logo } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
-import { colors } from '@/theme';
+import { makeStyles } from '@/theme';
 
 const SPLASH_MS = 1200;
 // Module-level flag: the delay only applies to the first launch, not to later redirects here.
 let coldStart = true;
 
 export default function Splash() {
+  const styles = useStyles();
   const { isLoggedIn, needsSetup, hasSeenIntro } = useAuth();
 
   useEffect(() => {
@@ -36,6 +37,6 @@ export default function Splash() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-});
+}));

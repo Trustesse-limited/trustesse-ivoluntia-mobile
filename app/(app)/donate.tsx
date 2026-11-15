@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Dialog, FormError, QueryState, RadioOption, Screen, ScreenHeader, Skeleton, Tag, Text, TextField } from '@/components';
 import { OrgBanner } from '@/features/organizations/OrgBanner';
 import { donationService, getProgram, queryKeys } from '@/services';
-import { colors, radii, spacing } from '@/theme';
+import { useTheme, radii, spacing } from '@/theme';
 import type { Donation, PaymentMethod, Program } from '@/types';
 import { formatMoney } from '@/utils/format';
 
@@ -183,10 +183,11 @@ function DonateForm({ program }: { program?: Program }) {
 
 /** Figma 3277:7912: shown while the payment page is being prepared and confirmed. */
 function Redirecting({ method }: { method: PaymentMethod }) {
+  const { colors } = useTheme();
   return (
     <Screen header={<ScreenHeader title="Make a donation" />} contentStyle={styles.redirect}>
       <View style={styles.redirectBody} accessibilityLiveRegion="polite">
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.primaryText} />
         <Text variant="title" align="center">
           You’re almost there!
         </Text>

@@ -58,7 +58,8 @@ export interface User {
 /** More → Preferences (Figma 4610:8279). */
 export interface UserPreferences {
   /** Saved, but dark mode itself comes in a later release (decision 27). */
-  darkMode: boolean;
+  /** Appearance: follow the phone, or always light / dark (decision 32). Also saved on the phone. */
+  theme: 'system' | 'light' | 'dark';
   emailNotifications: boolean;
   pushNotifications: boolean;
   smsNotifications: boolean;

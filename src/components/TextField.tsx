@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { colors, fonts, radii, sizes, spacing } from '@/theme';
+import { useTheme, makeStyles, fonts, radii, sizes, spacing } from '@/theme';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
 
@@ -38,6 +38,8 @@ export function TextField({
   ref,
   ...rest
 }: TextFieldProps) {
+  const styles = useStyles();
+  const { colors, scheme } = useTheme();
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
 
@@ -58,6 +60,7 @@ export function TextField({
       >
         {leftIcon && <Icon name={leftIcon} size={20} color="textTertiary" />}
         <TextInput
+          keyboardAppearance={scheme}
           ref={ref}
           style={[styles.input, multiline && styles.inputMultiline, style]}
           placeholderTextColor={colors.textPlaceholder}
@@ -96,7 +99,7 @@ export function TextField({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrapper: { gap: 7, alignSelf: 'stretch' },
   box: {
     minHeight: sizes.inputHeight,
@@ -120,4 +123,4 @@ const styles = StyleSheet.create({
     paddingVertical: 0, // Android adds default vertical padding
   },
   inputMultiline: { minHeight: 96 },
-});
+}));

@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native';
-import { colors, radii, spacing } from '@/theme';
+import { View } from 'react-native';
+import { makeStyles, radii, spacing } from '@/theme';
 import { Icon } from './icons/Icon';
 import { Text } from './Text';
 
 /** Inline error banner above a form's submit button (e.g. "Incorrect email or password."). */
 export function FormError({ message }: { message?: string | null }) {
+  const styles = useStyles();
   if (!message) return null;
   return (
     <View style={styles.box} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -16,7 +17,7 @@ export function FormError({ message }: { message?: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -26,4 +27,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.errorTint,
   },
   text: { flex: 1 },
-});
+}));

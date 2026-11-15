@@ -1,5 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radii, sizes, spacing, type ColorToken } from '@/theme';
+import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTheme, makeStyles, radii, sizes, spacing, type ColorToken } from '@/theme';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
 
@@ -38,13 +38,17 @@ export function Button({
   style,
   testID,
 }: ButtonProps) {
+  const styles = useStyles();
+  const variantStyles = useVariantStyles();
+  const pressedStyles = usePressedStyles();
+  const { colors } = useTheme();
   const isDisabled = disabled || loading;
   const textColor: ColorToken = isDisabled
     ? 'disabledText'
     : variant === 'primary' || variant === 'danger'
       ? 'textOnPrimary'
       : variant === 'ghost'
-        ? 'primary'
+        ? 'primaryText'
         : 'textPrimary';
 
   return (
@@ -79,7 +83,7 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   base: {
     borderRadius: radii.md,
     alignItems: 'center',
@@ -90,18 +94,18 @@ const styles = StyleSheet.create({
   fullWidth: { alignSelf: 'stretch' },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   disabled: { backgroundColor: colors.disabledBg, borderColor: colors.disabledBg },
-});
+}));
 
-const variantStyles = StyleSheet.create({
+const useVariantStyles = makeStyles((colors) => ({
   primary: { backgroundColor: colors.primary, borderWidth: 1, borderColor: colors.primary },
   outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary },
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: colors.error, borderWidth: 1, borderColor: colors.error },
-});
+}));
 
-const pressedStyles = StyleSheet.create({
+const usePressedStyles = makeStyles((colors) => ({
   primary: { backgroundColor: colors.primaryPressed, borderColor: colors.primaryPressed },
   outline: { backgroundColor: colors.primaryTint },
   ghost: { opacity: 0.6 },
   danger: { opacity: 0.85 },
-});
+}));

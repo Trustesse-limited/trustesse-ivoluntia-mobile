@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, shadows, sizes, spacing } from '@/theme';
+import { Modal, Pressable, View } from 'react-native';
+import { makeStyles, radii, shadows, sizes, spacing } from '@/theme';
 import { Button, type ButtonVariant } from './Button';
 import { Icon, type IconName } from './icons/Icon';
 import type { ColorToken } from '@/theme';
@@ -34,6 +34,7 @@ export interface DialogProps {
  * Implemented with RN's built-in <Modal>, so no extra library is needed.
  */
 export function Dialog({ visible, onClose, title, message, success, actions, dismissable = true, icon }: DialogProps) {
+  const styles = useStyles();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <Pressable style={styles.backdrop} onPress={dismissable ? onClose : undefined} accessibilityLabel="Close dialog">
@@ -71,7 +72,7 @@ export function Dialog({ visible, onClose, title, message, success, actions, dis
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   backdrop: {
     flex: 1,
     backgroundColor: colors.overlay,
@@ -93,4 +94,4 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.lg, marginTop: 10 },
   actionsSingle: { justifyContent: 'center' },
   action: { flex: 1, paddingHorizontal: spacing.sm },
-});
+}));

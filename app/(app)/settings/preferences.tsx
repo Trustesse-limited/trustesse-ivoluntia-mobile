@@ -1,13 +1,14 @@
 /**
  * Preference (Flow 9.5). Figma: 4610:8279 (+ Location Preference sheet 4791:1364).
- * Every switch saves straight away. Dark mode is saved but not applied yet (decision 27).
+ * Every switch saves straight away. Appearance (decision 32) applies instantly: it's saved on the
+ * phone (works before login and at launch) and in the account preferences.
  * The content preference changes which programs appear on Home.
  */
 import { StyleSheet, View } from 'react-native';
-import { MenuRow, MenuSection, QueryState, Screen, ScreenHeader, Skeleton, Text } from '@/components';
+import { MenuRow, MenuSection, QueryState, Screen, ScreenHeader, Skeleton } from '@/components';
 import { ChoiceField } from '@/features/account/ChoiceSheet';
 import { usePreferences } from '@/features/account/useSettings';
-import { spacing } from '@/theme';
+import { spacing, useTheme, type ThemePreference } from '@/theme';
 import type { UserPreferences } from '@/types';
 
 const LOCATION: { value: UserPreferences['locationPreference']; label: string }[] = [
@@ -16,21 +17,31 @@ const LOCATION: { value: UserPreferences['locationPreference']; label: string }[
   { value: 'remote', label: 'Remote opportunities' },
 ];
 
+const THEMES: { value: ThemePreference; label: string }[] = [
+  { value: 'system', label: 'Same as phone' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
 export default function Preferences() {
   const { query, set } = usePreferences();
+  const theme = useTheme();
   return (
     <Screen header={<ScreenHeader title="Preference" back />}>
       <QueryState query={query} loading={<Skeleton height={300} />}>
         {(p) => (
           <View style={styles.sections}>
             <MenuSection title="App Theme">
-              <MenuRow label="Dark Mode" toggle={{ value: p.darkMode, onChange: (v) => set({ darkMode: v }) }} />
+              <ChoiceField
+                label="Appearance"
+                value={theme.preference}
+                options={THEMES}
+                onChange={(v) => {
+                  theme.setPreference(v); // on screen now + saved on the phone
+                  set({ theme: v }); // account copy
+                }}
+              />
             </MenuSection>
-            {p.darkMode && (
-              <Text variant="caption" color="textTertiary" style={styles.note}>
-                Dark mode is coming in a later update. We’ve saved your choice.
-              </Text>
-            )}
 
             <MenuSection title="Notification Preference">
               <MenuRow label="Receive email notifications" toggle={{ value: p.emailNotifications, onChange: (v) => set({ emailNotifications: v }) }} />
@@ -68,5 +79,4 @@ export default function Preferences() {
 
 const styles = StyleSheet.create({
   sections: { gap: spacing.md },
-  note: { marginTop: -spacing.xs, paddingHorizontal: spacing.xs },
 });

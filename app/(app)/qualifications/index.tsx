@@ -49,7 +49,7 @@ export default function Qualifications() {
           <View style={styles.list}>
             {items.map((q) => (
               <Card key={q.id} style={styles.card}>
-                <Text variant="labelSmall" color="primary">
+                <Text variant="labelSmall" color="primaryText">
                   {q.type.name.toUpperCase()}
                 </Text>
                 <View style={styles.row}>

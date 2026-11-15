@@ -57,10 +57,10 @@ export default function ChooseRole() {
                 hitSlop={8}
                 style={({ pressed }) => [styles.webLink, pressed && styles.pressed]}
               >
-                <Text variant="label" color="primary">
+                <Text variant="label" color="primaryText">
                   Go to web dashboard
                 </Text>
-                <Icon name="arrow-forward" size={20} color="primary" />
+                <Icon name="arrow-forward" size={20} color="primaryText" />
               </Pressable>
             }
           />

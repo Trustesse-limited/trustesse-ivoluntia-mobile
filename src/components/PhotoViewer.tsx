@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Modal, Pressable, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 import { imageSource } from '@/utils/imageSource';
 import { Icon } from './icons/Icon';
 import { Text } from './Text';
@@ -19,6 +19,7 @@ export function PhotoViewer({
   visible: boolean;
   onClose: () => void;
 }) {
+  const styles = useStyles();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(startIndex);
@@ -58,8 +59,8 @@ export function PhotoViewer({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.black },
+const useStyles = makeStyles((colors) => ({
+  root: { flex: 1, backgroundColor: colors.photoBackdrop },
   top: {
     position: 'absolute',
     left: 0,
@@ -69,4 +70,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
   },
-});
+}));

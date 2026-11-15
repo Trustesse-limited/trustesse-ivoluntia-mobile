@@ -60,7 +60,7 @@ export default function ProgramDetails() {
       accessibilityState={{ selected: program.isFavourite }}
       accessibilityLabel={program.isFavourite ? 'Remove from favourites' : 'Add to favourites'}
     >
-      <Icon name={program.isFavourite ? 'heart-filled' : 'heart'} color={program.isFavourite ? 'primary' : 'black'} />
+      <Icon name={program.isFavourite ? 'heart-filled' : 'heart'} color={program.isFavourite ? 'primaryText' : 'black'} />
     </Pressable>
   );
 

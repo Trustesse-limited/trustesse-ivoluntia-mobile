@@ -1,8 +1,9 @@
 import { Stack } from 'expo-router';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 /** Onboarding & auth screens (Flow 1). White background, custom headers. */
 export default function AuthLayout() {
+  const { colors } = useTheme();
   return (
     <Stack
       screenOptions={{

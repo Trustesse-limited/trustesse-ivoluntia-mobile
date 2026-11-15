@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Pressable, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Image } from 'expo-image';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import { imageSource } from '@/utils/imageSource';
 
 /** Programs can show up to this many highlight photos (decision 22). */
@@ -28,6 +28,7 @@ export function ImageGallery({
   children?: ReactNode;
   accessibilityLabel?: string;
 }) {
+  const styles = useStyles();
   const photos = images.filter(Boolean).slice(0, MAX_PROGRAM_IMAGES) as string[];
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
@@ -78,7 +79,7 @@ export function ImageGallery({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   frame: { width: '100%', overflow: 'hidden', backgroundColor: colors.imagePlaceholder },
   dots: {
     position: 'absolute',
@@ -93,4 +94,4 @@ const styles = StyleSheet.create({
   },
   dot: { width: 6, height: 6, borderRadius: radii.full, backgroundColor: colors.white, opacity: 0.5 },
   dotActive: { opacity: 1, width: 14 },
-});
+}));

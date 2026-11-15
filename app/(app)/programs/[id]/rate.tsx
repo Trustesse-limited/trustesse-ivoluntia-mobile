@@ -6,18 +6,19 @@
  * Activity details and the "How was …?" notification.
  */
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Dialog, EmptyState, FormError, Icon, RatingStars, Screen, ScreenHeader, Skeleton, Text, TextField } from '@/components';
 import { activityService, getProgram, queryKeys } from '@/services';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { makeStyles, radii, sizes, spacing } from '@/theme';
 import type { MyRating, Program, RateProgramRequest } from '@/types';
 import { formatDate, formatDateLong } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
 
 export default function RateProgram() {
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const program = useQuery({ queryKey: queryKeys.program(id), queryFn: () => getProgram(id) });
   const mine = useQuery({ queryKey: queryKeys.myRating(id), queryFn: () => activityService.getMyRating(id) });
@@ -44,6 +45,7 @@ export default function RateProgram() {
 }
 
 function RateForm({ program: p, mine }: { program: Program; mine: MyRating }) {
+  const styles = useStyles();
   const qc = useQueryClient();
   const [stars, setStars] = useState(mine.rating?.stars ?? 0);
   const [comment, setComment] = useState(mine.rating?.comment ?? '');
@@ -142,12 +144,12 @@ function RateForm({ program: p, mine }: { program: Program; mine: MyRating }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   body: { gap: spacing.xl },
   card: { backgroundColor: colors.primary, borderRadius: radii.lg, padding: spacing.md, gap: spacing.xs },
-  logoTile: { height: 120, backgroundColor: colors.surface, borderRadius: radii.sm, padding: spacing.md, marginBottom: spacing.sm },
+  logoTile: { height: 120, backgroundColor: colors.logoTile, borderRadius: radii.sm, padding: spacing.md, marginBottom: spacing.sm },
   logo: { flex: 1 },
   date: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   stars: { alignItems: 'center', gap: spacing.md },
   actions: { gap: spacing.sm },
-});
+}));

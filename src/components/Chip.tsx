@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, sizes, spacing, type ColorToken } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { useTheme, makeStyles, radii, sizes, spacing, type ColorToken } from '@/theme';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
 
@@ -18,6 +18,7 @@ export function FilterChip({
   active?: boolean;
   onPress?: () => void;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -25,11 +26,11 @@ export function FilterChip({
       accessibilityState={{ selected: active }}
       style={({ pressed }) => [styles.filter, active && styles.filterActive, pressed && styles.pressed]}
     >
-      {icon && <Icon name={icon} size={20} color="primary" />}
-      <Text variant="label" color={active ? 'primary' : 'textPrimary'}>
+      {icon && <Icon name={icon} size={20} color="primaryText" />}
+      <Text variant="label" color={active ? 'primaryText' : 'textPrimary'}>
         {label}
       </Text>
-      <Icon name="chevron-down" size={24} color={active ? 'primary' : 'black'} />
+      <Icon name="chevron-down" size={24} color={active ? 'primaryText' : 'black'} />
     </Pressable>
   );
 }
@@ -51,6 +52,8 @@ export function Tag({
   onRemove?: () => void;
   tone?: 'onGrey' | 'onWhite';
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const bg = selected ? colors.primary : tone === 'onGrey' ? colors.surface : colors.background;
   const fg: ColorToken = selected ? 'textOnPrimary' : 'textSecondary';
   const content = (
@@ -81,7 +84,7 @@ export function Tag({
 export type PillTone = 'primary' | 'success' | 'warning' | 'error' | 'neutral';
 
 const PILL_TONES: Record<PillTone, { bg: ColorToken; fg: ColorToken }> = {
-  primary: { bg: 'background', fg: 'primary' },
+  primary: { bg: 'background', fg: 'primaryText' },
   success: { bg: 'successTint', fg: 'success' },
   warning: { bg: 'warningTint', fg: 'warning' },
   error: { bg: 'errorTint', fg: 'error' },
@@ -90,6 +93,8 @@ const PILL_TONES: Record<PillTone, { bg: ColorToken; fg: ColorToken }> = {
 
 /** Status pill ("Active", "Volunteered", "Ongoing"): grey #F5F5F5 bg, blue text, radius 12. */
 export function Pill({ label, tone = 'primary', onSurface = 'white' }: { label: string; tone?: PillTone; onSurface?: 'white' | 'grey' }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const t = PILL_TONES[tone];
   const bg = onSurface === 'grey' && t.bg === 'background' ? 'surface' : t.bg;
   return (
@@ -101,7 +106,7 @@ export function Pill({ label, tone = 'primary', onSurface = 'white' }: { label: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   filter: {
     height: sizes.chipHeight,
     flexDirection: 'row',
@@ -131,4 +136,4 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   pressed: { opacity: 0.7 },
-});
+}));

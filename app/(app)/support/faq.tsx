@@ -1,14 +1,15 @@
 /** Help Center / FAQs (not in Figma). Search + questions grouped by topic; tap to expand. */
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Button, Card, EmptyState, Icon, QueryState, Screen, ScreenHeader, Skeleton, Text, TextField } from '@/components';
 import { queryKeys, supportService } from '@/services';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 import type { Faq } from '@/types';
 
 export default function Faqs() {
+  const styles = useStyles();
   const query = useQuery({ queryKey: queryKeys.faqs, queryFn: supportService.getFaqs, staleTime: 10 * 60_000 });
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<string>();
@@ -74,7 +75,7 @@ export default function Faqs() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   body: { gap: spacing.lg },
   group: { gap: spacing.sm },
   item: { padding: spacing.md, gap: spacing.sm },
@@ -82,4 +83,4 @@ const styles = StyleSheet.create({
   question: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   up: { transform: [{ rotate: '180deg' }] },
-});
+}));

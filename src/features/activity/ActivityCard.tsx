@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { Card, Icon, Pill, Text } from '@/components';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { makeStyles, radii, sizes, spacing } from '@/theme';
 import type { ActivityItem, ActivityStatus } from '@/types';
 import type { PillTone } from '@/components';
 import { formatDate } from '@/utils/format';
@@ -22,6 +22,7 @@ export const ACTIVITY_STATUS: Record<ActivityStatus, { list: string; details: st
 
 /** Activity row (Figma 8.1 / 8.2): photo, title, organization, what I did, date, status. */
 export function ActivityCard({ item, onPress }: { item: ActivityItem; onPress: () => void }) {
+  const styles = useStyles();
   const p = item.program;
   const status = ACTIVITY_STATUS[item.status];
   const title = p?.title ?? 'Donation to iVoluntia';
@@ -44,7 +45,7 @@ export function ActivityCard({ item, onPress }: { item: ActivityItem; onPress: (
         </Text>
         <View style={styles.footer}>
           <View style={styles.row}>
-            <Icon name="calendar" size={sizes.iconXs} color="primary" />
+            <Icon name="calendar" size={sizes.iconXs} color="primaryText" />
             <Text variant="body">{formatDate(item.date)}</Text>
           </View>
           <Pill label={status.list} tone={status.tone} onSurface="grey" />
@@ -54,12 +55,12 @@ export function ActivityCard({ item, onPress }: { item: ActivityItem; onPress: (
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1, gap: spacing.xxs },
   thumb: { width: sizes.thumb, height: sizes.thumb, borderRadius: radii.sm, backgroundColor: colors.imagePlaceholder },
   thumbLogo: { backgroundColor: colors.primaryTint },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  logo: { width: 30, height: 20 },
+  logo: { width: 30, height: 20, borderRadius: radii.xs, backgroundColor: colors.logoTile },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xs },
-});
+}));

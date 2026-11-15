@@ -37,7 +37,7 @@ export const programSummary = (id: string): ProgramSummary => {
 };
 
 export const mockPreferences: UserPreferences = {
-  darkMode: false,
+  theme: 'system',
   emailNotifications: true,
   pushNotifications: true,
   smsNotifications: true,

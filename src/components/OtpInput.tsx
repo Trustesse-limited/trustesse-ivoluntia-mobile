@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { colors, fonts, radii, spacing } from '@/theme';
+import { Platform, Pressable, TextInput, View } from 'react-native';
+import { useTheme, makeStyles, fonts, radii, spacing } from '@/theme';
 import { Text } from './Text';
 
 export interface OtpInputProps {
@@ -20,6 +20,8 @@ export interface OtpInputProps {
  * autofill working (textContentType="oneTimeCode") and avoids juggling focus between inputs.
  */
 export function OtpInput({ value, onChange, length = 6, error, autoFocus = true, onComplete }: OtpInputProps) {
+  const styles = useStyles();
+  const { scheme } = useTheme();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
 
@@ -43,6 +45,7 @@ export function OtpInput({ value, onChange, length = 6, error, autoFocus = true,
         })}
       </Pressable>
       <TextInput
+          keyboardAppearance={scheme}
         ref={inputRef}
         value={value}
         onChangeText={handleChange}
@@ -65,7 +68,7 @@ export function OtpInput({ value, onChange, length = 6, error, autoFocus = true,
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrapper: { gap: spacing.sm },
   // Boxes share the width (up to 64px each) so 6 fit on small phones.
   row: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
@@ -86,4 +89,4 @@ const styles = StyleSheet.create({
   digit: { fontFamily: fonts.semiBold, fontSize: 24, lineHeight: 30, color: colors.textPrimary },
   // Kept on screen (not display:none) so focus + autofill work; invisible and non-interactive.
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
-});
+}));

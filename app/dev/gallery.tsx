@@ -3,7 +3,7 @@
  * Open it in Expo Go to check every shared component against Figma.
  */
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import {
   AvatarStack,
@@ -29,9 +29,10 @@ import {
 } from '@/components';
 import { icons, type IconName } from '@/components/icons/registry';
 import { getPrograms, queryKeys, setMockFailureRate } from '@/services';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <Text variant="labelSmall" color="textTertiary">
@@ -43,6 +44,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function Gallery() {
+  const styles = useStyles();
   const [dialog, setDialog] = useState<'confirm' | 'success' | null>(null);
   const [role, setRole] = useState<'volunteer' | 'organization'>('volunteer');
   const [tab, setTab] = useState<'active' | 'history'>('active');
@@ -62,7 +64,7 @@ export default function Gallery() {
         <Text variant="titleLarge">Login (titleLarge 20)</Text>
         <Text variant="title">Program Details (title 16)</Text>
         <Text variant="body" color="textSecondary">The Gates Foundation (body 14)</Text>
-        <Text variant="label" color="primary">View details (label 14)</Text>
+        <Text variant="label" color="primaryText">View details (label 14)</Text>
         <Text variant="caption" color="textTertiary">Search Programs... (caption 12)</Text>
       </Section>
 
@@ -191,7 +193,7 @@ export default function Gallery() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   section: { gap: spacing.md, marginBottom: spacing.xl },
   row: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -204,4 +206,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 8,
   },
-});
+}));

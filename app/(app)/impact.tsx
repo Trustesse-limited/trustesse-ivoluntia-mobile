@@ -7,7 +7,7 @@
  * "Join more programs" goes back to Home.
  */
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
@@ -16,7 +16,7 @@ import { CertificateList } from '@/features/impact/CertificateList';
 import { BadgeEarnedDialog, BadgeMedal } from '@/features/notifications/BadgeEarnedDialog';
 import { useAuth } from '@/providers/AuthProvider';
 import { impactService, queryKeys } from '@/services';
-import { colors, radii, sizes, spacing } from '@/theme';
+import { makeStyles, radii, sizes, spacing } from '@/theme';
 import type { Badge, ImpactStats } from '@/types';
 import { formatDate, formatMoney, formatNumber } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
@@ -32,6 +32,7 @@ const TABS: { value: Tab; label: string }[] = [
 const METRIC_ICON: Record<string, IconName> = { users: 'users', donation: 'donation', 'hand-heart': 'hand-heart' };
 
 export default function Impact() {
+  const styles = useStyles();
   const { user } = useAuth();
   const stats = useQuery({ queryKey: queryKeys.impact, queryFn: impactService.getMyImpact });
   const [tab, setTab] = useState<Tab>('achievement');
@@ -58,7 +59,7 @@ export default function Impact() {
                 </View>
                 {s.topVolunteer && (
                   <View style={styles.top} accessibilityLabel="Top Volunteer">
-                    <Icon name="badge" size={28} color="primary" />
+                    <Icon name="badge" size={28} color="primaryText" />
                     <Text variant="labelSmall">Top Volunteer</Text>
                   </View>
                 )}
@@ -79,6 +80,7 @@ export default function Impact() {
 }
 
 function Stats({ stats: s }: { stats: ImpactStats }) {
+  const styles = useStyles();
   const tiles: { icon: IconName; label: string; value: string }[] = [
     { icon: 'users', label: 'Programs', value: String(s.programsCount) },
     { icon: 'donation', label: 'Donations', value: formatMoney(s.donationsTotal) },
@@ -104,6 +106,7 @@ function Stats({ stats: s }: { stats: ImpactStats }) {
 }
 
 function Achievements({ stats }: { stats: ImpactStats }) {
+  const styles = useStyles();
   const badges = useQuery({ queryKey: queryKeys.badges, queryFn: impactService.getMyBadges });
   const [open, setOpen] = useState<Badge>();
   return (
@@ -115,7 +118,7 @@ function Achievements({ stats }: { stats: ImpactStats }) {
         </Text>
         {stats.totals.map((t) => (
           <View key={t.metric.id} style={styles.metric}>
-            <Icon name={METRIC_ICON[t.metric.icon ?? ''] ?? 'trophy'} size={sizes.iconSm} color="primary" />
+            <Icon name={METRIC_ICON[t.metric.icon ?? ''] ?? 'trophy'} size={sizes.iconSm} color="primaryText" />
             <Text variant="body">
               {t.metric.name}: <Text variant="bodyStrong">{formatNumber(t.amount)}</Text>
             </Text>
@@ -142,6 +145,7 @@ function Achievements({ stats }: { stats: ImpactStats }) {
 }
 
 function BadgeItem({ badge: b, onPress }: { badge: Badge; onPress?: () => void }) {
+  const styles = useStyles();
   const earned = !!b.earnedAt;
   return (
     <Pressable
@@ -174,6 +178,7 @@ function BadgeItem({ badge: b, onPress }: { badge: Badge; onPress?: () => void }
 }
 
 function History() {
+  const styles = useStyles();
   const query = useQuery({ queryKey: queryKeys.impactHistory, queryFn: impactService.getImpactHistory });
   return (
     <QueryState
@@ -201,7 +206,7 @@ function History() {
                 <Text variant="body">{h.summary}</Text>
                 <View style={styles.historyFooter}>
                   <View style={styles.metric}>
-                    <Icon name="calendar" size={sizes.iconXs} color="primary" />
+                    <Icon name="calendar" size={sizes.iconXs} color="primaryText" />
                     <Text variant="body">{formatDate(h.date)}</Text>
                   </View>
                   <Pill label={h.kind === 'donation' ? 'Donation' : 'Volunteered'} onSurface="grey" />
@@ -215,7 +220,7 @@ function History() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   body: { gap: spacing.lg },
   flex: { flex: 1, gap: spacing.xxs },
   profile: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -232,4 +237,4 @@ const styles = StyleSheet.create({
   historyCard: { flexDirection: 'row', gap: spacing.md },
   thumb: { width: sizes.thumb, height: sizes.thumb, borderRadius: radii.sm, backgroundColor: colors.imagePlaceholder },
   historyFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xs },
-});
+}));

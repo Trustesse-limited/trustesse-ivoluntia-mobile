@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import { BottomSheet, Button, Checkbox, Icon, Text, TextField, ErrorState } from '@/components';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 export interface FilterOption {
   value: string;
@@ -37,6 +37,7 @@ export function OptionFilterSheet({
   onRetry?: () => void;
   onApply: (values: string[]) => void;
 }) {
+  const styles = useStyles();
   const [draft, setDraft] = useState(selected);
   const [query, setQuery] = useState('');
   const [wasVisible, setWasVisible] = useState(visible);
@@ -115,10 +116,10 @@ export function OptionFilterSheet({
                 accessibilityState={{ checked: on }}
                 style={({ pressed }) => [styles.row, styles.rowSingle, pressed && styles.pressed]}
               >
-                <Text variant={on ? 'bodyStrong' : 'body'} color={on ? 'primary' : 'textPrimary'}>
+                <Text variant={on ? 'bodyStrong' : 'body'} color={on ? 'primaryText' : 'textPrimary'}>
                   {item.label}
                 </Text>
-                {on && <Icon name="check" size={20} color="primary" />}
+                {on && <Icon name="check" size={20} color="primaryText" />}
               </Pressable>
             );
           }}
@@ -128,7 +129,7 @@ export function OptionFilterSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   footer: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },
   search: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
@@ -137,4 +138,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.background },
   separator: { height: 1, backgroundColor: colors.divider, marginHorizontal: spacing.lg },
   empty: { padding: spacing.xl },
-});
+}));

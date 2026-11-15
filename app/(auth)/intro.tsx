@@ -6,7 +6,6 @@ import { useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
-  StyleSheet,
   View,
   useWindowDimensions,
   type NativeScrollEvent,
@@ -17,7 +16,7 @@ import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, PagerDots, Text } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
-import { colors, gutter, radii, spacing } from '@/theme';
+import { makeStyles, gutter, radii, spacing } from '@/theme';
 
 const SLIDES = [
   {
@@ -41,6 +40,7 @@ const SLIDES = [
 ] as const;
 
 export default function Intro() {
+  const styles = useStyles();
   const { width } = useWindowDimensions();
   const { markIntroSeen } = useAuth();
   const listRef = useRef<FlatList>(null);
@@ -111,11 +111,11 @@ export default function Intro() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.surface },
   topBar: { height: 44, paddingHorizontal: gutter.auth, alignItems: 'flex-end', justifyContent: 'center' },
   skip: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radii.lg, backgroundColor: colors.background },
   slide: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: gutter.auth, gap: spacing.xxl },
   copy: { alignSelf: 'stretch', gap: spacing.sm },
   footer: { paddingHorizontal: gutter.auth, paddingBottom: spacing.lg, gap: spacing.xl, alignItems: 'center' },
-});
+}));

@@ -19,7 +19,7 @@ import { Inter_600SemiBold_Italic } from '@expo-google-fonts/inter/600SemiBold_I
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { queryClient } from '@/services';
-import { colors } from '@/theme';
+import { ThemeProvider, useTheme } from '@/theme';
 
 // Keep the native splash visible until fonts are ready, so there's no flash of system font.
 SplashScreen.preventAutoHideAsync();
@@ -30,8 +30,12 @@ SplashScreen.preventAutoHideAsync();
  * anchor route (app/index.tsx, our splash), which then routes onward.
  */
 function RootNavigator() {
+  const { colors, scheme } = useTheme();
   const { isLoggedIn } = useAuth();
   return (
+    <>
+    {/* Light icons on dark screens and the reverse. */}
+    <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     <Stack
       screenOptions={{
         headerShown: false, // every screen draws <ScreenHeader> to match Figma
@@ -48,6 +52,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Screen name="dev/gallery" />
     </Stack>
+    </>
   );
 }
 
@@ -71,12 +76,13 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <StatusBar style="dark" />
-          <RootNavigator />
-        </AuthProvider>
-      </QueryClientProvider>
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
+        </QueryClientProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

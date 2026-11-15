@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { Button, Icon, Text } from '@/components';
 import { ShareSheet } from '@/features/sharing/ShareSheet';
-import { colors, radii, shadows, sizes, spacing } from '@/theme';
+import { makeStyles, radii, shadows, sizes, spacing } from '@/theme';
 import type { Badge } from '@/types';
 import { formatDateOrdinal } from '@/utils/format';
 
 /** The badge medal. Uses an icon until the badge artwork (Figma's medal images) is exported. */
 export function BadgeMedal({ size = 72, earned = true }: { size?: number; earned?: boolean }) {
+  const styles = useStyles();
   return (
     <View style={[styles.medal, { width: size, height: size }, !earned && styles.medalLocked]}>
-      <Icon name={earned ? 'badge' : 'lock'} size={size * 0.55} color={earned ? 'primary' : 'textTertiary'} />
+      <Icon name={earned ? 'badge' : 'lock'} size={size * 0.55} color={earned ? 'primaryText' : 'textTertiary'} />
     </View>
   );
 }
@@ -21,6 +22,7 @@ export function BadgeMedal({ size = 72, earned = true }: { size?: number; earned
  * The share sheet opens after the popup has faded out (iOS shows one modal at a time).
  */
 export function BadgeEarnedDialog({ badge, visible, onClose }: { badge?: Badge; visible: boolean; onClose: () => void }) {
+  const styles = useStyles();
   const [shown, setShown] = useState(badge);
   if (badge && badge !== shown) setShown(badge);
   const [wantShare, setWantShare] = useState(false);
@@ -83,7 +85,7 @@ export function BadgeEarnedDialog({ badge, visible, onClose }: { badge?: Badge; 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   backdrop: { flex: 1, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   card: {
     width: sizes.modalWidth,
@@ -100,4 +102,4 @@ const styles = StyleSheet.create({
   share: { alignSelf: 'stretch', marginTop: spacing.sm },
   medal: { borderRadius: radii.full, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
   medalLocked: { backgroundColor: colors.background },
-});
+}));

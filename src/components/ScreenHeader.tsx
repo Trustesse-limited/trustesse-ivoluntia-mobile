@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, gutter, sizes, spacing } from '@/theme';
+import { useTheme, gutter, sizes, spacing } from '@/theme';
 import { Icon } from './icons/Icon';
 import { OfflineNotice } from './OfflineNotice';
 import { Text } from './Text';
@@ -24,6 +24,7 @@ export interface ScreenHeaderProps {
  * It pads itself by the top safe-area inset (notch / dynamic island).
  */
 export function ScreenHeader({ title, back, align = 'center', right, transparent }: ScreenHeaderProps) {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const onBack = typeof back === 'function' ? back : () => router.back();
 

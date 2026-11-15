@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, radii, spacing } from '@/theme';
+import { useTheme, radii, spacing } from '@/theme';
 import { ApiError } from '@/types';
 import { Button } from './Button';
 import { Icon, type IconName } from './icons/Icon';
@@ -17,10 +17,11 @@ interface StateViewProps {
 
 /** Generic centred illustration + text + optional CTA, used by the empty and error states. */
 function StateView({ icon, title, message, actionLabel, onAction, tone = 'primary' }: StateViewProps) {
+  const { colors } = useTheme();
   return (
     <View style={styles.container} accessibilityRole="summary">
       <View style={[styles.iconWrap, { backgroundColor: tone === 'error' ? colors.errorTint : colors.primaryTint }]}>
-        <Icon name={icon} size={32} color={tone === 'error' ? 'error' : 'primary'} />
+        <Icon name={icon} size={32} color={tone === 'error' ? 'error' : 'primaryText'} />
       </View>
       <Text variant="title" align="center">
         {title}

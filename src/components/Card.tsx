@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radii, spacing } from '@/theme';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { makeStyles, radii, spacing } from '@/theme';
 
 export interface CardProps {
   children: ReactNode;
@@ -14,6 +14,7 @@ export interface CardProps {
 
 /** White, flat card on the grey background, as everywhere in the design (no shadow). */
 export function Card({ children, onPress, radius = 'lg', padding = spacing.md, style, accessibilityLabel }: CardProps) {
+  const styles = useStyles();
   const base = [styles.card, { borderRadius: radius === 'lg' ? radii.xl : radii.lg, padding }, style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
@@ -28,7 +29,7 @@ export function Card({ children, onPress, radius = 'lg', padding = spacing.md, s
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { backgroundColor: colors.surface, overflow: 'hidden' },
   pressed: { opacity: 0.92 },
-});
+}));

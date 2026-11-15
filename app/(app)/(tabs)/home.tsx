@@ -6,7 +6,7 @@
  * filters, so changing either fetches a fresh list (and caches it).
  */
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Button, EmptyState, ErrorState, ProgramCard, ProgramCardSkeleton, Text } from '@/components';
@@ -15,11 +15,13 @@ import { HomeHeader } from '@/features/home/HomeHeader';
 import { activeFilterCount, EMPTY_FILTERS, type HomeFilters } from '@/features/home/filters';
 import { useToggleFavourite } from '@/hooks/useToggleFavourite';
 import { getPrograms, queryKeys } from '@/services';
-import { colors, gutter, spacing } from '@/theme';
+import { useTheme, makeStyles, gutter, spacing } from '@/theme';
 
 const PAGE_SIZE = 5;
 
 export default function Home() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<HomeFilters>(EMPTY_FILTERS);
   const toggleFavourite = useToggleFavourite();
@@ -47,7 +49,7 @@ export default function Home() {
             {total} {total === 1 ? 'program' : 'programs'}
             {search ? ` for “${search}”` : ''}
           </Text>
-          <Text variant="label" color="primary" onPress={clearAll} accessibilityRole="button">
+          <Text variant="label" color="primaryText" onPress={clearAll} accessibilityRole="button">
             Clear all
           </Text>
         </View>
@@ -99,7 +101,7 @@ export default function Home() {
         onEndReachedThreshold={0.5}
         ListFooterComponent={
           query.isFetchingNextPage ? (
-            <ActivityIndicator color={colors.primary} style={styles.footer} />
+            <ActivityIndicator color={colors.primaryText} style={styles.footer} />
           ) : query.isFetchNextPageError ? (
             <Button title="Couldn’t load more. Retry" variant="ghost" size="md" onPress={() => query.fetchNextPage()} />
           ) : programs.length > 0 && !query.hasNextPage ? (
@@ -114,8 +116,8 @@ export default function Home() {
             onRefresh={() => {
               query.refetch();
             }}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
+            tintColor={colors.primaryText}
+            colors={[colors.primaryText]}
           />
         }
         keyboardDismissMode="on-drag"
@@ -125,7 +127,7 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   list: { paddingHorizontal: gutter.app, paddingBottom: spacing.xl, flexGrow: 1 },
   listHeader: { gap: spacing.md, paddingBottom: spacing.sm },
@@ -134,4 +136,4 @@ const styles = StyleSheet.create({
   cards: { gap: spacing.sm },
   separator: { height: 9 },
   footer: { paddingVertical: spacing.lg },
-});
+}));

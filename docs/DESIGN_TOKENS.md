@@ -187,7 +187,7 @@ Figma mixes Iconify sets: `mdi`, `uil`, `iconamoon`, `material-symbols`, `mingcu
 - Program cover photos, org logos, avatars: dynamic (from the API / mocks). Figma placeholders are exported only as mock assets.
 - Onboarding illustrations (3), success check, certificate artwork, badge art, payment-provider logos (Paystack, Flutterwave, Interswitch), Google/Apple logos: static, exported to `assets/images/`.
 
-## Dark mode palette (proposal, decision 31, not applied yet)
+## Dark mode palette (decisions 31–32)
 
 Not in Figma. Derived from the light tokens; the full list is `darkColors` in `src/theme/colors.ts`. Every token has a dark value, so screens keep using the same names.
 
@@ -208,9 +208,17 @@ Not in Figma. Derived from the light tokens; the full list is `darkColors` in `s
 | Dividers / card borders | `#E6E0E9` / `#E9EBED` | `#2E2C33` / `#2C2C31` | |
 | Header icons (`black`) | `#000000` | `#ECEAF0` | `black` is the default icon colour, so it turns light |
 | Offline strip (`inverseSurface`, new) | `#0D0D0D` + white text | `#ECEAF0` + dark text | Stays the opposite of the screen |
+| Logo tiles (`logoTile`, new) | `#FFFFFF` | `#FFFFFF` | Organization logos are often dark on transparent |
+| Photo viewer (`photoBackdrop`, new) | `#000000` | `#000000` | Photos always on black |
 
-Rules when dark mode is switched on:
+Rules:
 - Blue **text and icons** use `primaryText`; blue **fills** use `primary`.
 - Organization logos sit on a white tile (many are dark on transparent backgrounds).
-- Certificates and receipts stay white, like paper.
+- The certificate stays white, like paper (`<ThemeScope scheme="light">`).
+
+### Using colours in code
+- Styles with colours: `const useStyles = makeStyles((colors) => ({ ... }))`, then `const styles = useStyles()` inside the component (both themes are built once; the hook picks the current one).
+- Colours in JSX (spinners, placeholders): `const { colors } = useTheme()`.
+- Components that take a token name (`<Text color="textSecondary">`, `<Icon color="primaryText">`) follow the theme by themselves.
+- Never import a palette directly in screens; `lightColors` / `darkColors` are for the theme itself.
 - Photos are not dimmed.

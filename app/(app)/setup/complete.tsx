@@ -3,15 +3,16 @@
  * "Explore iVoluntia" marks onboarding complete and opens Home. No account approval step
  * (decided after Flow 3): approval only applies when joining a program.
  */
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import { Dialog } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
 import { profileService } from '@/services';
-import { colors } from '@/theme';
+import { makeStyles } from '@/theme';
 
 export default function Complete() {
+  const styles = useStyles();
   const { user, updateUser } = useAuth();
   const complete = useMutation({
     mutationFn: () => {
@@ -44,4 +45,4 @@ export default function Complete() {
   );
 }
 
-const styles = StyleSheet.create({ backdrop: { flex: 1, backgroundColor: colors.surface } });
+const useStyles = makeStyles((colors) => ({ backdrop: { flex: 1, backgroundColor: colors.surface } }));

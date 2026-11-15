@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, spacing } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { makeStyles, radii, spacing } from '@/theme';
 import { Icon } from './icons/Icon';
 import { Text } from './Text';
 
@@ -23,6 +23,7 @@ export interface CalendarProps {
  * Hand-built so it matches the design; no calendar library needed.
  */
 export function Calendar({ start, end, onChange, minDate }: CalendarProps) {
+  const styles = useStyles();
   const [month, setMonth] = useState(() => {
     const base = start ?? new Date();
     return new Date(base.getFullYear(), base.getMonth(), 1);
@@ -106,7 +107,7 @@ export function Calendar({ start, end, onChange, minDate }: CalendarProps) {
 
 const CELL = `${100 / 7}%` as const;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrapper: { gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xs },
   prev: { transform: [{ rotate: '90deg' }] },
@@ -121,4 +122,4 @@ const styles = StyleSheet.create({
   day: { width: 40, height: 40, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center' },
   daySelected: { backgroundColor: colors.primary },
   today: { borderWidth: 1, borderColor: colors.primary },
-});
+}));

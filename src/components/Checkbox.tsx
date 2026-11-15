@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, spacing } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { makeStyles, spacing } from '@/theme';
 import { Icon } from './icons/Icon';
 import { Text } from './Text';
 
@@ -17,6 +17,7 @@ export function Checkbox({
   label: ReactNode;
   error?: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.wrapper}>
       <Pressable
@@ -46,7 +47,7 @@ export function Checkbox({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrapper: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   box: {
@@ -62,4 +63,4 @@ const styles = StyleSheet.create({
   boxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
   boxError: { borderColor: colors.error },
   label: { flex: 1 },
-});
+}));

@@ -6,13 +6,13 @@
  * Tapping a row opens Activity details.
  */
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import { router } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorState, Icon, ListCardSkeleton, ScreenHeader, SegmentedControl, Skeleton, Text, type IconName } from '@/components';
 import { ActivityCard } from '@/features/activity/ActivityCard';
 import { activityService, queryKeys } from '@/services';
-import { colors, gutter, radii, spacing } from '@/theme';
+import { useTheme, makeStyles, gutter, radii, spacing } from '@/theme';
 import type { ActivityPage, ActivityTab } from '@/types';
 import { formatMoney } from '@/utils/format';
 
@@ -22,6 +22,8 @@ const TABS: { value: ActivityTab; label: string }[] = [
 ];
 
 export default function Activity() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [tab, setTab] = useState<ActivityTab>('active');
   const query = useInfiniteQuery({
     queryKey: queryKeys.activity(tab),
@@ -75,7 +77,7 @@ export default function Activity() {
         ListEmptyComponent={renderEmpty}
         onEndReached={() => query.hasNextPage && !query.isFetchingNextPage && query.fetchNextPage()}
         onEndReachedThreshold={0.5}
-        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.more} /> : undefined}
+        ListFooterComponent={query.isFetchingNextPage ? <ActivityIndicator color={colors.primaryText} style={styles.more} /> : undefined}
         refreshing={query.isRefetching && !query.isFetchingNextPage}
         onRefresh={() => void query.refetch()}
       />
@@ -85,6 +87,7 @@ export default function Activity() {
 
 /** Blue totals card (Figma): Total Programs · Total Donations. */
 function Totals({ totals }: { totals?: ActivityPage['totals'] }) {
+  const styles = useStyles();
   if (!totals) return <Skeleton height={104} radius={radii.lg} />;
   const tiles: { icon: IconName; label: string; value: string }[] = [
     { icon: 'calendar', label: 'Total Programs', value: String(totals.programsCount) },
@@ -109,7 +112,7 @@ function Totals({ totals }: { totals?: ActivityPage['totals'] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   list: { paddingHorizontal: gutter.app, paddingBottom: spacing.xxl, flexGrow: 1 },
   header: { gap: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.lg },
@@ -120,4 +123,4 @@ const styles = StyleSheet.create({
   tile: { flex: 1, gap: spacing.md },
   tileLabel: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   flex: { flex: 1 },
-});
+}));

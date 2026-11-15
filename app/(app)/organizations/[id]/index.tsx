@@ -57,12 +57,12 @@ export default function OrganizationDetails() {
 
             <View style={styles.contact}>
               <View style={styles.metaRow}>
-                <Icon name="map-pin" size={sizes.iconSm} color="primary" />
+                <Icon name="map-pin" size={sizes.iconSm} color="primaryText" />
                 <Text variant="body">{formatLocation(o.location)}</Text>
               </View>
               {o.email && (
                 <Pressable onPress={() => openUrl(`mailto:${o.email}`)} accessibilityRole="link" style={styles.metaRow}>
-                  <Icon name="mail" size={sizes.iconSm} color="primary" />
+                  <Icon name="mail" size={sizes.iconSm} color="primaryText" />
                   <Text variant="body">{o.email}</Text>
                 </Pressable>
               )}
@@ -88,7 +88,7 @@ export default function OrganizationDetails() {
                 <View style={styles.achievements}>
                   {o.achievements.map((a) => (
                     <View key={a.id} style={styles.metaRow}>
-                      <Icon name={ACHIEVEMENT_ICON[a.kind]} size={sizes.iconSm} color="primary" />
+                      <Icon name={ACHIEVEMENT_ICON[a.kind]} size={sizes.iconSm} color="primaryText" />
                       <Text variant="body">{a.text}</Text>
                     </View>
                   ))}

@@ -1,13 +1,14 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { Text } from '@/components';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import type { ActivityStatus, ProgramSummary } from '@/types';
 import { imageSource } from '@/utils/imageSource';
 import { ACTIVITY_STATUS } from './ActivityCard';
 
 /** Blue banner on Activity details (Figma 8.3–8.6): title, organization, white status pill. */
 export function ActivityBanner({ program, status }: { program?: Pick<ProgramSummary, 'title' | 'organization'>; status: ActivityStatus }) {
+  const styles = useStyles();
   const s = ACTIVITY_STATUS[status];
   return (
     <View style={styles.banner}>
@@ -16,7 +17,7 @@ export function ActivityBanner({ program, status }: { program?: Pick<ProgramSumm
           {program?.title ?? 'Donation to iVoluntia'}
         </Text>
         <View style={styles.pill} accessibilityLabel={`Status: ${s.details}`}>
-          <Text variant="labelSmall" color={s.tone === 'error' ? 'error' : s.tone === 'success' ? 'success' : 'primary'}>
+          <Text variant="labelSmall" color={s.tone === 'error' ? 'error' : s.tone === 'success' ? 'success' : 'primaryText'}>
             {s.details}
           </Text>
         </View>
@@ -35,12 +36,12 @@ export function ActivityBanner({ program, status }: { program?: Pick<ProgramSumm
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   banner: { backgroundColor: colors.primary, borderRadius: radii.lg, padding: spacing.md, gap: spacing.md },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   flex: { flex: 1 },
   pill: { backgroundColor: colors.surface, borderRadius: radii.full, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   org: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  logoTile: { backgroundColor: colors.surface, borderRadius: radii.xs, padding: 2 },
+  logoTile: { backgroundColor: colors.logoTile, borderRadius: radii.xs, padding: 2 },
   logo: { width: 36, height: 16 },
-});
+}));

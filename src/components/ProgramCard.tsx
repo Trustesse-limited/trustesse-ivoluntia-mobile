@@ -1,7 +1,7 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
-import { radii, sizes, spacing } from '@/theme';
+import { makeStyles, radii, sizes, spacing } from '@/theme';
 import type { ProgramSummary } from '@/types';
 import { formatDateRange, formatLocation, formatShortDate } from '@/utils/format';
 import { imageSource } from '@/utils/imageSource';
@@ -25,6 +25,7 @@ export interface ProgramCardProps {
  * title, organization row + heart, location, date + "View details →".
  */
 export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggleFavourite, showParticipationDate }: ProgramCardProps) {
+  const styles = useStyles();
   const mine = program.myParticipation;
   const badge = participationBadge(program); // Joined / Waiting list / Under review / Not approved
   const badgeDate = showParticipationDate && mine ? (mine.status === 'approved' ? mine.joinedAt : mine.requestedAt) : undefined;
@@ -48,8 +49,8 @@ export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggl
         </ImageGallery>
         {program.isPromoted && (
           <View style={styles.meta} accessibilityLabel="Promoted program">
-            <Icon name="star" size={14} color="primary" />
-            <Text variant="labelSmall" color="primary">
+            <Icon name="star" size={14} color="primaryText" />
+            <Text variant="labelSmall" color="primaryText">
               Promoted
             </Text>
           </View>
@@ -73,13 +74,13 @@ export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggl
               accessibilityState={{ selected: program.isFavourite }}
               accessibilityLabel={program.isFavourite ? 'Remove from favourites' : 'Add to favourites'}
             >
-              <Icon name={program.isFavourite ? 'heart-filled' : 'heart'} color={program.isFavourite ? 'primary' : 'black'} />
+              <Icon name={program.isFavourite ? 'heart-filled' : 'heart'} color={program.isFavourite ? 'primaryText' : 'black'} />
             </Pressable>
           )}
         </View>
 
         <View style={styles.meta}>
-          <Icon name="map-pin" size={18} color="primary" />
+          <Icon name="map-pin" size={18} color="primaryText" />
           <Text variant="body" color="textSecondary">
             {formatLocation(program.location)}
           </Text>
@@ -87,16 +88,16 @@ export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggl
 
         <View style={styles.rowBetween}>
           <View style={styles.meta}>
-            <Icon name="calendar" size={16} color="primary" />
+            <Icon name="calendar" size={16} color="primaryText" />
             <Text variant="body" color="textSecondary">
               {formatDateRange(program.startDate, program.endDate)}
             </Text>
           </View>
           <View style={styles.meta}>
-            <Text variant="label" color="primary">
+            <Text variant="label" color="primaryText">
               View details
             </Text>
-            <Icon name="arrow-forward" color="primary" />
+            <Icon name="arrow-forward" color="primaryText" />
           </View>
         </View>
       </View>
@@ -104,13 +105,13 @@ export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggl
   );
 });
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   content: { gap: spacing.sm, paddingTop: 6 },
   badge: { position: 'absolute', top: spacing.sm, left: spacing.sm },
   unread: { position: 'absolute', top: spacing.sm, right: spacing.sm },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   org: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, flex: 1 },
-  logo: { width: 30, height: 20, borderRadius: radii.none },
+  logo: { width: 30, height: 20, borderRadius: radii.xs, backgroundColor: colors.logoTile },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   flex: { flexShrink: 1 },
-});
+}));

@@ -1,7 +1,8 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 export function Divider({ strong, style }: { strong?: boolean; style?: StyleProp<ViewStyle> }) {
+  const { colors } = useTheme();
   return <View style={[styles.line, { backgroundColor: strong ? colors.dividerAlt : colors.divider }, style]} />;
 }
 

@@ -43,7 +43,7 @@ export function DirectionsSheet({ program: p, visible, onClose }: { program: Pro
           {p.preparations?.length ? (
             p.preparations.map((item) => (
               <View key={item} style={styles.item}>
-                <Icon name="check" size={18} color="primary" />
+                <Icon name="check" size={18} color="primaryText" />
                 <Text variant="body" style={styles.flex}>
                   {item}
                 </Text>

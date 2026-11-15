@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { colors, radii, spacing } from '@/theme';
+import { View } from 'react-native';
+import { makeStyles, radii, spacing } from '@/theme';
 import { Icon, type IconName } from './icons/Icon';
 import { Screen } from './Screen';
 import { ScreenHeader } from './ScreenHeader';
@@ -22,11 +22,12 @@ export function PlaceholderScreen({
   message: string;
   children?: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <Screen header={<ScreenHeader title={title} back={back} />}>
       <View style={styles.body}>
         <View style={styles.iconWrap}>
-          <Icon name={icon} size={32} color="primary" />
+          <Icon name={icon} size={32} color="primaryText" />
         </View>
         <Text variant="titleLarge" align="center">
           {heading}
@@ -40,7 +41,7 @@ export function PlaceholderScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingHorizontal: spacing.lg },
   iconWrap: {
     width: 72,
@@ -51,4 +52,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.lg },
-});
+}));

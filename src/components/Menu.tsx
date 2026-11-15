@@ -1,6 +1,6 @@
 import { Children, Fragment, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
-import { colors, radii, spacing, type ColorToken } from '@/theme';
+import { Pressable, Switch, View } from 'react-native';
+import { useTheme, makeStyles, radii, spacing, type ColorToken } from '@/theme';
 import { Divider } from './Divider';
 import { Icon, type IconName } from './icons/Icon';
 import { Text } from './Text';
@@ -10,6 +10,7 @@ import { Text } from './Text';
  * rows separated by dividers.
  */
 export function MenuSection({ title, children }: { title?: string; children: ReactNode }) {
+  const styles = useStyles();
   const rows = Children.toArray(children);
   return (
     <View style={styles.section}>
@@ -43,6 +44,8 @@ export function MenuRow({
   toggle?: { value: boolean; onChange: (v: boolean) => void };
   color?: ColorToken;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const content = (
     <>
       <View style={styles.left}>
@@ -75,11 +78,11 @@ export function MenuRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   section: { backgroundColor: colors.surface, borderRadius: radii.lg, padding: 10, gap: spacing.lg },
   rows: { gap: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 },
   left: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   chevron: { transform: [{ rotate: '-90deg' }] },
   pressed: { opacity: 0.6 },
-});
+}));

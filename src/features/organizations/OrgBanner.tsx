@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { Text } from '@/components';
-import { colors, radii, spacing } from '@/theme';
+import { makeStyles, radii, spacing } from '@/theme';
 import type { Organization } from '@/types';
 import { imageSource } from '@/utils/imageSource';
 
@@ -25,6 +25,7 @@ export function OrgBanner({
   /** Smaller title for long names (program titles). */
   compactTitle?: boolean;
 }) {
+  const styles = useStyles();
   const subtitle = [o.type, showFounded && o.foundedYear ? `Since ${o.foundedYear}` : null].filter(Boolean).join('  ·  ');
   return (
     <View style={styles.banner}>
@@ -43,7 +44,7 @@ export function OrgBanner({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -52,8 +53,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     backgroundColor: colors.primary,
   },
-  logo: { width: 70, height: 70, borderRadius: radii.md, backgroundColor: colors.surface, padding: spacing.xs, overflow: 'hidden' },
+  logo: { width: 70, height: 70, borderRadius: radii.md, backgroundColor: colors.logoTile, padding: spacing.xs, overflow: 'hidden' },
   logoWide: { width: 150, height: 64 },
   logoImage: { flex: 1 },
   text: { flex: 1, gap: spacing.xs },
-});
+}));

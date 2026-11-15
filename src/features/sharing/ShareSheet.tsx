@@ -67,7 +67,7 @@ export function ShareSheet({
           {message}
         </Text>
         <View style={styles.rows}>
-          <MenuRow icon="linkedin" label="Share on LinkedIn" color="primary" onPress={() => pick('linkedin')} />
+          <MenuRow icon="linkedin" label="Share on LinkedIn" color="primaryText" onPress={() => pick('linkedin')} />
           <MenuRow icon="share" label="More options" onPress={() => pick('other')} />
         </View>
       </View>
