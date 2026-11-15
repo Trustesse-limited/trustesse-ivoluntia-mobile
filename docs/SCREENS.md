@@ -169,29 +169,29 @@ You said I can improvise these. Each one will match the existing style (same hea
 ### Missing screens
 | ✔ | Screen | Why it's needed | Proposed design |
 |---|---|---|---|
-| ☐ | **Forgot password: enter email** | Login has "Forgot password?" and a New-password screen exists, but no screen collects the email first | Same layout as Login: title, subtitle, email input, "Send code" |
-| ☐ | **Password reset success** | The only success screen says "account created" | Reuse the success modal with "Password changed. Log in" |
-| ☐ | **Splash with logo** | The Figma splash frame is empty | Centred iVoluntia logo on white, Blue 500 accent |
-| ☐ | **Search results** | The search box has a "Search" action but no results screen | Reuse the program list with the query echoed; empty state when nothing matches |
+| ✔ | **Forgot password: enter email** | Login has "Forgot password?" and a New-password screen exists, but no screen collects the email first | Same layout as Login: title, subtitle, email input, "Send code" |
+| ✔ | **Password reset success** | The only success screen says "account created" | Reuse the success modal with "Password changed. Log in" |
+| ✔ | **Splash with logo** | The Figma splash frame is empty | Centred iVoluntia logo on white, Blue 500 accent |
+| ✔ | **Search results** | The search box has a "Search" action but no results screen | Reuse the program list with the query echoed; empty state when nothing matches |
 | ✔ | **My donations** | "View my donations" button has no target | Built: donations are rows in the Activity tab (D29) |
 | ✔ | **Donation receipt** | "Download receipt" has no target | Built: receipt card + Share; PDF download later |
 | ✔ | **Impact report** | "View Impact Report" has no target | Opens the program's Updates tab (goal progress + organizer updates, D29) |
-| ☐ | **Achievements / badges list** | My Impact "Achievement" tab + badge modal | Grid of badge cards, locked badges greyed out |
+| ✔ | **Achievements / badges list** | My Impact "Achievement" tab + badge modal | Grid of badge cards, locked badges greyed out |
 | ✔ | **Directions & preparations** | Link on activity details | Built: sheet with address, Open in Maps, directions, checklist |
-| ☐ | **Chat with organizers** | Link on activity details | **Suggest:** open email/WhatsApp link for v1 instead of building in-app chat (needs a decision) |
+| ✔ | **Chat with organizers** | Link on activity details | **Suggest:** open email/WhatsApp link for v1 instead of building in-app chat (needs a decision) |
 | ☐ | **Change language** | Only exists in the RANDOM IDEAS strip ([4579-9062](https://www.figma.com/design/KodFdXP25OImC03piObvVs/iVoluntia-app?node-id=4579-9062)) | Use that design from Preferences |
 | ☐ | **Two-factor authentication setup** | Toggle exists in Security | Explainer → OTP verify → enabled confirmation |
-| ☐ | **Privacy settings** | Row exists in Security | Profile-visibility radio list (Public / Volunteer only / Private, from 4785-1335) |
-| ☐ | **Help centre / FAQs** | Row in Support & Legal | Search + accordion list |
-| ☐ | **Contact support** | Row in Support & Legal | Subject, message, Send (same form style as Report Org) |
-| ☐ | **Report a problem** | Row in Support & Legal | Category radio list + description + optional screenshot |
-| ☐ | **Terms / Privacy policy** | Legal links, plus the Sign-up terms checkbox | Scrollable text screen |
-| ☐ | **Account deleted / goodbye** | What happens after "Delete account" is confirmed | Success-style modal → back to Login |
-| ☐ | **Qualifications (BRD, not in Figma)** | More → Profile → Qualifications (Flow 9) | List of uploaded items (type, file name, date) with view / replace / delete; "Add qualification" sheet: type select + file upload |
+| ✔ | **Privacy settings** | Row exists in Security | Profile-visibility radio list (Public / Volunteer only / Private, from 4785-1335) |
+| ✔ | **Help centre / FAQs** | Row in Support & Legal | Search + accordion list |
+| ✔ | **Contact support** | Row in Support & Legal | Subject, message, Send (same form style as Report Org) |
+| ✔ | **Report a problem** | Row in Support & Legal | Category radio list + description + optional screenshot |
+| ✔ | **Terms / Privacy policy** | Legal links, plus the Sign-up terms checkbox | Scrollable text screen |
+| ✔ | **Account deleted / goodbye** | What happens after "Delete account" is confirmed | Success-style modal → back to Login |
+| ✔ | **Qualifications (BRD, not in Figma)** | More → Profile → Qualifications (Flow 9) | List of uploaded items (type, file name, date) with view / replace / delete; "Add qualification" sheet: type select + file upload |
 | ✔ | **Join: provide qualifications (BRD)** | Join flow for programs with `requiredQualifications` (Flow 4) | Step before confirm: one row per required type → pick a saved file or upload a new one (also saved to profile); Join disabled until all are provided |
-| ☐ | **Meet-up status (BRD)** | Program details / Activity details for programs with `requiresMeeting` (Flow 4 + 8) | Details shows "Includes a meeting with the organizer". On the request: "Meeting being scheduled" → date, time and **Join meeting** link once the web sets it |
+| ✔ | **Meet-up status (BRD)** | Program details / Activity details for programs with `requiresMeeting` (Flow 4 + 8) | Details shows "Includes a meeting with the organizer". On the request: "Meeting being scheduled" → date, time and **Join meeting** link once the web sets it |
 | ✖ | ~~**Account under review banner**~~ | Dropped: no account approval (decision 7) | |
-| ☐ | **Session expired** | Needed once JWT refresh fails | Modal "Please log in again" → Login |
+| ✔ | **Session expired** | Needed once JWT refresh fails | Modal "Please log in again" → Login |
 
 ### Missing states (apply across screens)
 | ✔ | State | Where | Proposed design |
