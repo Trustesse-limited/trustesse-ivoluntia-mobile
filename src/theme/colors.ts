@@ -23,6 +23,8 @@ export const colors = {
   primaryPressed: blue[600],
   primaryTint: blue[50],
   primaryTintStrong: blue[100],
+  /** Blue text, links and icons. Same as primary in light; lighter in dark (contrast). */
+  primaryText: blue[500],
   primaryLink: 'rgba(14,104,220,0.9)',
   primaryBorderSubtle: 'rgba(14,104,220,0.2)',
 
@@ -50,6 +52,9 @@ export const colors = {
   imagePlaceholder: '#D9D9D9',
   skeleton: '#E6E0E9',
   overlay: 'rgba(0,0,0,0.5)',
+  /** Dark strip on a light screen (offline notice) and the reverse in dark mode. */
+  inverseSurface: '#0D0D0D',
+  textOnInverse: '#FFFFFF',
 
   // Borders & dividers
   borderInput: '#C9C9C9',
@@ -75,3 +80,73 @@ export const colors = {
 } as const;
 
 export type ColorToken = keyof typeof colors;
+
+/**
+ * Dark palette (proposal, decision 31; NOT applied yet: dark mode is switched on later).
+ * Not in Figma: derived from the light tokens. Contrast checked against WCAG AA:
+ * body text on cards ≥ 4.5:1, secondary text ≥ 4.5:1, white on buttons 5.2:1.
+ * - Neutral near-black, not pure black (less glare, cards can sit "above" the page).
+ * - Cards are lighter than the page (#1E1E22 on #121214), as shadows don't show in dark.
+ * - Buttons keep brand blue (white text 5.2:1); blue TEXT uses a lighter blue (5.1:1 on cards).
+ * - Tints become dark, low-saturation versions so pills and icon circles don't glow.
+ * - `black` is the default icon colour in headers, so it turns light here.
+ */
+export const darkColors: Record<ColorToken, string> = {
+  // Brand
+  primary: blue[500],
+  primaryPressed: blue[400],
+  primaryTint: '#16294A',
+  primaryTintStrong: '#1D3A66',
+  primaryText: blue[400],
+  primaryLink: 'rgba(77,143,233,0.95)',
+  primaryBorderSubtle: 'rgba(77,143,233,0.35)',
+
+  // Text
+  textPrimary: '#ECEAF0',
+  textSecondary: '#CAC5CD',
+  textTertiary: '#938F99',
+  textTabInactive: '#CAC5CD',
+  textOnSurface: '#E6E0E9',
+  textAuthHeading: '#ECEAF0',
+  textAuthSubtitle: 'rgba(236,234,240,0.75)',
+  textLabel: '#C4C0C8',
+  textPlaceholder: 'rgba(236,234,240,0.4)',
+  textMuted: 'rgba(255,255,255,0.6)',
+  textStrong: '#F5F5F5',
+  textOnPrimary: '#FFFFFF',
+  black: '#ECEAF0',
+  white: '#FFFFFF',
+
+  // Surfaces
+  background: '#121214',
+  backgroundAlt: '#17171A',
+  surface: '#1E1E22',
+  surfaceInput: '#232328',
+  imagePlaceholder: '#2C2C31',
+  skeleton: '#2A2830',
+  overlay: 'rgba(0,0,0,0.7)',
+  inverseSurface: '#ECEAF0',
+  textOnInverse: '#121214',
+
+  // Borders & dividers
+  borderInput: '#5E5A63',
+  borderChip: '#6E6B73',
+  borderSearch: '#938F99',
+  borderCard: '#2C2C31',
+  divider: '#2E2C33',
+  dividerAlt: '#48464C',
+
+  // Semantic (lighter tones read better on dark; tints become dark backgrounds)
+  success: '#81C784',
+  successTint: '#1E3321',
+  warning: '#FFB74D',
+  warningTint: '#3D2C12',
+  error: '#F28B82',
+  errorTint: '#3D1A1A',
+  danger: '#F28B82',
+  star: '#E2DC2F',
+  starEmpty: '#48464C',
+  notificationDot: '#FF5449',
+  disabledBg: '#2C2C31',
+  disabledText: '#6E6B73',
+};

@@ -186,3 +186,31 @@ Figma mixes Iconify sets: `mdi`, `uil`, `iconamoon`, `material-symbols`, `mingcu
 ## Imagery
 - Program cover photos, org logos, avatars: dynamic (from the API / mocks). Figma placeholders are exported only as mock assets.
 - Onboarding illustrations (3), success check, certificate artwork, badge art, payment-provider logos (Paystack, Flutterwave, Interswitch), Google/Apple logos: static, exported to `assets/images/`.
+
+## Dark mode palette (proposal, decision 31, not applied yet)
+
+Not in Figma. Derived from the light tokens; the full list is `darkColors` in `src/theme/colors.ts`. Every token has a dark value, so screens keep using the same names.
+
+| Role | Light | Dark | Why |
+|---|---|---|---|
+| Page background | `#F5F5F5` | `#121214` | Near-black, not pure black: less glare, cards can sit above it |
+| Cards / headers / tab bar | `#FFFFFF` | `#1E1E22` | Lighter than the page, since shadows don't show on dark |
+| Inputs | `#FEFEFE` | `#232328` | |
+| Main text | `#141218` | `#ECEAF0` | 13.9:1 on cards |
+| Secondary text | `#322F35` | `#CAC5CD` | 9.8:1 |
+| Hints, dates | `#79767D` | `#938F99` | 5.2:1 (AA) |
+| Buttons (fill) | `#0E68DC` | `#0E68DC` | Brand blue kept; white text 5.2:1 |
+| Blue text, links, icons (`primaryText`, new) | `#0E68DC` | `#4D8FE9` | Brand blue is only 3.2:1 on dark cards; Blue 400 gives 5.1:1 |
+| Blue tint (pills, icon circles) | `#E6F0FB` | `#16294A` | Dark, low-saturation so it doesn't glow |
+| Success / tint | `#66BB6A` / `#E0F1E1` | `#81C784` / `#1E3321` | Lighter tone on a dark tint (6.7:1) |
+| Warning / tint | `#FFA726` / `#FFEDD4` | `#FFB74D` / `#3D2C12` | 7.7:1 |
+| Error, Log Out / tint | `#EF5350` / `#FCDDDC` | `#F28B82` / `#3D1A1A` | 6.5:1 |
+| Dividers / card borders | `#E6E0E9` / `#E9EBED` | `#2E2C33` / `#2C2C31` | |
+| Header icons (`black`) | `#000000` | `#ECEAF0` | `black` is the default icon colour, so it turns light |
+| Offline strip (`inverseSurface`, new) | `#0D0D0D` + white text | `#ECEAF0` + dark text | Stays the opposite of the screen |
+
+Rules when dark mode is switched on:
+- Blue **text and icons** use `primaryText`; blue **fills** use `primary`.
+- Organization logos sit on a white tile (many are dark on transparent backgrounds).
+- Certificates and receipts stay white, like paper.
+- Photos are not dimmed.

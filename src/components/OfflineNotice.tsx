@@ -14,8 +14,8 @@ export function OfflineNotice() {
   if (online) return null;
   return (
     <View style={styles.strip} accessibilityRole="alert" accessibilityLiveRegion="polite">
-      <Icon name="wifi-off" size={16} color="textOnPrimary" />
-      <Text variant="labelSmall" color="textOnPrimary" style={styles.text}>
+      <Icon name="wifi-off" size={16} color="textOnInverse" />
+      <Text variant="labelSmall" color="textOnInverse" style={styles.text}>
         You’re offline. Showing saved information.
       </Text>
     </View>
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
-    backgroundColor: colors.textStrong,
+    backgroundColor: colors.inverseSurface,
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md,
   },
