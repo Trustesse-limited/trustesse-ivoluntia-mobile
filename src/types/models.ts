@@ -67,6 +67,8 @@ export interface UserPreferences {
   /** Content preference: which program kinds appear on Home. */
   showDonationPrograms: boolean;
   showVolunteerPrograms: boolean;
+  /** Notify me about new programs that match my interests and location (decision 33). */
+  matchNotifications: boolean;
 }
 
 /** More → Security & Privacy (Figma 4686:1220). */
@@ -77,6 +79,8 @@ export interface PrivacySettings {
   showJoinedPrograms: boolean;
   /** My activity progress (hours, badges) can appear to others, e.g. on volunteer lists. */
   shareActivityProgress: boolean;
+  /** Organizations can find my profile and invite me to their programs (decision 33). */
+  allowInvites: boolean;
 }
 
 export interface Faq {
@@ -174,6 +178,12 @@ export interface Program {
   images: string[];
   /** A paid boost is running (decision 23): "Promoted" label + featured at the top of Home. */
   isPromoted: boolean;
+  /**
+   * An iVoluntia challenge (decision 33): run by iVoluntia, open to everyone, no review (joining
+   * approves straight away), no hours to offer. Done = upload a photo as proof; the iVoluntia
+   * team verifies it and records the hours.
+   */
+  isChallenge?: boolean;
   startDate: ISODate;
   endDate: ISODate;
   /** Optional daily schedule, e.g. "9:00 AM - 4:00 PM". */
@@ -210,7 +220,7 @@ export interface Program {
   requiresMeeting: boolean;
   /** Per-user fields, resolved for the logged-in volunteer. */
   isFavourite: boolean;
-  myParticipation?: Pick<Participation, 'id' | 'status' | 'meeting' | 'requestedAt' | 'joinedAt'> & { availability?: Availability };
+  myParticipation?: Pick<Participation, 'id' | 'status' | 'meeting' | 'requestedAt' | 'joinedAt' | 'proof'> & { availability?: Availability };
   /** Organizer updates I haven't read (joined volunteers only). */
   unreadUpdatesCount: number;
 }
@@ -220,7 +230,7 @@ export type Opportunity = Program;
 
 export type ProgramSummary = Pick<
   Program,
-  'id' | 'kind' | 'title' | 'organization' | 'coverImageUrl' | 'images' | 'isPromoted' | 'startDate' | 'endDate' | 'location' | 'status' | 'isFavourite' | 'unreadUpdatesCount'
+  'id' | 'kind' | 'title' | 'organization' | 'coverImageUrl' | 'images' | 'isPromoted' | 'isChallenge' | 'startDate' | 'endDate' | 'location' | 'status' | 'isFavourite' | 'unreadUpdatesCount'
 > & {
   /** Status and dates, so lists can show a "Joined" / "Under review" badge. */
   myParticipation?: Pick<Participation, 'status' | 'requestedAt' | 'joinedAt'>;
@@ -279,6 +289,19 @@ export interface Participation {
   impact?: ImpactRecord;
   rating?: ProgramRating;
   certificateId?: ID;
+  /** iVoluntia challenges: the photo proving it was done (decision 33). */
+  proof?: ChallengeProof;
+}
+
+/** Proof for an iVoluntia challenge, verified by the iVoluntia team (decision 33). */
+export interface ChallengeProof {
+  status: 'submitted' | 'verified' | 'rejected';
+  photoUrl: string;
+  hours: number;
+  note?: string;
+  submittedAt: ISODate;
+  /** Why it wasn't accepted (rejected): the volunteer can send a new photo. */
+  reviewNote?: string;
 }
 export type Application = Participation;
 
@@ -564,6 +587,8 @@ export type NotificationType =
   | 'program_ended' // ended early (with reason) or completed early
   | 'program_cancelled'
   | 'rate_reminder' // "Rate your experience"
+  | 'program_match' // a new program matches my interests or one of my alerts (decision 33)
+  | 'program_invite' // an organization invited me to a program (decision 33)
   | 'donation' // donation confirmed
   | 'security' // password changed, new login...
   | 'system';

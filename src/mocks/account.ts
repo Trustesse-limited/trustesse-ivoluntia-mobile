@@ -45,6 +45,7 @@ export const mockPreferences: UserPreferences = {
   locationPreference: 'nearby',
   showDonationPrograms: true,
   showVolunteerPrograms: true,
+  matchNotifications: true,
 };
 
 export const mockPrivacy: PrivacySettings = {
@@ -52,6 +53,7 @@ export const mockPrivacy: PrivacySettings = {
   twoFactorEnabled: true,
   showJoinedPrograms: true,
   shareActivityProgress: true,
+  allowInvites: true,
 };
 
 const metric = (id: string, name: string, unit: string, icon: string) => ({ id, name, unit, icon });
@@ -165,6 +167,16 @@ const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString()
 
 export const mockNotifications: AppNotification[] = [
   // Today
+  {
+    id: 'n-11', type: 'program_invite', title: 'You’re invited!', read: false, createdAt: ago(0.5),
+    body: 'The Gates Foundation invited you to join Global Health: Accelerating Vaccine Equity Initiative. Because you were invited, your request is approved straight away.',
+    link: '/programs/prg-vaccine?invite=INV-GATES7', actionLabel: 'View invitation',
+  },
+  {
+    id: 'n-12', type: 'program_match', title: 'A new program matches your interests', read: false, createdAt: ago(3),
+    body: 'Clean Your Street Challenge: an iVoluntia challenge in Community Development. Join instantly and do it wherever you are.',
+    link: '/programs/prg-extra-10', actionLabel: 'View program',
+  },
   {
     id: 'n-1', type: 'badge', title: 'New Badge Unlocked', read: false, createdAt: ago(1),
     body: 'You’ve unlocked the Volunteer Star badge for exceptional volunteer commitment. Keep it up!',

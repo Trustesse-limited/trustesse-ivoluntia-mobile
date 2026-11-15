@@ -59,6 +59,15 @@ Every join request is reviewed; nobody joins instantly (D7).
 - Withdrawn and declined requests are **kept** (never deleted), so interest in programs and the organization can be reported.
 - Volunteers who left after approval can send a new request ("Join again" in the app, D29). Show the earlier participation (left on …, reason) next to the new request.
 
+### 2.3b Inviting volunteers (D33)
+- **Invitation link + QR code** per program, for the organization's own members (staff, church, alumni...). Copy link, download the QR code (print for events), or send by email / WhatsApp from the portal.
+  - App link: `ivoluntia://programs/{id}?invite={code}`; web link `https://<domain>/programs/{id}?invite={code}` (opens the app when installed, otherwise the public program page with app store buttons).
+  - Setting per program: **approve invited members automatically** (default on). Off = invited requests still go to review, marked "Invited".
+  - Codes can be **regenerated** (old ones stop working) and can **expire** (optional date). Show how many joined through each link.
+- **Find volunteers:** search volunteers who allow it (privacy "Let Organizations Invite Me" on, profile public or volunteers-only) by cause, skills, location, verified hours. Shows name, photo, city, causes, verified hours, badges; never email or phone.
+  - **Invite to a program** → the volunteer gets a `program_invite` notification with the invitation link. Limit invitations per organization per day (spam) ❓.
+- **Matching** is automatic: when a program is published, volunteers whose interests / location / program alerts match get a `program_match` notification (see API_NOTES §14).
+
 ### 2.4 Meetings with volunteers (D9)
 For programs that require a meeting:
 - The admin syncs with **Google Calendar**, then from a request clicks **"Offer times"**. The volunteer receives the available slots **by email / on the web** and picks one.
@@ -144,6 +153,12 @@ Organizations pay iVoluntia to promote a program with **paid posts on LinkedIn, 
 
 ---
 
+### 3b. Growth tools for the iVoluntia team (D33)
+- **Challenges:** create and edit iVoluntia challenges (programs owned by the iVoluntia organization, `isChallenge = true`): no review, no hours to offer.
+- **Proof review queue:** photo, hours claimed, note, volunteer → **Accept** (hours added as verified, counts towards badges) or **Not accepted** with a reason (the volunteer can resend). Flag suspicious patterns (same photo, too many hours).
+- **Organization suggestions inbox:** suggestions from volunteers (name, contact, city, note, who suggested it), status *New → Contacted → Joined / Declined*; credit the volunteer when the organization signs up through their link.
+- **Program alerts report:** where and for which causes volunteers are waiting (demand map), to guide which organizations to sign up first.
+
 ## 4. Public web pages (no login) (D19)
 
 These are the pages that shared links open. Each needs **Open Graph tags** (`og:title`, `og:description`, `og:image` 1200×627, `og:url`) so LinkedIn shows a preview card, plus "Open in the app" / "Get the app" buttons.
@@ -156,6 +171,9 @@ These are the pages that shared links open. Each needs **Open Graph tags** (`og:
   - LinkedIn **"Add to profile"** button on certificate pages.
 
 ---
+
+- **Volunteer profile** `/volunteers/{id}` (D33): only when the volunteer's profile is public. Name, photo, city, about, verified experience, self-reported entries (labelled), badges, skills, causes; LinkedIn preview card. Never email, phone or address.
+- **Organization sign-up via a volunteer's invitation** `/organizations/join?ref=…` (D33): the normal organization sign-up, crediting the volunteer.
 
 ## 5. Open questions (portal)
 1. Portal URL / domain (needed by the app).

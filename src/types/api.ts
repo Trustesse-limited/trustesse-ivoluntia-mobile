@@ -141,7 +141,9 @@ export interface TagSelection {
 export interface JoinProgramRequest {
   qualificationIds: ID[];
   /** Hours the volunteer can give (decision 25). */
-  availability: Availability;
+  availability?: Availability;
+  /** From an organization's invitation link (decision 33): approved straight away when valid. */
+  inviteCode?: string;
 }
 
 export interface WithdrawRequest {
@@ -201,4 +203,11 @@ export interface CreateExternalActivityRequest {
   hours: number;
   causeId?: string;
   description?: string;
+}
+
+export interface SubmitChallengeProofRequest {
+  /** Local photo; uploaded as multipart in the real API. */
+  photoUri: string;
+  hours: number;
+  note?: string;
 }

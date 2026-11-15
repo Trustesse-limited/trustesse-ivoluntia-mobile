@@ -11,6 +11,7 @@ export const mockImages = {
   logoGates: require('@assets/images/mock/logo-gates.png'),
   logoHopeSpring: require('@assets/images/mock/logo-hopespring.png'),
   logoGreenheart: require('@assets/images/mock/logo-greenheart.png'),
+  logoIvoluntia: require('@assets/images/onboarding/logo.png'),
   avatarUser: require('@assets/images/mock/avatar-user.png'),
   avatar1: require('@assets/images/mock/avatar-1.png'),
   avatar2: require('@assets/images/mock/avatar-2.png'),

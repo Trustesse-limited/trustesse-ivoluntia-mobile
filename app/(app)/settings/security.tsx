@@ -78,6 +78,7 @@ export default function Security() {
               <ChoiceField label="Profile Visibility" value={p.profileVisibility} options={VISIBILITY} onChange={(v) => set({ profileVisibility: v })} />
               <MenuRow label="Show My Joined Programs" toggle={{ value: p.showJoinedPrograms, onChange: (v) => set({ showJoinedPrograms: v }) }} />
               <MenuRow label="Share Activity Progress" toggle={{ value: p.shareActivityProgress, onChange: (v) => set({ shareActivityProgress: v }) }} />
+              <MenuRow label="Let Organizations Invite Me" toggle={{ value: p.allowInvites, onChange: (v) => set({ allowInvites: v }) }} />
             </MenuSection>
 
             <MenuSection title="Data & Permissions">

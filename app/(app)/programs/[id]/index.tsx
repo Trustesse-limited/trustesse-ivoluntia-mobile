@@ -7,11 +7,13 @@
  * Tabs: Overview (everyone) · Updates · Events · Resources (approved participants only).
  * The bottom CTA changes with the participation state (see ParticipationFooter).
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dialog, Icon, InfoBanner, QueryState, Screen, ScreenHeader, Skeleton, TabBar, type TabOption } from '@/components';
+import { ChallengeCard } from '@/features/programs/ChallengeCard';
+import { takePendingLink } from '@/utils/pendingLink';
 import { ClosureBanner } from '@/features/programs/ClosureBanner';
 import { ParticipationFooter } from '@/features/programs/ParticipationFooter';
 import { ProgramHero } from '@/features/programs/ProgramHero';
@@ -31,11 +33,16 @@ type Tab = 'overview' | 'updates' | 'events' | 'resources';
 const TABS: Tab[] = ['overview', 'updates', 'events', 'resources'];
 
 export default function ProgramDetails() {
-  const params = useLocalSearchParams<{ id: string; tab?: string }>();
+  // `invite`: opened from an organization's invitation link (decision 33).
+  const params = useLocalSearchParams<{ id: string; tab?: string; invite?: string }>();
   const id = params.id;
   const qc = useQueryClient();
   const query = useQuery({ queryKey: queryKeys.program(id), queryFn: () => getProgram(id) });
   const program = query.data;
+  // This program is open now: forget any saved link so it doesn't reopen after the next login.
+  useEffect(() => {
+    takePendingLink();
+  }, []);
   const [tab, setTab] = useState<Tab>(TABS.includes(params.tab as Tab) ? (params.tab as Tab) : 'overview');
 
   const toggleFavourite = useToggleFavourite();
@@ -44,7 +51,7 @@ export default function ProgramDetails() {
   const [shareOpen, setShareOpen] = useState(false);
 
   // Every join asks for availability (decision 25), so Join Now always opens the join screen.
-  const startJoin = () => router.push({ pathname: '/programs/[id]/join', params: { id } });
+  const startJoin = () => router.push({ pathname: '/programs/[id]/join', params: params.invite ? { id, invite: params.invite } : { id } });
 
   const cancelRequest = () =>
     withdraw.mutate(undefined, {
@@ -98,6 +105,10 @@ export default function ProgramDetails() {
             <ProgramHero program={p} onPressVolunteers={() => router.push({ pathname: '/programs/[id]/volunteers', params: { id } })} />
 
             <ClosureBanner program={p} />
+            {params.invite && !p.myParticipation && p.status !== 'completed' && p.status !== 'cancelled' && (
+              <InfoBanner tone="success" title={`${p.organization.name} invited you`} message="Tap Join and you’ll be approved straight away, no review needed." />
+            )}
+            {p.isChallenge && <ChallengeCard program={p} />}
             {p.myParticipation?.status === 'rejected' && (
               <InfoBanner tone="error" message="Your last request to join wasn’t approved. You can send a new request." />
             )}

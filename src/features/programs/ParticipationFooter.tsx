@@ -76,7 +76,7 @@ export function ParticipationFooter({
   }
   const full = program.maxVolunteers != null && program.participantsCount >= program.maxVolunteers;
   if (full) return withDonate(<Button title="Program full" leftIcon="users" disabled />);
-  return withDonate(<Button title={waitlist ? 'Join waiting list' : 'Join Now'} onPress={onJoin} />);
+  return withDonate(<Button title={program.isChallenge ? 'Join Challenge' : waitlist ? 'Join waiting list' : 'Join Now'} onPress={onJoin} />);
 }
 
 const styles = StyleSheet.create({

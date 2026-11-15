@@ -135,6 +135,15 @@ All return 403 `not_participant` unless the caller's participation is `approved`
 - Aggregates: `program.averageRating/ratingsCount`; `organization.averageRating/ratingsCount` = all its programs' ratings combined; also **per cause** for organization sharing (D19).
 - The app shows an average only when `ratingsCount ≥ 3`.
 
+## 10a. Growth (D33)
+- **Program alerts:** `GET /api/me/program-alerts` · `POST /api/me/program-alerts { state?, interestIds }` (409 `alert_exists`, 422 `too_many_alerts`, max 10) · `DELETE /api/me/program-alerts/{id}`.
+- **Organization suggestions:** `POST /api/organization-suggestions { name, contactName?, email?, phone?, city?, note? }` → `{ inviteUrl }` (422 `contact_required`: email or phone). The sign-up link credits the volunteer (`ref`).
+- **Self-reported volunteering:** `POST /api/me/external-activities { title, organizationName, date, hours, causeId?, description? }` → `ExternalActivity` (422 `invalid_hours` 0.5–24, 422 `date_in_future`) · `DELETE /api/me/external-activities/{id}`. Listed in `GET /api/me/activity?tab=history` as `kind: external`, `status: self_reported`. **Never** counted in verified hours, certificates or hours badges.
+- **Volunteer profile:** `GET /api/me/volunteer-profile` → `VolunteerProfile { user, visibility, verifiedHours, selfReportedHours, programsCompleted, topVolunteer, badges, experience[], selfReported[] }` · public `GET /api/volunteers/{id}/profile` only when `profileVisibility = public` (404 otherwise; no email / phone / address). Share target type `profile`.
+- **Challenges:** `Program.isChallenge`. Joining approves straight away, `availability` not required. `POST /api/programs/{id}/challenge-proof` multipart `{ photo, hours, note? }` → Program with `myParticipation.proof { status: submitted | verified | rejected, photoUrl, hours, note?, submittedAt, reviewNote? }` (409 `not_joined`, 409 `proof_already_verified`, 422 `invalid_hours`). Verified proof → hours become verified impact.
+- **Invitations:** join body accepts `inviteCode`; a valid code (and the program's auto-approve setting on) → `myParticipation.status = approved` (waiting list: approved, becomes volunteer at the start). Invalid / expired → a normal pending request, no error. Organizations: `POST /api/programs/{id}/invite-links` (regenerate) · `POST /api/programs/{id}/invitations { volunteerIds }` (only volunteers with `allowInvites`).
+- **Settings:** `UserPreferences.matchNotifications` (default on) · `PrivacySettings.allowInvites` (default on).
+
 ## 10b. Activity (D18, D29)
 - `GET /api/me/activity?tab=active|history&page=&pageSize=` → `ActivityPage { items: ActivityItem[], …paging, totals: { programsCount, donationsTotal } }`.
   - `ActivityItem { id, kind: volunteer | donation, status: ongoing | upcoming | completed | left | cancelled | donated, program?, summary, date }`.
@@ -190,7 +199,7 @@ Mocked in the app for v1 (D5); the mock service (`src/services/donations.ts`) be
 - `GET /api/me/notifications?page=&pageSize=` (newest first) · `GET /api/me/notifications/unread-count` · `GET /api/me/notifications/{id}`
 - `POST /api/me/notifications/{id}/read` · `/{id}/unread` · `POST /api/me/notifications/read-all` · `DELETE /api/me/notifications/{id}` · `DELETE /api/me/notifications?read=true`
 - `AppNotification { id, type, title, body, read, createdAt, link?, actionLabel?, badge? }`: `link` is an app path (e.g. `/programs/{id}?tab=updates`, `/certificates/{id}`); `actionLabel` is the details button text; `badge` is set for `badge` notifications (D28).
-- `NotificationType`: `badge | certificate | participation_approved | participation_rejected | meeting_scheduled | program_starting | program_update | program_reminder | program_impact | program_ended | program_cancelled | rate_reminder | donation | security | system`.
+- `NotificationType`: `badge | certificate | participation_approved | participation_rejected | meeting_scheduled | program_starting | program_update | program_reminder | program_impact | program_ended | program_cancelled | rate_reminder | program_match | program_invite | donation | security | system`.
 - Push: `POST /api/me/push-tokens { token, platform }` / `DELETE` on logout (Expo push token); the push payload carries the notification `id` and `link` so tapping it opens the right screen. Honour the user's push / email / SMS preferences (D27).
 - Also send: **password changed** (`security`), **certificate issued** (`certificate`), **goal progress milestones** (`program_impact`, e.g. "200 trees planted").
 
@@ -198,6 +207,8 @@ Mocked in the app for v1 (D5); the mock service (`src/services/donations.ts`) be
 | Event | Who | Channels |
 |---|---|---|
 | Request approved / declined | The volunteer | push + in-app (+ email ❓) |
+| New program matches interests / an alert (D33) | Matching volunteers | push + in-app (`program_match`, max 1 a day) |
+| Organization invites a volunteer (D33) | That volunteer | push + in-app (`program_invite`, with the invitation link) |
 | Meeting offered / scheduled | The volunteer | email (offer), push + in-app (scheduled) |
 | Program starting (start date or "Start now") | Everyone on the waiting list | email + push + in-app |
 | New update posted (not on pin) | Approved volunteers; **donors** on donation programs (D26) | push + in-app |
@@ -214,3 +225,6 @@ Mocked in the app for v1 (D5); the mock service (`src/services/donations.ts`) be
 - **Pin expiry:** unpin updates past their `pinnedUntil`.
 - **Event reminders.**
 - **Badge engine:** re-evaluate badge rules on: participation completed, attendance saved, contribution saved, donation succeeded, referral joined, Top Volunteer awarded. Award a badge and notify.
+
+- **Program matching (D33):** when a program is published (or a waiting list opens), find volunteers with a matching program alert, or matching interests + state when `matchNotifications` is on, and send `program_match` (at most 1 per volunteer per day; never for programs they're already in).
+- **Challenge proofs (D33):** reminder to volunteers who joined a challenge 3 days ago without sending proof; alert the team when the proof queue is older than 48 h.

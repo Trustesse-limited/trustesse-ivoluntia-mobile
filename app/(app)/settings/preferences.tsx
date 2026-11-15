@@ -47,6 +47,7 @@ export default function Preferences() {
               <MenuRow label="Receive email notifications" toggle={{ value: p.emailNotifications, onChange: (v) => set({ emailNotifications: v }) }} />
               <MenuRow label="Receive push notifications" toggle={{ value: p.pushNotifications, onChange: (v) => set({ pushNotifications: v }) }} />
               <MenuRow label="Receive SMS notifications" toggle={{ value: p.smsNotifications, onChange: (v) => set({ smsNotifications: v }) }} />
+              <MenuRow label="New programs matching my interests" toggle={{ value: p.matchNotifications, onChange: (v) => set({ matchNotifications: v }) }} />
             </MenuSection>
 
             <MenuSection title="Location Preference">

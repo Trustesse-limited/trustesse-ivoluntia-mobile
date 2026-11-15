@@ -47,6 +47,14 @@ export const ProgramCard = memo(function ProgramCard({ program, onPress, onToggl
             </View>
           )}
         </ImageGallery>
+        {program.isChallenge && (
+          <View style={styles.meta} accessibilityLabel="iVoluntia challenge">
+            <Icon name="trophy" size={14} color="primaryText" />
+            <Text variant="labelSmall" color="primaryText">
+              iVoluntia Challenge · join instantly
+            </Text>
+          </View>
+        )}
         {program.isPromoted && (
           <View style={styles.meta} accessibilityLabel="Promoted program">
             <Icon name="star" size={14} color="primaryText" />

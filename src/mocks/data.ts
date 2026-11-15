@@ -117,6 +117,23 @@ export const mockOrganizations: Organization[] = [
     programsCount: 0, // counted below from mockPrograms
     ratingsCount: 0, // worked out from its programs by the service
   },
+  {
+    // iVoluntia itself runs challenges and remote micro-volunteering (decision 33), so the feed
+    // is never empty while organizations join.
+    id: 'org-ivoluntia',
+    name: 'iVoluntia',
+    logoUrl: img('logoIvoluntia'),
+    type: 'Volunteering platform',
+    foundedYear: 2026,
+    location: { country: 'Nigeria', state: 'Lagos', city: 'Lagos' },
+    email: 'hello@ivoluntia.com',
+    about: 'iVoluntia connects volunteers with causes across Nigeria. Our challenges are small actions anyone can do, anywhere.',
+    causes: [tag(mockInterests, 'Community Development'), tag(mockInterests, 'Environment'), tag(mockInterests, 'Education')],
+    verified: true,
+    achievements: [],
+    programsCount: 0, // counted below from mockPrograms
+    ratingsCount: 0, // worked out from its programs by the service
+  },
 ];
 
 const orgRef = (id: string) => {
@@ -315,6 +332,8 @@ const EXTRA: {
   meeting?: boolean;
   /** A volunteer program that also accepts donations. */
   donations?: boolean;
+  /** An iVoluntia challenge (decision 33). */
+  challenge?: boolean;
 }[] = [
   { title: 'Community Health Outreach – Ibadan', org: 'org-gates', image: 'programHealth', state: 'Oyo', city: 'Ibadan', interests: ['Health & Wellness'], days: [0, 0], meeting: true },
   { title: 'Youth Digital Skills Bootcamp', org: 'org-greenearth', image: 'programBooks', state: 'Lagos', city: 'Yaba', interests: ['Digital Skills', 'Youth Empowerment'], days: [-3, 5], donations: true },
@@ -325,6 +344,10 @@ const EXTRA: {
   { title: 'Elderly Care Home Visits', org: 'org-hopespring', image: 'programHealth', state: 'Rivers', city: 'Port Harcourt', interests: ['Elderly Care'], days: [14, 14], meeting: true },
   { title: 'Mental Health Awareness Walk', org: 'org-gates', image: 'programTrees', state: 'Kano', city: 'Kano', interests: ['Mental Health', 'Health & Wellness'], days: [25, 25], quals: ['qt-cert', 'qt-id'] },
   { title: 'Lagos City Marathon Water Station', org: 'org-greenearth', image: 'programWater', state: 'Lagos', city: 'Lekki', interests: ['Health & Wellness', 'Community Development'], days: [6, 6] },
+  // iVoluntia challenges (decision 33): open to everyone, anywhere, joined instantly.
+  { title: 'Clean Your Street Challenge', org: 'org-ivoluntia', image: 'programTrees', state: 'Lagos', city: 'Anywhere', interests: ['Environment', 'Community Development'], days: [-2, 12], remote: true, challenge: true },
+  { title: 'Read to a Child for One Hour', org: 'org-ivoluntia', image: 'programBooks', state: 'Lagos', city: 'Anywhere', interests: ['Education'], days: [-7, 23], remote: true, challenge: true },
+  { title: 'Design a Flyer for a Local NGO (remote)', org: 'org-ivoluntia', image: 'programHealth', state: 'Lagos', city: 'Online', interests: ['Digital Skills'], days: [-1, 29], remote: true, challenge: true },
 ];
 
 EXTRA.forEach((x, i) => {
@@ -354,6 +377,19 @@ EXTRA.forEach((x, i) => {
     unreadUpdatesCount: 0,
     donorsCount: 0,
     hasDonated: false,
+    ...(x.challenge && {
+      isChallenge: true,
+      description:
+        'A small action you can do on your own, wherever you are. Join, do it, then upload a photo as proof. The iVoluntia team checks it and adds the hours to your profile.',
+      goals: [],
+      skillsRequired: [],
+      requiresMeeting: false,
+      maxVolunteers: undefined,
+      directions: undefined,
+      preparations: undefined,
+      schedule: undefined,
+      participantsCount: 40 + i * 7,
+    }),
   });
 });
 

@@ -8,12 +8,13 @@ import { formatDate } from '@/utils/format';
 import { isWaitlist } from '@/utils/participation';
 
 /** Which join popup is showing. */
-export type JoinStep = 'confirm' | 'pending' | 'already' | null;
+export type JoinStep = 'confirm' | 'pending' | 'approved' | 'already' | null;
 
 /**
  * The join popups, shared by Program details and the "provide documents" screen:
  * - confirm  (Figma 3198:8034) "Join Program?" Cancel / Confirm
  * - pending  (Figma 1942:186)  request sent, being reviewed by the admin: "Got it"
+ * - approved (improvised)      joined straight away: iVoluntia challenges and organization invitations (decision 33)
  * - already  (Figma 3201:8052) "Close" / "View Activity"
  *
  * It's ONE dialog whose content changes, not three: on iOS, closing one modal and
@@ -76,6 +77,16 @@ export function JoinDialogs({
         : `Your request to join “${program.title}” is being reviewed by the organizer. We’ll notify you once it’s approved.${meetingNote}`,
       actions: [{ label: 'Got it', onPress: done }],
     },
+    approved: {
+      success: true,
+      title: 'You’re In!',
+      message: program.isChallenge
+        ? `You’ve joined “${program.title}”. Do the challenge, then come back to this page and upload a photo as proof.`
+        : waitlist
+          ? `You’ve been invited, so you’re approved for “${program.title}”. You’ll become a volunteer when it starts on ${starts}.`
+          : `You’ve been invited, so you’re approved for “${program.title}”. Welcome aboard!`,
+      actions: [{ label: 'Got it', onPress: done }],
+    },
     already: {
       title: 'Already Joined',
       message: 'You’re already part of this program, or your request is waiting for approval.',
@@ -93,7 +104,7 @@ export function JoinDialogs({
   };
 
   const c = content[shown];
-  const closeAction = shown === 'pending' ? done : onClose;
+  const closeAction = shown === 'pending' || shown === 'approved' ? done : onClose;
   return <Dialog visible={step !== null} onClose={confirming ? () => {} : closeAction} {...c} />;
 }
 

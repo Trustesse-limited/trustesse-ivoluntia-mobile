@@ -17,6 +17,8 @@ export const NOTIFICATION_ICONS: Record<NotificationType, IconName> = {
   program_ended: 'flag',
   program_cancelled: 'alert',
   rate_reminder: 'star',
+  program_match: 'search',
+  program_invite: 'mail',
   donation: 'naira',
   security: 'lock',
   system: 'info',

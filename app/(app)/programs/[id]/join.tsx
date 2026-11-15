@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Button, ListCardSkeleton, QueryState, Screen, ScreenHeader, Text } from '@/components';
+import { Button, ListCardSkeleton, QueryState, Screen, ScreenHeader, Text, InfoBanner } from '@/components';
 import { JoinDialogs, type JoinStep } from '@/features/programs/JoinDialogs';
 import { isAlreadyJoined, useJoinProgram } from '@/features/programs/useParticipation';
 import { uploadRulesHint } from '@/features/qualifications/pickDocument';
@@ -19,7 +19,8 @@ import { spacing } from '@/theme';
 import type { AvailabilityPeriod, ID, Program, Qualification, UploadRules } from '@/types';
 
 export default function JoinWithDocuments() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `invite`: from an organization's invitation link (decision 33).
+  const { id, invite } = useLocalSearchParams<{ id: string; invite?: string }>();
   const program = useQuery({ queryKey: queryKeys.program(id), queryFn: () => getProgram(id) });
   const saved = useQuery({ queryKey: queryKeys.myQualifications, queryFn: qualificationService.getMyQualifications });
   const rules = useQuery({ queryKey: queryKeys.uploadRules, queryFn: qualificationService.getUploadRules, staleTime: Infinity });
@@ -33,7 +34,7 @@ export default function JoinWithDocuments() {
     refetch: () => Promise.all([program.refetch(), saved.refetch(), rules.refetch()]),
   };
 
-  if (all.data) return <JoinForm {...all.data} />;
+  if (all.data) return <JoinForm {...all.data} inviteCode={invite} />;
   return (
     <Screen header={<ScreenHeader title="Join Program" back />}>
       <QueryState
@@ -51,8 +52,10 @@ export default function JoinWithDocuments() {
   );
 }
 
-function JoinForm({ program, saved, rules }: { program: Program; saved: Qualification[]; rules: UploadRules }) {
+function JoinForm({ program, saved, rules, inviteCode }: { program: Program; saved: Qualification[]; rules: UploadRules; inviteCode?: string }) {
   const join = useJoinProgram(program.id);
+  // iVoluntia challenges (decision 33): no hours to offer, no review.
+  const challenge = !!program.isChallenge;
   const [step, setStep] = useState<JoinStep>(null);
   const [picks, setPicks] = useState<Record<ID, ID>>({});
   const [hours, setHours] = useState('');
@@ -64,7 +67,7 @@ function JoinForm({ program, saved, rules }: { program: Program; saved: Qualific
   const selectedFor = (typeId: ID) => picks[typeId] ?? saved.find((q) => q.type.id === typeId)?.id;
   const selectedIds = program.requiredQualifications.map((t) => selectedFor(t.id));
   const missing = selectedIds.filter((x) => !x).length;
-  const hoursInvalid = !!availabilityError(hours, per);
+  const hoursInvalid = !challenge && !!availabilityError(hours, per);
 
   const next = () => {
     setTouched(true);
@@ -73,8 +76,9 @@ function JoinForm({ program, saved, rules }: { program: Program; saved: Qualific
   };
 
   const confirm = () =>
-    join.mutate({ qualificationIds: selectedIds as ID[], availability: { hours: Number(hours), per } }, {
-      onSuccess: () => setStep('pending'),
+    join.mutate({ qualificationIds: selectedIds as ID[], availability: challenge ? undefined : { hours: Number(hours), per }, inviteCode }, {
+      // Challenges and valid invitations are approved straight away.
+      onSuccess: (p) => setStep(p.myParticipation?.status === 'approved' ? 'approved' : 'pending'),
       onError: (e) => {
         if (isAlreadyJoined(e)) return setStep('already');
         setStep(null);
@@ -92,13 +96,23 @@ function JoinForm({ program, saved, rules }: { program: Program; saved: Qualific
       <View style={styles.list}>
         <View style={styles.intro}>
           <Text variant="titleLarge">{program.title}</Text>
-          <Text variant="body" color="textSecondary">
-            Tell <Text variant="bodyStrong">{program.organization.name}</Text> how much time you can give
-            {needsDocs ? ' and add the documents they ask for' : ''}. Only this organizer sees it.
-          </Text>
+          {challenge ? (
+            <Text variant="body" color="textSecondary">
+              This is an iVoluntia challenge: you join straight away, no review needed. Once you’ve done it, upload a photo as proof from the program page.
+            </Text>
+          ) : (
+            <Text variant="body" color="textSecondary">
+              Tell <Text variant="bodyStrong">{program.organization.name}</Text> how much time you can give
+              {needsDocs ? ' and add the documents they ask for' : ''}. Only this organizer sees it.
+            </Text>
+          )}
         </View>
 
-        <AvailabilityField hours={hours} per={per} onChangeHours={setHours} onChangePer={setPer} showError={touched} />
+        {inviteCode && !challenge && (
+          <InfoBanner tone="success" message={`${program.organization.name} invited you, so your request will be approved straight away.`} />
+        )}
+
+        {!challenge && <AvailabilityField hours={hours} per={per} onChangeHours={setHours} onChangePer={setPer} showError={touched} />}
 
         {needsDocs && (
           <View style={styles.intro}>
