@@ -13,6 +13,7 @@ export * as settingsService from './settings';
 export * as supportService from './support';
 export * as impactService from './impact';
 export * as activityService from './activity';
+export * as communityService from './community';
 export type { ShareTarget } from './sharing';
 export type { Country } from './lookups';
 export { MOCK_OTP, OTP_LENGTH, type OtpPurpose } from './auth';

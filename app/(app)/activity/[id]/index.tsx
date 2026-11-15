@@ -12,8 +12,8 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import { Button, Card, Divider, Icon, InfoBanner, MenuRow, QueryState, RatingStars, Screen, ScreenHeader, Skeleton, Text, type IconName } from '@/components';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Button, Card, Dialog, Divider, Icon, InfoBanner, MenuRow, QueryState, RatingStars, Screen, ScreenHeader, Skeleton, Text, type IconName } from '@/components';
 import { ActivityBanner } from '@/features/activity/ActivityBanner';
 import { DirectionsSheet } from '@/features/activity/DirectionsSheet';
 import { ContactSheet } from '@/features/organizations/ContactSheet';
@@ -22,7 +22,7 @@ import { MeetingCard } from '@/features/programs/MeetingCard';
 import { ReadMoreText } from '@/features/programs/ReadMoreText';
 import { activityService, organizationService, participationService, queryKeys } from '@/services';
 import { radii, sizes, spacing } from '@/theme';
-import type { ActivityDetails, Donation, Participation, Program } from '@/types';
+import type { ActivityDetails, Donation, ExternalActivity, Participation, Program } from '@/types';
 import { formatDate, formatDateLong, formatDateRange, formatLocation, formatMoney } from '@/utils/format';
 
 export default function ActivityDetailsScreen() {
@@ -39,8 +39,9 @@ export default function ActivityDetailsScreen() {
       <QueryState query={query} loading={<DetailsSkeleton />}>
         {(a) => (
           <View style={styles.body}>
-            <ActivityBanner program={a.program} status={a.status} />
+            <ActivityBanner activity={a} status={a.status} />
             {a.status === 'cancelled' && a.program && <ClosureBanner program={a.program} />}
+            {a.externalActivity && <ExternalSection entry={a.externalActivity} />}
             {a.donation ? <DonationSection donation={a.donation} /> : a.participation && a.program && <ParticipationSection activity={a} participation={a.participation} program={a.program} />}
             {a.program && (
               <View style={styles.section}>
@@ -214,6 +215,7 @@ function Footer({ activity: a }: { activity: ActivityDetails }) {
     queryFn: () => activityService.getMyRating(p!.id),
     enabled: !!p && completed,
   });
+  if (a.external) return <ExternalFooter id={a.id} />;
   if (!p) return null;
 
   if (a.status === 'ongoing' || a.status === 'upcoming')
@@ -249,6 +251,68 @@ function Footer({ activity: a }: { activity: ActivityDetails }) {
     return <Button title="Join again" onPress={() => router.push({ pathname: '/programs/[id]/join', params: { id: p.id } })} />;
   }
   return null;
+}
+
+/** Volunteering the user logged themselves (decision 33). */
+function ExternalSection({ entry: e }: { entry: ExternalActivity }) {
+  return (
+    <>
+      <InfoBanner message="You logged this yourself, so it shows as self-reported. It isn’t verified by an organization and doesn’t count toward certificates or verified hours." />
+      <Card style={styles.card}>
+        <Text variant="title">Your volunteering</Text>
+        {withDividers([
+          <DetailRow key="org" icon="users" label="Organization">
+            {e.organizationName}
+          </DetailRow>,
+          <DetailRow key="date" icon="calendar" label="Date">
+            {formatDateLong(e.date)}
+          </DetailRow>,
+          <DetailRow key="hours" icon="clock" label="Hours">
+            {`${e.hours} hour${e.hours === 1 ? '' : 's'}`}
+          </DetailRow>,
+          e.cause && (
+            <DetailRow key="cause" icon="hand-heart" label="Cause">
+              {e.cause.name}
+            </DetailRow>
+          ),
+          e.description && (
+            <DetailRow key="what" icon="file-document" label="What you did">
+              <Text variant="body">{e.description}</Text>
+            </DetailRow>
+          ),
+        ])}
+      </Card>
+    </>
+  );
+}
+
+function ExternalFooter({ id }: { id: string }) {
+  const qc = useQueryClient();
+  const [confirm, setConfirm] = useState(false);
+  const remove = useMutation({
+    mutationFn: () => activityService.deleteExternalActivity(id),
+    onSuccess: () => {
+      setConfirm(false);
+      void qc.invalidateQueries({ queryKey: ['programs'] }); // Activity lists, volunteer profile
+      router.back();
+    },
+  });
+  return (
+    <>
+      <Button title="Delete entry" variant="danger" onPress={() => setConfirm(true)} />
+      <Dialog
+        visible={confirm}
+        onClose={() => !remove.isPending && setConfirm(false)}
+        icon={{ name: 'trash', color: 'danger' }}
+        title="Delete this entry?"
+        message="It will be removed from your activity and your volunteer profile."
+        actions={[
+          { label: 'Cancel', variant: 'outline', onPress: () => setConfirm(false) },
+          { label: 'Delete', onPress: () => remove.mutate(), loading: remove.isPending },
+        ]}
+      />
+    </>
+  );
 }
 
 function DetailsSkeleton() {

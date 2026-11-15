@@ -2,11 +2,12 @@
  * My Activity / My History (Flow 8.1–8.2). Figma: 3731-8169 / 3731-8203.
  * Totals (programs, donations), then [Active | History]:
  * - Active: approved programs running or about to start + gifts to programs still running
- * - History: completed, left, cancelled + other donations (decision 29)
+ * - History: completed, left, cancelled + other donations (decision 29) + volunteering logged
+ *   by the user ("Self-reported", decision 33; the + in the header)
  * Tapping a row opens Activity details.
  */
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorState, Icon, ListCardSkeleton, ScreenHeader, SegmentedControl, Skeleton, Text, type IconName } from '@/components';
@@ -53,13 +54,26 @@ export default function Activity() {
         onAction={() => router.navigate('/home')}
       />
     ) : (
-      <EmptyState icon="clock" title="No history yet" message="Programs you complete or leave, and your past donations, show up here." />
+      <EmptyState
+        icon="clock"
+        title="No history yet"
+        message="Programs you complete or leave, your past donations, and volunteering you log yourself show up here."
+        actionLabel="Log volunteering"
+        onAction={() => router.push('/activity/log')}
+      />
     );
   };
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title={tab === 'active' ? 'My Activity' : 'My History'} />
+      <ScreenHeader
+        title={tab === 'active' ? 'My Activity' : 'My History'}
+        right={
+          <Pressable onPress={() => router.push('/activity/log')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Log volunteering done elsewhere">
+            <Icon name="plus" color="black" />
+          </Pressable>
+        }
+      />
       <FlatList
         data={items}
         keyExtractor={(i) => `${i.kind}-${i.id}`}

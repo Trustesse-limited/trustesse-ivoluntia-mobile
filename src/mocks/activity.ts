@@ -2,7 +2,7 @@
  * Mock data for the Activity tab (Flow 8): what the API stores on participations (impact,
  * rating, certificate), programs I left, and my past donations. Ids match src/mocks/data.ts.
  */
-import type { Donation, ID, Participation } from '@/types';
+import type { Donation, ExternalActivity, ID, Participation } from '@/types';
 import { programSummary } from './account';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -62,5 +62,18 @@ export const mockDonations: Donation[] = [
     status: 'successful',
     reference: 'IVL-3J7P1C',
     createdAt: at(-25, 11),
+  },
+];
+
+/** Volunteering I logged myself (decision 33): shown as "Self-reported", never verified. */
+export const mockExternalActivities: ExternalActivity[] = [
+  {
+    id: 'ext-1',
+    title: 'Sunday school teaching',
+    organizationName: 'Grace Chapel Youth Church',
+    date: at(-30, 10),
+    hours: 6,
+    description: 'Taught a class of 12 children every Sunday for a month.',
+    createdAt: at(-29, 18),
   },
 ];

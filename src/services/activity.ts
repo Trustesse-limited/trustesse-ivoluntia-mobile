@@ -5,15 +5,19 @@
  *   GET  /api/me/donations/{id}/receipt                        → Donation (the receipt; PDF later via receiptUrl)
  *   GET  /api/programs/{id}/my-rating                          → MyRating
  *   PUT  /api/programs/{id}/my-rating  { stars, comment? }     → MyRating
+ *   POST   /api/me/external-activities  { title, organizationName, date, hours, causeId?, description? } → ExternalActivity
+ *          422 invalid_hours (1–24 per entry) · 422 date_in_future
+ *   DELETE /api/me/external-activities/{id}  → 204
  *        403 not_completed (only volunteers who completed the program) · 409 rating_locked (after 14 days)
  *
  * Active = approved participations in programs that are running or about to start, plus gifts to
  * programs still running. History = completed, left, cancelled, and other donations.
  */
-import { ApiError, type ActivityDetails, type ActivityItem, type ActivityPage, type ActivityTab, type Donation, type ID, type MyRating, type PageParams, type Participation, type Program, type ProgramSummary, type RateProgramRequest } from '@/types';
+import { ApiError, type CreateExternalActivityRequest, type ExternalActivity, type ActivityDetails, type ActivityItem, type ActivityPage, type ActivityTab, type Donation, type ID, type MyRating, type PageParams, type Participation, type Program, type ProgramSummary, type RateProgramRequest } from '@/types';
 import { formatDate, formatMoney } from '@/utils/format';
 import { mockRequest } from './client';
-import { db, findProgram } from './mockDb';
+import { getInterests } from './lookups';
+import { db, findProgram, newId } from './mockDb';
 
 const RATING_EDIT_DAYS = 14;
 const DAY = 24 * 60 * 60 * 1000;
@@ -72,6 +76,17 @@ function donationItem(d: Donation): ActivityItem {
   };
 }
 
+function externalItem(e: ExternalActivity): ActivityItem {
+  return {
+    id: e.id,
+    kind: 'external',
+    status: 'self_reported',
+    external: { title: e.title, organizationName: e.organizationName, hours: e.hours },
+    summary: `${e.hours} hour${e.hours === 1 ? '' : 's'} · logged by you`,
+    date: e.date,
+  };
+}
+
 function allItems(): ActivityItem[] {
   const current = db.programs.flatMap((p) => {
     const part = currentParticipation(p);
@@ -79,7 +94,7 @@ function allItems(): ActivityItem[] {
   });
   const left = db.leftParticipations.map((part) => volunteerItem(part, findProgram(part.program.id)));
   const donations = db.donations.filter((d) => d.status === 'successful').map(donationItem);
-  return [...current, ...left, ...donations];
+  return [...current, ...left, ...donations, ...db.externalActivities.map(externalItem)];
 }
 
 const isActive = (i: ActivityItem) =>
@@ -111,6 +126,8 @@ export function getActivity(tab: ActivityTab, { page = 1, pageSize = 10 }: PageP
 
 export function getActivityDetails(id: ID): Promise<ActivityDetails> {
   return mockRequest(() => {
+    const external = db.externalActivities.find((e) => e.id === id);
+    if (external) return { ...externalItem(external), program: undefined, externalActivity: external };
     const donation = db.donations.find((d) => d.id === id && d.status === 'successful');
     if (donation) {
       const program = donation.program && findProgram(donation.program.id);
@@ -172,3 +189,32 @@ export function rateProgram(programId: ID, { stars, comment }: RateProgramReques
     return myRating(p);
   });
 }
+
+// ---------- Volunteering logged by the user (decision 33) ----------
+
+export const MAX_HOURS_PER_ENTRY = 24;
+
+export async function logExternalActivity(r: CreateExternalActivityRequest): Promise<ExternalActivity> {
+  const causes = await getInterests();
+  return mockRequest(() => {
+    if (!(r.hours >= 0.5 && r.hours <= MAX_HOURS_PER_ENTRY)) throw new ApiError(`Hours must be between 0.5 and ${MAX_HOURS_PER_ENTRY}.`, 422, 'invalid_hours');
+    if (new Date(r.date) > new Date()) throw new ApiError('The date can’t be in the future.', 422, 'date_in_future');
+    const entry: ExternalActivity = {
+      id: newId('ext'),
+      title: r.title.trim(),
+      organizationName: r.organizationName.trim(),
+      date: r.date,
+      hours: r.hours,
+      cause: causes.find((c) => c.id === r.causeId),
+      description: r.description?.trim() || undefined,
+      createdAt: new Date().toISOString(),
+    };
+    db.externalActivities.unshift(entry);
+    return entry;
+  });
+}
+
+export const deleteExternalActivity = (id: ID): Promise<void> =>
+  mockRequest(() => {
+    db.externalActivities = db.externalActivities.filter((e) => e.id !== id);
+  });

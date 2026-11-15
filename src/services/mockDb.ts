@@ -4,9 +4,9 @@
  * Deleted when the real API arrives.
  */
 import { mockNotifications, mockPreferences, mockPrivacy } from '@/mocks/account';
-import { mockDonations, mockLeftParticipations, mockParticipationRecords } from '@/mocks/activity';
+import { mockDonations, mockExternalActivities, mockLeftParticipations, mockParticipationRecords } from '@/mocks/activity';
 import { mockProgramContent, mockPrograms, mockQualifications, mockVolunteers } from '@/mocks/data';
-import { ApiError, type Donation, type ID } from '@/types';
+import { ApiError, type Donation, type ID, type ProgramAlert } from '@/types';
 import { clone } from './client';
 
 export const db = {
@@ -20,6 +20,10 @@ export const db = {
   donations: clone(mockDonations) as Donation[],
   /** Impact, rating and certificate per participation id (current participations live on program.myParticipation). */
   participationRecords: clone(mockParticipationRecords),
+  /** Volunteering logged by the user (decision 33). */
+  externalActivities: clone(mockExternalActivities),
+  /** "Notify me" alerts (decision 33). */
+  programAlerts: [] as ProgramAlert[],
   /** Approved participations I left (Activity → History "Left"). */
   leftParticipations: clone(mockLeftParticipations),
   /** Updates / events / resources per program id. */

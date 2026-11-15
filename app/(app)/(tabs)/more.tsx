@@ -32,6 +32,11 @@ export default function More() {
         </MenuSection>
         <MenuSection title="Impact">
           <MenuRow icon="trophy" label="Impact & Achievements" onPress={() => router.push('/impact')} />
+          <MenuRow icon="user-star" label="My Volunteer Profile" onPress={() => router.push('/profile/volunteer')} />
+        </MenuSection>
+        <MenuSection title="Community">
+          <MenuRow icon="bell" label="Program Alerts" onPress={() => router.push('/alerts')} />
+          <MenuRow icon="users" label="Invite an Organization" onPress={() => router.push('/suggest-organization')} />
         </MenuSection>
         <MenuSection title="Preference">
           <MenuRow icon="settings" label="Preferences" onPress={() => router.push('/settings/preferences')} />

@@ -2,19 +2,20 @@ import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { Text } from '@/components';
 import { makeStyles, radii, spacing } from '@/theme';
-import type { ActivityStatus, ProgramSummary } from '@/types';
+import type { ActivityItem, ActivityStatus } from '@/types';
 import { imageSource } from '@/utils/imageSource';
-import { ACTIVITY_STATUS } from './ActivityCard';
+import { ACTIVITY_STATUS, activityOrganization, activityTitle } from './ActivityCard';
 
 /** Blue banner on Activity details (Figma 8.3–8.6): title, organization, white status pill. */
-export function ActivityBanner({ program, status }: { program?: Pick<ProgramSummary, 'title' | 'organization'>; status: ActivityStatus }) {
+export function ActivityBanner({ activity, status }: { activity: Pick<ActivityItem, 'program' | 'external'>; status: ActivityStatus }) {
+  const program = activity.program;
   const styles = useStyles();
   const s = ACTIVITY_STATUS[status];
   return (
     <View style={styles.banner}>
       <View style={styles.top}>
         <Text variant="title" color="textOnPrimary" style={styles.flex}>
-          {program?.title ?? 'Donation to iVoluntia'}
+          {activityTitle(activity)}
         </Text>
         <View style={styles.pill} accessibilityLabel={`Status: ${s.details}`}>
           <Text variant="labelSmall" color={s.tone === 'error' ? 'error' : s.tone === 'success' ? 'success' : 'primaryText'}>
@@ -29,7 +30,7 @@ export function ActivityBanner({ program, status }: { program?: Pick<ProgramSumm
           </View>
         )}
         <Text variant="body" color="textOnPrimary" numberOfLines={1} style={styles.flex}>
-          {program?.organization.name ?? 'iVoluntia'}
+          {activityOrganization(activity)}
         </Text>
       </View>
     </View>

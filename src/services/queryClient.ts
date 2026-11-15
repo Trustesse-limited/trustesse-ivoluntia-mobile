@@ -55,10 +55,13 @@ export const queryKeys = {
   uploadRules: ['lookups', 'upload-rules'] as const,
   me: ['me'] as const,
   preferences: ['me', 'preferences'] as const,
+  programAlerts: ['me', 'program-alerts'] as const,
   privacy: ['me', 'privacy'] as const,
   impact: ['me', 'impact'] as const,
   impactHistory: ['me', 'impact', 'history'] as const,
   badges: ['me', 'badges'] as const,
+  /** Under 'programs' so logging volunteering (Activity) refreshes it too. */
+  volunteerProfile: ['programs', 'volunteer-profile'] as const,
   certificates: ['me', 'certificates'] as const,
   certificate: (id: string) => ['me', 'certificates', id] as const,
   faqs: ['support', 'faqs'] as const,

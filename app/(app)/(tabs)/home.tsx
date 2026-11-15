@@ -11,6 +11,7 @@ import { router } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Button, EmptyState, ErrorState, ProgramCard, ProgramCardSkeleton, Text } from '@/components';
 import { FilterBar } from '@/features/home/FilterBar';
+import { FeedSuggestions } from '@/features/home/FeedSuggestions';
 import { HomeHeader } from '@/features/home/HomeHeader';
 import { activeFilterCount, EMPTY_FILTERS, type HomeFilters } from '@/features/home/filters';
 import { useToggleFavourite } from '@/hooks/useToggleFavourite';
@@ -67,14 +68,20 @@ export default function Home() {
       );
     if (query.isError) return <ErrorState message={query.error.message} error={query.error} onRetry={() => query.refetch()} />;
     return filtering ? (
-      <EmptyState
-        title="No programs match"
-        message="Try a different search or remove some filters."
-        actionLabel="Clear all"
-        onAction={clearAll}
-      />
+      <View style={styles.cards}>
+        <EmptyState
+          title="No programs match"
+          message="Try a different search or remove some filters."
+          actionLabel="Clear all"
+          onAction={clearAll}
+        />
+        <FeedSuggestions title="Want to know when one opens?" state={filters.location} />
+      </View>
     ) : (
-      <EmptyState icon="hand-heart" title="No programs yet" message="New volunteering opportunities will appear here. Check back soon." />
+      <View style={styles.cards}>
+        <EmptyState icon="hand-heart" title="No programs yet" message="New volunteering opportunities will appear here." />
+        <FeedSuggestions title="Be the first to know" />
+      </View>
     );
   };
 
@@ -105,9 +112,12 @@ export default function Home() {
           ) : query.isFetchNextPageError ? (
             <Button title="Couldn’t load more. Retry" variant="ghost" size="md" onPress={() => query.fetchNextPage()} />
           ) : programs.length > 0 && !query.hasNextPage ? (
-            <Text variant="caption" color="textTertiary" align="center" style={styles.footer}>
-              You’ve seen all programs
-            </Text>
+            <View style={styles.end}>
+              <Text variant="caption" color="textTertiary" align="center">
+                You’ve seen all programs
+              </Text>
+              <FeedSuggestions state={filters.location} />
+            </View>
           ) : undefined
         }
         refreshControl={
@@ -128,6 +138,7 @@ export default function Home() {
 }
 
 const useStyles = makeStyles((colors) => ({
+  end: { gap: spacing.lg, paddingVertical: spacing.lg },
   container: { flex: 1, backgroundColor: colors.background },
   list: { paddingHorizontal: gutter.app, paddingBottom: spacing.xl, flexGrow: 1 },
   listHeader: { gap: spacing.md, paddingBottom: spacing.sm },

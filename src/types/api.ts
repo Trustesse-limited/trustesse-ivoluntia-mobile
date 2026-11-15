@@ -176,3 +176,29 @@ export interface RateProgramRequest {
   stars: 1 | 2 | 3 | 4 | 5;
   comment?: string;
 }
+
+// ---------- Growth (decision 33) ----------
+
+export interface CreateProgramAlertRequest {
+  state?: string;
+  interestIds: ID[];
+}
+
+/** "Invite an NGO": a volunteer suggests an organization; the iVoluntia team follows up. */
+export interface SuggestOrganizationRequest {
+  name: string;
+  contactName?: string;
+  email?: string;
+  phone?: string;
+  city?: string;
+  note?: string;
+}
+
+export interface CreateExternalActivityRequest {
+  title: string;
+  organizationName: string;
+  date: string;
+  hours: number;
+  causeId?: string;
+  description?: string;
+}
