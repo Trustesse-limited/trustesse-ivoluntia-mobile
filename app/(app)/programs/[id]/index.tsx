@@ -106,7 +106,7 @@ export default function ProgramDetails() {
 
             <ClosureBanner program={p} />
             {params.invite && !p.myParticipation && p.status !== 'completed' && p.status !== 'cancelled' && (
-              <InfoBanner tone="success" title={`${p.organization.name} invited you`} message="Tap Join and you’ll be approved straight away, no review needed." />
+              <InfoBanner tone="success" title={`${p.organization.name} invited you`} message={p.requiredQualifications.length ? `Tap Join and add the documents they ask for (${p.requiredQualifications.map((q) => q.name).join(', ')}): you’ll be approved straight away, no review needed.` : 'Tap Join and you’ll be approved straight away, no review needed.'} />
             )}
             {p.isChallenge && <ChallengeCard program={p} />}
             {p.myParticipation?.status === 'rejected' && (

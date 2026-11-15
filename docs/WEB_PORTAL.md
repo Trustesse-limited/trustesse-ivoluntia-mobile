@@ -62,10 +62,10 @@ Every join request is reviewed; nobody joins instantly (D7).
 ### 2.3b Inviting volunteers (D33)
 - **Invitation link + QR code** per program, for the organization's own members (staff, church, alumni...). Copy link, download the QR code (print for events), or send by email / WhatsApp from the portal.
   - App link: `ivoluntia://programs/{id}?invite={code}`; web link `https://<domain>/programs/{id}?invite={code}` (opens the app when installed, otherwise the public program page with app store buttons).
-  - Setting per program: **approve invited members automatically** (default on). Off = invited requests still go to review, marked "Invited".
+  - Setting per program: **approve invited members automatically** (✅ default on). Invited volunteers must still provide the program's **required documents** (and hours offered); approval happens only once those are in. Off = invited requests go to review, marked "Invited".
   - Codes can be **regenerated** (old ones stop working) and can **expire** (optional date). Show how many joined through each link.
 - **Find volunteers:** search volunteers who allow it (privacy "Let Organizations Invite Me" on, profile public or volunteers-only) by cause, skills, location, verified hours. Shows name, photo, city, causes, verified hours, badges; never email or phone.
-  - **Invite to a program** → the volunteer gets a `program_invite` notification with the invitation link. Limit invitations per organization per day (spam) ❓.
+  - **Invite to a program** → the volunteer gets a `program_invite` notification with the invitation link. ✅ Limit: **100 volunteers per organization per day** (counter shown: "64 of 100 invitations left today"); never the same volunteer to the same program twice.
 - **Matching** is automatic: when a program is published, volunteers whose interests / location / program alerts match get a `program_match` notification (see API_NOTES §14).
 
 ### 2.4 Meetings with volunteers (D9)

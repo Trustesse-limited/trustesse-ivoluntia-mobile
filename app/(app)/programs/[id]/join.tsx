@@ -109,7 +109,7 @@ function JoinForm({ program, saved, rules, inviteCode }: { program: Program; sav
         </View>
 
         {inviteCode && !challenge && (
-          <InfoBanner tone="success" message={`${program.organization.name} invited you, so your request will be approved straight away.`} />
+          <InfoBanner tone="success" message={`${program.organization.name} invited you, so your request will be approved straight away${needsDocs ? ' once you add the documents below' : ''}.`} />
         )}
 
         {!challenge && <AvailabilityField hours={hours} per={per} onChangeHours={setHours} onChangePer={setPer} showError={touched} />}
